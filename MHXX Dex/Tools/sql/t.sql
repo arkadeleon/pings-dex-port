@@ -1,0 +1,24 @@
+-- Class 't' (0 queries)
+
+-- Unstitched fragments: SELECT literals built on branches the linear pass
+-- could not follow. Read the IL of the named method to assemble them.
+-- [method #6 ᜃ] SELECT A.Wpn_ID AS Wpn_ID, Wpn_Type_ID, Wpn_Name, Child, Rare, Atk, SpAtk1_ID, SpAtk1_Pt, SpAtk2_ID, SpAtk2_Pt, NULL 'SpAtk_Name', Affinity, Def, Slot, GLShotType_Name, AxePhial_Name, HHNote1_ID, HHNote2_ID, HHNote3_ID, ISKinsectType_Name, GunReloadSpd_Name, GunRecoil_Name, GunSteadiness_Name, BowShot_Name, BowShotType1_Name, BowShotType2_Name, BowShotType3_Name, BowShotType4_Name, ProPx, LvUpPx, Sharp AS Sharp2, NULL 'Sharp0', NULL 'Sharp1', SharpP1 FROM (SELECT * FROM DB_Wpn WHERE Wpn_Type_ID =
+-- [method #6 ᜃ] ) AS A, (SELECT Wpn_ID, Wpn_Name_
+-- [method #6 ᜃ] AS Wpn_Name FROM ID_Wpn_Name) AS B, (SELECT Wpn_ShotType_ID, Wpn_ShotType_
+-- [method #6 ᜃ] AS GLShotType_Name FROM ID_Wpn_ShotType) AS C, (SELECT Wpn_AxePhial_ID, Wpn_AxePhial_
+-- [method #6 ᜃ] AS AxePhial_Name FROM ID_Wpn_AxePhial) AS D, (SELECT Wpn_ISKinsectType_ID, Wpn_ISKinsectType_
+-- [method #6 ᜃ] AS ISKinsectType_Name FROM ID_Wpn_ISKinsectType) AS M, (SELECT Wpn_GunReloadSpd_ID, Wpn_GunReloadSpd_
+-- [method #6 ᜃ] AS GunReloadSpd_Name FROM ID_Wpn_GunReloadSpd) AS E, (SELECT Wpn_GunRecoil_ID, Wpn_GunRecoil_
+-- [method #6 ᜃ] AS GunRecoil_Name FROM ID_Wpn_GunRecoil) AS F, (SELECT Wpn_GunSteadiness_ID, Wpn_GunSteadiness_
+-- [method #6 ᜃ] AS GunSteadiness_Name FROM ID_Wpn_GunSteadiness) AS G, (SELECT Wpn_BowShot_ID, Wpn_BowShot_
+-- [method #6 ᜃ] AS BowShot_Name FROM ID_Wpn_BowShot) AS H, (SELECT Wpn_ShotType_ID, Wpn_ShotType_
+-- [method #6 ᜃ] AS BowShotType1_Name FROM ID_Wpn_ShotType) AS I, (SELECT Wpn_ShotType_ID, Wpn_ShotType_
+-- [method #6 ᜃ] AS BowShotType2_Name FROM ID_Wpn_ShotType) AS J, (SELECT Wpn_ShotType_ID, Wpn_ShotType_
+-- [method #6 ᜃ] AS BowShotType3_Name FROM ID_Wpn_ShotType) AS K, (SELECT Wpn_ShotType_ID, Wpn_ShotType_
+-- [method #6 ᜃ] , (SELECT Wpn_ID FROM DB_Wpn WHERE GLShotType_ID BETWEEN 1 AND 5) AS M
+-- [method #6 ᜃ] , (SELECT Wpn_ID FROM DB_Wpn WHERE GLShotType_ID BETWEEN 6 AND 10) AS M
+-- [method #6 ᜃ] , (SELECT Wpn_ID FROM DB_Wpn WHERE GLShotType_ID BETWEEN 11 AND 15) AS M
+-- [method #6 ᜃ] , (SELECT Wpn_ID FROM DB_Wpn) AS M
+-- [method #6 ᜃ] , (SELECT Wpn_ID FROM DB_Wpn WHERE AxePhial_ID =
+-- [method #6 ᜃ] , (SELECT Wpn_ID FROM (SELECT DISTINCT Wpn_ID, Itm_ID FROM DB_Wpn_Gun WHERE (LoadQty > 0 AND Itm_ID =
+-- [method #6 ᜃ] , (SELECT Wpn_ID FROM DB_Wpn WHERE BowShot_ID =
