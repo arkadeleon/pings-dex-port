@@ -11,6 +11,12 @@
         }
       }
     },
+    "Arena Quest Rewards" : {
+
+    },
+    "Armor" : {
+
+    },
     "Can't Load Items" : {
 
     },
@@ -20,13 +26,43 @@
     "Carry Limit" : {
 
     },
+    "Combination" : {
+
+    },
+    "Decorations" : {
+
+    },
     "Game data such as item and monster names uses this language. The rest of the app follows your system language." : {
+
+    },
+    "Gathering" : {
+
+    },
+    "Hunters for Hire Rewards" : {
 
     },
     "Invert Selection" : {
 
     },
+    "Kinsects" : {
+
+    },
+    "Meownster Hunters" : {
+
+    },
     "MHXX Dex" : {
+
+    },
+    "Monsters" : {
+
+    },
+    "Palico Armor" : {
+
+    },
+    "Palico Weapons" : {
+
+    },
+    "Quest Rewards" : {
 
     },
     "Select a Section" : {
@@ -39,6 +75,18 @@
 
     },
     "This section isn't available yet." : {
+
+    },
+    "Used in Combinations" : {
+
+    },
+    "Veggie Elder: Get" : {
+
+    },
+    "Veggie Elder: Trade" : {
+
+    },
+    "Weapons" : {
 
     }
   },

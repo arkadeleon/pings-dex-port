@@ -7,13 +7,14 @@
 
 import SwiftUI
 
-/// An item's details. Phase 6 adds the sections from the Windows app's item form.
+/// An item's details: the header plus the 16 grids of the Windows app's item form.
 struct ItemDetailView: View {
     let itemID: Item.ID
 
     @Environment(AppModel.self) private var model
 
     @State private var item: Item?
+    @State private var sections: [ItemDetailSection: [ItemDetailRow]] = [:]
 
     var body: some View {
         Form {
@@ -29,6 +30,25 @@ struct ItemDetailView: View {
                     StatRow("Carry Limit", value: item.carryLimit)
                     StatRow(LocalizedStringResource("SellPx", table: "Dex"), value: item.sellPrice)
                     StatRow(LocalizedStringResource("BuyPx", table: "Dex"), value: item.buyPrice)
+                }
+            }
+
+            ForEach(ItemDetailSection.allCases) { section in
+                let rows = sections[section] ?? []
+                if !rows.isEmpty || !model.hideEmptySections {
+                    Section {
+                        ForEach(rows) { row in
+                            IconRow(iconName: row.iconName, title: row.title, subtitle: row.subtitle) {
+                                if let value = row.value {
+                                    Text(value)
+                                        .monospacedDigit()
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    } header: {
+                        Text(section.title)
+                    }
                 }
             }
         }
@@ -48,6 +68,38 @@ struct ItemDetailView: View {
         guard let database = model.database else {
             return
         }
-        item = try? await Item.find(itemID, in: database, language: model.gameLanguage)
+        let language = model.gameLanguage
+        item = try? await Item.find(itemID, in: database, language: language)
+
+        var loaded: [ItemDetailSection: [ItemDetailRow]] = [:]
+        for section in ItemDetailSection.allCases {
+            loaded[section] = (try? await ItemDetailQuery.rows(
+                for: section, itemID: itemID, in: database, language: language
+            )) ?? []
+        }
+        sections = loaded
+    }
+}
+
+extension ItemDetailSection {
+    var title: LocalizedStringResource {
+        switch self {
+        case .combination: "Combination"
+        case .usedInCombination: "Used in Combinations"
+        case .veggieElderGet: "Veggie Elder: Get"
+        case .veggieElderTrade: "Veggie Elder: Trade"
+        case .gathering: "Gathering"
+        case .monster: "Monsters"
+        case .quest: "Quest Rewards"
+        case .huntersForHire: "Hunters for Hire Rewards"
+        case .arenaQuest: "Arena Quest Rewards"
+        case .meownsterHunters: "Meownster Hunters"
+        case .weapon: "Weapons"
+        case .armor: "Armor"
+        case .decoration: "Decorations"
+        case .palicoWeapon: "Palico Weapons"
+        case .palicoArmor: "Palico Armor"
+        case .kinsect: "Kinsects"
+        }
     }
 }
