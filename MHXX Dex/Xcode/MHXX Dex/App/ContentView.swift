@@ -15,14 +15,42 @@ struct ContentView: View {
 
         NavigationSplitView {
             ModuleSidebar(selection: $model.selectedModule)
-        } detail: {
+        } content: {
             if let error = model.databaseError {
                 DatabaseErrorView(error: error)
             } else if let module = model.selectedModule {
-                ModuleView(module: module)
+                ModuleListView(module: module)
             } else {
                 ContentUnavailableView("Select a Section", systemImage: "sidebar.left")
             }
+        } detail: {
+            switch model.selectedModule {
+            case .item:
+                if let itemID = model.selectedItemID {
+                    ItemDetailView(itemID: itemID)
+                        .id(itemID)
+                }
+            default:
+                EmptyView()
+            }
+        }
+    }
+}
+
+/// The middle column: the list for the selected module.
+private struct ModuleListView: View {
+    let module: Module
+
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+
+        switch module {
+        case .item:
+            ItemListView(selection: $model.selectedItemID)
+        default:
+            ModulePlaceholderView(module: module)
         }
     }
 }
@@ -82,8 +110,8 @@ private struct ModuleSidebar: View {
     }
 }
 
-/// The screen for one module. Modules are filled in by later phases.
-private struct ModuleView: View {
+/// Shown for modules that later phases fill in.
+private struct ModulePlaceholderView: View {
     let module: Module
 
     var body: some View {

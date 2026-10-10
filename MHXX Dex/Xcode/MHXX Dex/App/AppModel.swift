@@ -13,6 +13,9 @@ import Observation
 final class AppModel {
     var selectedModule: Module? = .monster
 
+    /// The item shown in the detail column of the Items module.
+    var selectedItemID: Item.ID?
+
     /// The language of game data. The interface language follows the system instead.
     var gameLanguage: GameLanguage {
         didSet { defaults.set(gameLanguage.rawValue, forKey: Keys.gameLanguage) }

@@ -11,7 +11,13 @@
         }
       }
     },
+    "Can't Load Items" : {
+
+    },
     "Can't Open the Game Database" : {
+
+    },
+    "Carry Limit" : {
 
     },
     "Game data such as item and monster names uses this language. The rest of the app follows your system language." : {
