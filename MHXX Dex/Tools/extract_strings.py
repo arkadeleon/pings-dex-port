@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Convert the exe's `Language/Language.*.resources` files into a String Catalog.
+"""Convert the exe's `Language/Language.*.resources` files into the `Dex` String Catalog.
+
+The catalog is generated, so it is kept separate from `Localizable.xcstrings`, where Xcode collects
+strings the app itself introduces. Look strings up with `tableName: "Dex"`.
 
 Keys are the original resource names without the `Lang_` prefix (e.g. `Lang_AddTalisman` ->
 `AddTalisman`). A trailing `%` becomes `Percent` so keys never look like format specifiers, and
 keys whose generated Swift symbols would clash with reserved names are renamed (`RENAMED_KEYS`).
-Every entry carries the original key as its comment, and English is the source language.
+No-break spaces become normal spaces. Every entry carries the original key as its comment, and
+English is the source language.
 
 Usage (from the repo root):
-    python3 -I Tools/extract_strings.py ../Language "MHXX Dex/Resources/Localizable.xcstrings"
+    python3 -I Tools/extract_strings.py ../Language "MHXX Dex/Resources/Dex.xcstrings"
 """
 import json
 import os
@@ -60,6 +64,8 @@ def main(language_dir: str, out_path: str) -> None:
             value = table[name]
             if not isinstance(value, str):
                 sys.exit(f"error: {lang}/{name} is not a string")
+            # WinForms labels used no-break spaces to stop wrapping; let SwiftUI wrap normally.
+            value = value.replace("\u00a0", " ")
             localizations[lang] = {"stringUnit": {"state": "translated", "value": value}}
         key = catalog_key(name)
         if key in strings:

@@ -1,0 +1,63 @@
+//
+//  AppModel.swift
+//  MHXX Dex
+//
+//  Created by Leon Li on 2026/10/10.
+//
+
+import Foundation
+import Observation
+
+/// App-wide state: navigation, settings and the shared database.
+@Observable
+final class AppModel {
+    var selectedModule: Module? = .monster
+
+    /// The language of game data. The interface language follows the system instead.
+    var gameLanguage: GameLanguage {
+        didSet { defaults.set(gameLanguage.rawValue, forKey: Keys.gameLanguage) }
+    }
+
+    /// Hide detail sections that have no rows (the Windows app's "Hide Empty Panels").
+    var hideEmptySections: Bool {
+        didSet { defaults.set(hideEmptySections, forKey: Keys.hideEmptySections) }
+    }
+
+    /// Sort filter and picker options by name (the Windows app's "Sort Filter Lists Alphabetically").
+    var sortFilterListsAlphabetically: Bool {
+        didSet { defaults.set(sortFilterListsAlphabetically, forKey: Keys.sortFilterListsAlphabetically) }
+    }
+
+    /// The game database, or `nil` when it failed to open (see `databaseError`).
+    let database: Database?
+    let databaseError: DatabaseError?
+
+    @ObservationIgnored private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+
+        if defaults.object(forKey: Keys.gameLanguage) != nil,
+           let language = GameLanguage(rawValue: defaults.integer(forKey: Keys.gameLanguage)) {
+            gameLanguage = language
+        } else {
+            gameLanguage = .preferred()
+        }
+        hideEmptySections = defaults.object(forKey: Keys.hideEmptySections) as? Bool ?? true
+        sortFilterListsAlphabetically = defaults.bool(forKey: Keys.sortFilterListsAlphabetically)
+
+        do {
+            database = try Database()
+            databaseError = nil
+        } catch {
+            database = nil
+            databaseError = error
+        }
+    }
+
+    private enum Keys {
+        static let gameLanguage = "gameLanguage"
+        static let hideEmptySections = "hideEmptySections"
+        static let sortFilterListsAlphabetically = "sortFilterListsAlphabetically"
+    }
+}
