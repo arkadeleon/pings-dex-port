@@ -8,8 +8,8 @@ Sources:
 Image names are kept exactly as the exe uses them (e.g. `Itm_0001`, `Mon_B_001`), so code can
 build names from IDs the same way. Images are grouped into folders without namespaces.
 
-Usage (from the repo root):
-    python3 -I Tools/extract_images.py "../MHXX Dex.exe" "MHXX Dex/Resources/GameImages.xcassets"
+Usage (from the dex folder, `MHXX Dex/`):
+    python3 -I Tools/extract_images.py "Windows/MHXX Dex.exe" "Xcode/MHXX Dex/Resources/GameImages.xcassets"
 """
 import json
 import os

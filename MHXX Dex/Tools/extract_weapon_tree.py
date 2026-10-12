@@ -12,9 +12,9 @@ root of its type's tree.
 
 Output is JSON: {"<Wpn_ID>": [<child Wpn_ID>, ...], ...}, listing only weapons with upgrades.
 
-Usage (from the repo root):
-    monodis "../MHXX Dex.exe" > /tmp/mhxx.il
-    python3 -I Tools/extract_weapon_tree.py /tmp/mhxx.il "MHXX Dex/Resources/WeaponTree.json"
+Usage (from the dex folder, `MHXX Dex/`):
+    monodis "Windows/MHXX Dex.exe" > /tmp/mhxx.il
+    python3 -I Tools/extract_weapon_tree.py /tmp/mhxx.il "Xcode/MHXX Dex/Resources/WeaponTree.json"
 """
 import json
 import re

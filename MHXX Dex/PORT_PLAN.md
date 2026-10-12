@@ -1,0 +1,520 @@
+# MHXX Dex → iOS Port Plan
+
+Port of the Windows app `MHXX Dex.exe` (v1.2 Build 5) to a native SwiftUI app in the Xcode project at `Xcode/`. Paths in this plan are relative to this folder (`MHXX Dex/` in the repo).
+
+- **Source:** `Windows/MHXX Dex.exe`, a 32-bit WinForms app on .NET 2.0. It was obfuscated with Dotfuscator and reads SQLite through System.Data.SQLite 1.0.91.
+- **Target:** the app target in `Xcode/MHXX Dex.xcodeproj`. Bundle ID `com.github.arkadeleon.MHXX-Dex`. Swift 5 mode with approachable concurrency.
+- **Minimum deployments** (Xcode "Recommended"): **iOS 17, macOS 14 Sonoma, visionOS 2**.
+  - Allowed: Observation (`@Observable`), SwiftData, `NavigationSplitView`, `Table`, `OutlineGroup`, `ContentUnavailableView`, `.searchable`, String Catalogs.
+  - **Never use APIs newer than these minimums** — no `if #available` branches either. This rules out every addition after iOS 17, macOS 14 or visionOS 2, such as `Tab` / `TabView(selection:)` value-based tabs, `.onScrollGeometryChange` and the zoom navigation transition.
+- **Strategy:** rewrite the app. Nothing in the exe runs on iOS. We reuse three things: the **data**, the **localized strings** and the **images**. The UI and logic are rebuilt from the evidence below.
+
+---
+
+## 1. Evidence summary (from static analysis of the exe)
+
+| Fact | Evidence |
+|---|---|
+| WinForms UI, .NET 2.0, x86-only | CLI flags `il-only, 32-bit-required`; metadata `v2.0.50727`; references `System.Windows.Forms 2.0` |
+| 25 forms | 25 classes `extends System.Windows.Forms.Form` (`a`…`z`, all obfuscated) |
+| The database is a disguised file | `System.Data.SQLite.Linq.dll` has no `MZ` header (first bytes `6bf6e56f…`) |
+| The database is encrypted | The connection string's `DontStealMyWork!` is a decoy; the real password is `Thank_You_Ryozo_Tsujimoto!`, built at runtime (see Phase 1). RC4 codec from System.Data.SQLite |
+| Localization is done in SQL | `"(SELECT Itm_ID, Itm_Name_" + lang + …`: one column per language |
+| 9 UI languages | `Windows/Language/Language.{de-DE,en-US,es-ES,fr-FR,it-IT,ja-JP,ko-KR,zh-CN,zh-TW}.resources` |
+| Images are embedded | Manifest resource `MHXX_Dex.Resource Image.resources` (6.4 MB) |
+
+Reproduce: `monodis "Windows/MHXX Dex.exe" > il.txt`, then grep for `ldstr`, `newobj … Forms.` and `.class … extends …Form`.
+
+### 1.1 Tables referenced by the exe
+```
+DB_Amr DB_Ara DB_Ara_Amr DB_Ara_Itm DB_Ara_ItmBox DB_Ara_Wpn DB_BGAmmo DB_Hfh DB_HHSong
+DB_HHSongtoWpn DB_ISKinsect DB_ISKinsectBugSkill DB_ISKinsectExtractSkill DB_Itm DB_ItmtoAmr
+DB_ItmtoCbo DB_ItmtoCboU DB_ItmtoHfh DB_ItmtoISKinsect DB_ItmtoJew DB_ItmtoLoc DB_ItmtoMon
+DB_ItmtoPeliAmr DB_ItmtoPeliTeam DB_ItmtoPeliWpn DB_ItmtoQst DB_ItmtoVet DB_ItmtoWpn DB_Jew
+DB_Mon_Ail DB_Mon_Trap DB_Mon_Weak DB_PeliAmr DB_PeliWpn DB_Qst DB_Skl DB_SklTreetoAmr
+DB_SklTreetoJew DB_Wpn DB_Wpn_Gun
+ID_Amr_Name ID_Ara_Name ID_Awd_Des ID_Awd_Name ID_Hfh_Name ID_ISKinsect_BugSkill
+ID_ISKinsect_ExtractSkill ID_ISKinsect_Name ID_Itm_Name ID_Loc_Ara ID_Loc_GetType ID_Loc_Name
+ID_Mon_GetItmType ID_Mon_Name ID_Mon_Part ID_Mon_PartCond ID_PeliAmr_Name ID_PeliTeam_Zone
+ID_PeliWpn_Name ID_PeliWpn_Type ID_Qst_Goal ID_Qst_Key ID_Qst_Lv ID_Qst_Name ID_Qst_Type ID_Rank
+ID_Skl_Des ID_Skl_Name ID_SklTree_Name ID_Star ID_Wpn_AxePhial ID_Wpn_BowShot ID_Wpn_GunRecoil
+ID_Wpn_GunReloadSpd ID_Wpn_GunSteadiness ID_Wpn_HHSongCategory ID_Wpn_ISKinsectType ID_Wpn_Name
+ID_Wpn_RapidFireGap ID_Wpn_RecitalEffect ID_Wpn_ShotType ID_Wpn_SpAtk
+```
+`DB_*` tables hold entity rows. `ID_*` tables are lookup tables with one name column per language.
+
+### 1.2 Control inventory (all forms)
+```
+TreeNode 11168  CheckBox 287  DataGridViewImageColumn 133  DataGridView 98  GroupBox 92
+PictureBox 77   Button 69     RadioButton 52   ComboBox 22   TextBox 19   TableLayoutPanel 9
+SplitContainer 6  TreeView 2  NumericUpDown 4  MenuStrip 1
+```
+The dominant UI pattern is a **filter panel** (checkboxes, radios and combos) + a **search box** + a **grid list** + a **detail pane of sub-grids**.
+
+### 1.3 Main window (class `a`, 399×389)
+- A `TableLayoutPanel` holds **21 image buttons**, one per module. The resource keys are:
+  `Itm Wpn Amr Mon Qst Skl Loc Ara Jew PeliWpn PeliAmr PeliTeam ISKinsect HHSong BGAmmo Cbo Vet Hfh Asb Asf Awd`
+- The `MenuStrip` has 28 items:
+  - `_Menu_Lang_*` (9 languages) and `_Menu_SaveLang`
+  - `_Menu_Settings`: `HideEmptyPanel`, `SortCombobox`, `OnlyOneProcess`, `AutoUpdate`
+  - `_Menu_Help`: About, Update links, and links to the author's other Dex apps
+
+### 1.4 Form → module map
+Sizes and tables come from each class's IL. Module names are confirmed by each form's internal `Name` string (`Form_Dex_*`), found in its `InitializeComponent`.
+
+| Class | Internal name | Size | Notable controls | Tables | Module |
+|---|---|---|---|---|---|
+| a | `Form_Main` | 399×389 | MenuStrip, 21 Button | – | Launcher |
+| d | `Form_Dex_Itm` | 990×662 | 16 grids, SplitContainer, 2 TableLayout | DB_Itm | Items |
+| t | `Form_Dex_Wpn` | 984×662 | TreeView, 3 Split, 17 Radio, 24 Check, 5 grids | DB_Wpn, DB_Wpn_Gun, ID_Wpn_* | Weapons |
+| q | `Form_Dex_Amr` | 920×540 | 11 Check, 2 Combo, 3 grids | DB_Amr, DB_SklTreetoAmr | Armor |
+| w | `Form_Dex_Mon` | 646×662 | 16 grids, 3 Radio | ID_Mon_Name (+ Mon_* joins) | Monsters |
+| c | `Form_Dex_Qst` | 874×641 | 13 Check, 4 Combo, 5 grids | DB_Qst, ID_Qst_* | Quests |
+| r | `Form_Dex_Asf` | 972×631 | 4 Radio, 3 grids, Combo | DB_Skl, ID_SklTree_Name | Armor Set Finder (Asf) |
+| e | `Form_Dex_Skl` | 784×562 | Split, 3 grids | DB_Skl, ID_Skl_Des | Skills |
+| z | `Form_Dex_Loc` | 967×597 | 27 Radio, 2 Combo, 3 grids | DB_ItmtoLoc, ID_Loc_Ara | Locations / gathering |
+| h | `Form_Dex_Ara` | 884×661 | 17 grids, 5 PictureBox | DB_Ara* (gear, items, item box) | Arena quests |
+| j | `Form_Dex_Jew` | 734×412 | 2 grids | DB_Jew | Jewels (Decorations) |
+| g | `Form_Dex_PeliWpn` | 925×543 | 2 Check, 2 grids | DB_PeliWpn | Prowler weapons |
+| u | `Form_Dex_PeliAmr` | 645×543 | 2 Check, 2 grids | DB_PeliAmr | Prowler armor |
+| b | `Form_Dex_PeliTeam` | 454×561 | 20 Check, grid | DB_ItmtoPeliTeam, ID_PeliTeam_Zone | Prowler team (Meowcenaries) |
+| n | `Form_Dex_HHSong` | 931×512 | 10 Check, Combo, 2 grids | DB_HHSong, ID_Wpn_RecitalEffect | Hunting Horn songs |
+| k | `Form_Dex_BGAmmo` | 895×561 | **189 CheckBox**, grid | DB_BGAmmo, DB_Wpn | Bowgun ammo finder |
+| x | `Form_Dex_Cbo` | 604×512 | grid | DB_ItmtoCbo | Combination list |
+| l | `Form_Dex_Vet` | 494×512 | grid | DB_ItmtoVet | Veggie Elder trades |
+| s | `Form_Dex_Hfh` | 860×570 | 3 Combo, 3 Check, 4 grids | DB_Hfh | Hunters for Hire |
+| o | `Form_Dex_Asb` | 1008×585 | 15 PictureBox, 2 NumericUpDown, 5 grids, Split | Amr, Jew, SklTree joins | Armor Set Builder (Asb) |
+| y | `Form_Dex_ISKinsect` | 710×532 | TreeView, 3 grids | – | Kinsects (Insect Glaive) |
+| v | `Form_Dex_Asf_Tls` | 436×461 | 4 Combo, 2 NumericUpDown, grid | – | Set finder: talismans ("Add Talisman") |
+| p | `Form_Dex_Asf_Excl` | 504×498 | 2 grids, TableLayout | – | Set finder: exclusion list ("Add to blacklist") |
+| f | `Form_Menu_About` | 534×422 | 31 PictureBox | – | About |
+| m | `Form_Dex_Awd` | 446×549 | RadioButton | – | Awards |
+
+---
+
+## 2. Target architecture
+
+```
+Xcode/MHXX Dex/
+  App/            MHXX_DexApp.swift, AppModel (@Observable), Settings
+  Data/           Database (read-only SQLite, actor), Queries/*, Localization helpers
+  Models/         Item, Weapon, Armor, Monster, Quest, Skill, ... (value types)
+  Features/
+    Launcher/     ModuleGrid / sidebar
+    Items/ Weapons/ Armor/ Monsters/ Quests/ Skills/ Locations/ ArenaQuests/ Jewels/
+    Prowler/      Weapons, Armor, Team
+    HuntingHorn/ BowgunAmmo/ Combinations/ VeggieElder/ HuntersForHire/
+    SetBuilder/   Builder, Finder, Talismans
+    Awards/ About/
+  Shared/         FilterMenu, RarityBadge, SlotBadge, SharpnessBar, StatRow, ElementIcon
+  Resources/      mhxx.sqlite, GameImages.xcassets, Dex.xcstrings (generated), Localizable.xcstrings (app)
+```
+
+**Decisions**
+1. **Data store: a read-only plain SQLite file through the system `libsqlite3`** (`import SQLite3`), with no third-party dependencies. The exe is SQL-centric, and its queries are long multi-table joins with a `Name_<lang>` column. Keeping SQL lets us port those queries almost verbatim, and it avoids loading ~13 MB of JSON into memory. Wrap it in a small `actor Database` with typed row decoding.
+   - Alternative: export to JSON + Codable. That's simpler, but every join has to be rewritten in Swift and all data stays in memory. Only fall back to it if SQLite proves awkward.
+2. **State:** `@Observable` models, one `…Store` per module. Run queries off the main actor (`Database` actor), then assign results on `@MainActor`.
+3. **Navigation:** `NavigationSplitView`, with the sidebar holding the 21 modules (replacing the launcher's buttons), plus a content list and detail. It collapses to a stack on iPhone and gives the full 3-column layout on iPad, Mac and visionOS.
+4. **Localization:** two separate layers, matching the exe.
+   - *UI chrome* from the Windows app comes from the generated `Dex.xcstrings` table (`tableName: "Dex"`), converted from the 9 `.resources` files. Strings the port adds go in `Localizable.xcstrings`, which Xcode maintains.
+   - *Game data* comes from the `Name_<lang>` columns, chosen by a `GameLanguage` setting. It defaults to the system language and can be overridden in Settings. This replicates `_Menu_Lang_*` and lets a user show Japanese item names on an English UI.
+5. **Images:** extract `Resource Image.resources` into PNGs, then add them to `Assets.xcassets` (icons for items, weapon types, elements, monsters, rarity colors).
+
+---
+
+## 3. Phases
+
+Each phase is sized at **1–2 days** and ends with something you can build and check. Phases run in order; within a group, later phases reuse what earlier ones built. Estimates are in brackets.
+
+### Group A: Extraction (tooling in `Tools/`, outside the app target)
+
+#### Phase 1: Decrypt the database [1–2 d] ✅ done 2026-10-10
+- **Findings:**
+  - `Password=DontStealMyWork!` in the connection string is a decoy. Class `ᜄ` strips the last 16 characters and appends `ᜈ.ᜆ`.
+  - `ᜈ.ᜆ`'s literal `StillStealingAgain??ULame!!` is a second decoy. It is overwritten by three `int[]` field-RVA arrays (`D_0085c000/28/48`), which spell **`Thank_You_Ryozo_Tsujimoto!`**.
+  - Codec: System.Data.SQLite legacy RC4, reset on every page. Key = first 16 bytes of SHA-1(UTF-8 password). Page size 1024.
+- `Tools/decrypt_db.py`: pure Python with no Windows or .NET needed; runs in about 2 s. `python3 -I Tools/decrypt_db.py Windows/System.Data.SQLite.Linq.dll out.sqlite`
+- Ran `VACUUM INTO` → `Xcode/MHXX Dex/Resources/mhxx.sqlite` (13.9 MB, `integrity_check` ok).
+- `Tools/dump_schema.py` generates `Tools/schema.md`:
+  - 84 tables: everything in §1.1, plus `DB_CompSkl` and `ID_Qst_Goal2`.
+  - Language suffixes `_0`…`_8` = en, zh-CN, zh-TW, ja, ko, de, fr, it, es. **All 9 are filled in every table.**
+  - `ID_Awd_*` has an extra, empty `_9` column.
+- **Done when:** ✅ `.tables` lists every table in §1.1, and the schema notes are written.
+
+#### Phase 2: Strings, images and SQL [1–2 d] ✅ done 2026-10-10 (screenshots skipped)
+- `Tools/dotnet_resources.py`: a minimal reader for PE manifest resources and `.resources` files, written in pure Python. It reads the files without running any of the exe's code.
+- `Tools/extract_strings.py` → `Xcode/MHXX Dex/Resources/Dex.xcstrings` (renamed from `Localizable.xcstrings` in Phase 4):
+  - 232 keys × 9 languages. Keys drop the `Lang_` prefix, `…%` becomes `…Percent`, and `Type` becomes `TypeLabel` (the original reserved key).
+  - The project now lists en, zh-Hans, zh-Hant, ja, ko, de, fr, it and es.
+- `Tools/extract_images.py` → `Xcode/MHXX Dex/Resources/GameImages.xcassets`:
+  - 3,809 PNGs: the 3,788 game images plus 21 `Module_*` launcher icons, grouped into folders. Names are kept as the exe uses them (`Itm_0001`, `Mon_B_001`, …).
+  - Item, weapon and armor icons are 16×16 pixel art; render them with `.interpolation(.none)`.
+- `Tools/extract_sql.py` → `Tools/sql/`:
+  - 168 stitched queries, with placeholders `{lang}` and `{argN}`, plus 27 flagged unstitched fragments. All 259 SELECT literals in the exe are covered.
+  - Weapons (`t`) is fragments only (20); read its IL in Phase 9.
+- Form map confirmed from internal names (§1.4). This corrected `e`, `r`, `y`, `p`, `v`, `f` and `m`.
+- ⏭ **Reference screenshots:** skipped at the user's request (wine-mono crashes on launch; see §5).
+- **Done when:** ✅ strings and images build in the app (Xcode-beta, iOS Simulator), and every form has its SQL. Screenshots skipped.
+
+### Group B: Foundation
+
+#### Phase 3: Database layer [1–2 d] ✅ done 2026-10-10
+- `Xcode/MHXX Dex/Data/Database.swift`: an `actor Database` over the system `SQLite3`.
+  - Opens the bundled file read-only and immutable (`?immutable=1`, so no locking).
+  - Caches prepared statements (`SQLITE_PREPARE_PERSISTENT`).
+  - API: `rows(_:_:)`, `query(_:_:as:)` and `queryFirst(_:_:as:)`, with typed `throws(DatabaseError)`.
+  - The connection and statements are owned by a private `SQLiteHandle` class, which releases them in its `deinit`.
+- `SQLValue.swift`: null, integer, real, text and blob, with literal conformances.
+- `Row.swift`:
+  - `Row` has lossless conversions between storage types (e.g. `Affinity` is stored as REAL `0.15`).
+  - `ColumnIndex` is shared by every row of a result.
+  - `RowDecodable` is the protocol model types adopt.
+- `GameLanguage.swift`:
+  - 9 cases whose raw value is the column suffix; `column(prefix:)`; `nativeName`.
+  - `preferred(for:)` maps locale identifiers. Chinese is decided by script, else by region (TW/HK/MO → Traditional).
+- No unit tests, at the user's request. Verified instead with a throwaway driver compiled in strict Swift 6 mode (not in the repo):
+  - 84 tables, and item 1 is correct in all 9 languages.
+  - All 42 localized tables have all 9 columns.
+  - 2,921 items decode, and a reused cached statement gives the same results.
+  - Bad SQL, a missing column and a wrong argument count all throw.
+  - Locale mapping is correct.
+- **Done when:** ✅ the app builds on macOS (Xcode-beta), and the driver checks pass.
+
+#### Phase 4: App shell and shared UI [1–2 d] ✅ done 2026-10-10
+- `App/AppModel.swift` (`@Observable`): selected module, `gameLanguage`, `hideEmptySections` and `sortFilterListsAlphabetically`, persisted in `UserDefaults`. It also opens the shared `Database`.
+- `App/Module.swift`: the 21 modules.
+  - Labels come from the `Dex` table, and icons are `Module_*`.
+  - `groups` mirrors the main window's 3 × 7 button grid (decoded from `TableLayoutPanel.Controls.Add(control, column, row)`).
+  - This corrected two names: `Ara` is **Arena quests** and `Hfh` is **Hunters for Hire**.
+- `App/ContentView.swift`: `NavigationSplitView` with a grouped sidebar. Every module shows a placeholder (`ContentUnavailableView`), and a database error gets its own view.
+- `App/SettingsView.swift`: game-data language picker, with a note that the interface follows the system language, plus the two display toggles.
+  - On macOS it's a `Settings` scene (⌘,).
+  - Elsewhere it's a toolbar button that opens a sheet.
+- `Shared/`:
+  - `GameIcon` (nearest-neighbor scaling), `IconRow`, `RarityBadge`, `SlotBadge`, `ElementIcon` (`Stat_01`…`13`), `StatRow`.
+  - `SharpnessBar` uses the exe's exact segment colors.
+  - `FilterMenu` has select all/none/invert and honors "sort alphabetically".
+- Strings:
+  - The generated catalog is now `Dex.xcstrings`, and an empty `Localizable.xcstrings` holds strings the port adds (English only for now).
+  - No-break spaces from WinForms are normalized.
+- Added `.gitignore` (`.DS_Store`, `__pycache__/`).
+- **Done when:** ✅ the app builds on macOS and launches with the sidebar and placeholder detail. Settings was not exercised through the GUI.
+
+### Group C: Core modules
+
+#### Phase 5: Items, list [1 d] ✅ done 2026-10-10
+- `Features/Items/Item.swift`: an `Item` model from `DB_Itm` and `ID_Itm_Name` with `all` and `find`, sharing one SELECT that mirrors form `d`'s query.
+  - The list stops at **ID 2880**, like the exe (`'ᜈ'::'᜞' = 2880`); IDs 2881–2921 are bowgun ammo and coatings.
+  - `Hex` is an in-game item code, not the ID in hexadecimal, so it isn't loaded.
+- `ItemListView`: icon + name + rarity rows, `.searchable` (`localizedStandardContains`), a rarity `FilterMenu` (1–9), and an empty-search state.
+  - It reloads when the game language changes.
+  - Form `d` has no filter checkboxes and `DB_Itm` has no type column, so rarity is the only filter.
+- `ItemDetailView` (minimal, extended in Phase 6): rarity, carry limit, sell and buy price.
+- `ContentView` is now three columns: modules, list, then detail. `AppModel.selectedItemID` holds the selected item.
+- **Done when:** ✅ the macOS build is clean, and SQL confirms 2,880 items with names in all 9 languages. The list wasn't clicked through in the GUI.
+
+#### Phase 6: Items, detail [2 d] ✅ done 2026-10-10
+- `Features/Items/ItemDetail.swift`: `ItemDetailSection` (16 cases, one per form `d` grid) and `ItemDetailQuery.rows(for:itemID:in:language:)`. These rewrite the exe's per-item queries (`Tools/sql/u1704.sql`) as JOINs.
+  - The sections are:
+    - combination; used in combinations (`DB_ItmtoCboU`)
+    - Veggie Elder get and trade
+    - gathering (rank, area, gather-type icon `Itm_GetType_n`)
+    - monster drops (rank, drop type, monster icon `Mon_S_nnn`)
+    - quest, Hunters for Hire, arena quest and Meownster Hunters rewards
+    - used in weapons (produce/upgrade), armor, decorations, Palico weapons, Palico armor and kinsects
+  - Type codes decoded from the exe's labels:
+    - `DB_ItmtoQst.Type` A/B/C/D = main reward line 1 / line 2 / sub quest / line 3.
+    - `DB_ItmtoHfh.Type` A/B/C = location / success / big success reward.
+    - `DB_ItmtoWpn.Type` P/U = produce / upgrade.
+  - Icons follow the exe: `Wpn_<type><rarity>` and `Amr_<part><rarity>`. Palico weapons use parts 21–22, and Palico armor uses 11–12.
+  - `Pct` is a 0–1 REAL; combination `Succ` is text such as `95%`; `---` (ID −1) means none or any.
+- `ItemDetailView`: header, stats, then the 16 sections. Empty ones are hidden when "Hide Empty Panels" is on, and everything reloads on a language change. Section titles are app strings (English only for now).
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver ran all 16 queries on 9 items (Potion, Honey, Earth Crystal, Machalite Ore, Rathalos Scale+, Huskberry, Ore Scrap, Commendation, Barrel Bomb L+), and every section returned rows.
+  - Not compared against exe screenshots (skipped).
+
+#### Phase 7: Monsters, list and weaknesses [1–2 d] ✅ done 2026-10-12
+- `Features/Monsters/Monster.swift`:
+  - `Monster` covers IDs 1–129, like the exe (`'ᜈ'::'᜗' = 129`). Icons are `Mon_S_nnn` (20 px) and `Mon_B_nnn` (72 px).
+  - `MonsterHitzone` (`DB_Mon_Weak` + part and condition names), `MonsterAilment` (`DB_Mon_Ail`, hiding status 12 like the exe) and `MonsterTrap` (`DB_Mon_Trap`).
+  - −1 means blank. Ineffective traps sometimes store 0 durations, which are blanked too.
+- `MonsterListView`: icon + name, `.searchable`.
+- `MonsterDetailView`:
+  - **Hitzones:** a `Grid` with #, part (+ condition such as Zamtrios's ice armor), cut/impact/shot, the five elements, and stun. Columns get icon headers like the exe, and 0 shows as "-".
+    - Element cells use the exe's color ramps: fire red, water blue, thunder yellow, ice cyan, dragon purple.
+    - The 5-point shade cut-offs and bolding physical values ≥ 45 are this port's choice; the exe's thresholds weren't traced.
+  - **Ailments** (tolerance initial/+increase/max, duration, damage) and **traps** (effective, duration, enraged, fatigued).
+  - The weapon special-attack names (`ID_Wpn_SpAtk`) label statuses 1–9 for VoiceOver; 10 is stun and 11 exhaust.
+- **Open:** status 13 and the five trap icons have only generic VoiceOver labels ("Status 13", "Trap n"). Confirm their names before Phase 30.
+- **Done when:** ✅ the macOS build is clean.
+  - A driver confirmed all 129 monsters have hitzones, ailments and traps.
+  - Rathalos, Kantaros and Zamtrios spot-checked against raw rows (e.g. Rathalos head 65/65/55, dragon 20).
+
+#### Phase 8: Monsters, parts and drops [1–2 d] ✅ done 2026-10-12
+- `Features/Monsters/MonsterDrop.swift`:
+  - `MonsterDropRank` lists only the `ID_Rank` ranks a monster has drops in. That's low/high/G for most monsters, and the special ranks 4–12 ("Sp 1 ~ 4" … "Sp EX") for deviants.
+  - `MonsterDrop` mirrors the exe's per-rank `DB_ItmtoMon` query (`Itm_ID <> -1`, ordered by `ID`). The method name (`ID_Mon_GetItmType`) labels carves, shiny drops, capture and part breaks.
+- Breakable parts come from the drop methods ("Wound Head", "Break Wingtalon", …). Parts and conditions (`ID_Mon_Part`, `ID_Mon_PartCond`) already appear in the Phase 7 hitzone grid.
+- `MonsterDetailView`: a segmented rank picker (replacing the 3 radios), then one section per method. Rows show item icon, name, ×qty and %.
+- Navigation: `AppModel.show(monster:)` / `show(item:)`. Drop rows open the item; the item detail's monster rows (`ItemDetailRow.monsterID`) open the monster.
+- **Done when:** ✅ the macOS build is clean.
+  - A driver's output for Rathalos, Felyne, Zamtrios (high/G only), Deadeye Yian Garuga and Nightcloak Malfestio (deviants) across all their ranks was identical to the exe's literal SQL (423 rows).
+
+#### Phase 9: Weapons, type list and upgrade tree [2 d] ✅ done 2026-10-12
+- **Finding:** the DB has no parent column; `DB_Wpn.Child` only counts upgrades. Form `t` hard-codes the tree in a 420 KB method that fills a `TreeNode[]` indexed by `Wpn_ID` (`nodes[2] = new TreeNode(null, { nodes[3], nodes[54] })`).
+  - `Tools/extract_weapon_tree.py` runs a small stack machine over that method's `monodis` output and writes `Resources/WeaponTree.json`: 9,323 weapons with upgrades and 10,117 links.
+  - Checked against the DB: each weapon's upgrade count equals `Child` for all 10,911 weapons. Every weapon has at most one parent, and no upgrade crosses classes.
+- `Features/Weapons/Weapon.swift`:
+  - `WeaponType`: the 14 classes in `Wpn_Type_ID` order, confirmed from class-specific columns. The type icon is `Wpn_tt01`.
+    - The game data has no class names (the exe picks a class with icon radios), so the 14 English names live in `Localizable.xcstrings`.
+  - `Weapon`: name, attack, up to 2 special attacks (dual blades), affinity, slots, rarity and upgrade count. The icon is `Wpn_ttrr`.
+  - `WeaponTree.nodes(for:)`: roots are weapons nothing upgrades into, in `Wpn_ID` order; children keep the exe's order.
+- `WeaponListView`: a class picker, then `OutlineGroup` rows showing icon, name, attack, element icon + value, affinity (±, green/red), slots and rarity.
+  - Selection is stored in `AppModel.selectedWeaponID`; the detail view comes in Phase 10.
+- **Open:**
+  - Element values are shown raw from the DB (e.g. 20), not ×10 the way the game displays them. Check against the exe's grid format in Phase 10.
+  - The order in which the exe adds root nodes wasn't traced; this port uses `Wpn_ID` order.
+  - Each "Lv.n" is its own tree level, as in the exe, so long lines nest deeply. Consider flattening in Phase 29 (iPhone layout).
+- **Done when:** ✅ the macOS build is clean.
+  - A driver walked all 14 classes. Every weapon was reached exactly once with child counts matching `Child`.
+  - Great Sword (958 weapons / 67 roots) and Bow (735 / 59) were printed and spot-checked; for example, Petrified Blade Lv.2 → Lv.3 + Defender, and Lv.3 → Lv.4 + Type 41 Wyvernator + Khezu Shock Sword.
+
+#### Phase 10: Weapons, filters and common detail [1–2 d] ✅ done 2026-10-12
+- **Sharpness decoded** (form `t`'s cell-formatting handler and data layer `ᜄ`):
+  - `DB_Wpn.Sharp` is seven two-digit lengths, **purple first, red last** (`Substring(12,2)` = red … `Substring(0,2)` = purple).
+  - The stored gauge is the Handicraft +2 one when `SharpP1` = 1. The exe derives +1 and +0 by removing 5 and 10 units from the sharp end (`Max(0, x − n)` cascading from purple down). When `SharpP1` = 0, Handicraft doesn't change the gauge.
+  - All zeros means no gauge (gunners). Totals run 40–90 units; the exe draws each unit 2 px wide.
+- **Element values:** the exe shows `name + " " + value` with no scaling, so the raw DB value is correct (Phase 9's open point is closed).
+- `Features/Weapons/WeaponDetail.swift`:
+  - `Sharpness(code:)` and `trimmed(by:)`.
+  - `WeaponDetail`: defense, produce and upgrade price, sharpness, `SharpP1`.
+  - `WeaponMaterial`: `DB_ItmtoWpn` with Type `P` (produce) or `U` (upgrade), mirroring the exe's two queries.
+  - `WeaponTree.parent(of:)` and `Weapon.find(_ ids:)`.
+- `WeaponDetailView`:
+  - Attack, affinity (signed %), special attacks (icon + localized name + value, or "No Sp.Atk"), defense when nonzero, slots and rarity.
+  - Sharpness bar with a +0/+1/+2 Handicraft picker (shown only when `SharpP1` = 1).
+  - Upgrade links: "Upgrades From" the parent and "Upgrade" to each child.
+  - Produce and upgrade material sections, each with its price. Material rows open the item.
+- `WeaponListView` filter menu: rarity, special attack (including "No Sp.Atk"), slots and Fully Upgraded only (`Child = 0`, the exe's `" AND Child = 0"` checkbox), plus Reset.
+  - While any filter is active the matches are listed flat, as in the exe's filtered grid.
+- New app strings (English only): Handicraft, Upgrades From, Price, Reset Filters, No Matching Weapons.
+- **Open:** the exe's 24 checkboxes and 17 radios weren't mapped one by one. The type-specific ones (phials, shot types, ammo, notes) belong to Phase 11.
+- **Done when:** ✅ the macOS build is clean.
+  - A driver's +0/+1/+2 gauges for all 10,911 weapons matched an independent Python port of the exe's trim code.
+  - Produce and upgrade materials for 10 weapons across 7 melee classes (GS, LS, SnS, DB, HH, GL, CB) were identical to the exe's literal SQL (30 rows).
+  - Stats were spot-checked, e.g. Vladys Lv.5: 370 attack, −30% affinity, +2 gauge red 10 … purple 6.
+
+#### Phase 11: Weapons, type-specific detail [1–2 d] ✅ done 2026-10-12
+- `Features/Weapons/WeaponSpecifics.swift`:
+  - `WeaponSpecifics`: the class-specific `DB_Wpn` columns with localized names. These are gunlance shell type, phial, kinsect type, horn notes, reload, recoil, deviation, bow arc shot and charge shots 1–4.
+    - Built with `LEFT JOIN`s that match the exe's comma joins, since every lookup table has a −1 "---" row. "---" and −1 become `nil`.
+  - `WeaponAmmo`: `DB_Wpn_Gun` (`LoadQty > 0 OR LoadQtyP > 0`, ordered by `ID`). It covers bowgun ammo and bow coatings, with special-fire count and rapid-fire wait.
+  - `HornMelody`: `DB_HHSongtoWpn` + `DB_HHSong` + recital-effect name. Ordered by `ID`; the exe has no `ORDER BY` and gets the same order from SQLite.
+- `WeaponSpecificsSections` in the weapon detail:
+  - A stats section shows only the rows a class uses. Horn notes use the `HHNote_n` icons.
+  - Horn melodies show effect name plus note icons.
+  - Ammo/coatings rows show the load and unlocked-load quantities. Bowguns add a "Rapid Fire" (light) or "Crouching Fire" (heavy) count with its wait.
+- New app strings: "Coatings" and "Charge n" (the Dex table has neither).
+- **Done when:** ✅ the macOS build is clean.
+  - For the last high-rarity fully upgraded weapon of each of the 14 classes, a driver's specifics, ammo and melodies were identical to the exe's literal queries (70 rows).
+  - That covered gunlance Wide Lv4, Exhaust and Impact phials, Blunt kinsect, a horn's 5 melodies, both bowguns' ammo with rapid/crouching fire, and the bow's Focus arc + 4 charge shots + coatings.
+
+#### Phase 12: Armor [1–2 d] ✅ done 2026-10-12
+- **Finding:** `DB_Amr` has no set column. Consecutive pieces sharing `Amr_ImgFile` form a set: 1,260 sets, 1,053 of them full 5-piece sets, and no set repeats a part. The list groups by that.
+- `Features/Armor/Armor.swift`:
+  - `ArmorPart` (1–5), `HunterClass` (`BorG` 0 both / 1 blademaster / 2 gunner) and `ArmorGender` (`MorF` 0 both / 1 male / 2 female). The game strings don't name these, so the names are app strings.
+  - `Armor` mirrors form `q`'s query: defense, max defense, 5 resistances, slots, rarity, price. The icon is `Amr_pprr`; all 55 part/rarity icons exist.
+  - `ArmorSet.group`.
+  - `ArmorSkillPoints` (`DB_SklTreetoAmr`) and `ArmorMaterial` (`DB_ItmtoAmr`), mirroring the exe's per-piece queries.
+- `ArmorListView`: one section per set and search.
+  - Filter menu: part, blade/gun, gender (the exe's `<>` checkboxes), rarity and slots, plus Reset.
+  - Rows show defense, slots and rarity; the subtitle shows the class/gender restriction.
+- `ArmorDetailView`:
+  - Part, class, gender, defense, max defense, slots and rarity.
+  - Resistances with element icons and signed values (negative in red).
+  - Skill points (signed), and materials with price; tapping a material opens the item.
+- **Open:** the exe's 2 combo boxes (skill-tree filter via `DB_SklTreetoAmr`) are left for Phase 13 (skills).
+- **Done when:** ✅ the macOS build is clean.
+  - For 10 pieces spanning rarity 1–10, both classes, female-only and a 1-piece "XX" jacket, the stats, skill points and materials were identical to the exe's literal queries (67 rows).
+
+#### Phase 13: Skills [1–2 d] ✅ done 2026-10-12
+- `Features/Skills/Skill.swift`:
+  - `SkillTree`: the 205 trees that have skills.
+  - `Skill`: name, points and description, mirroring form `e`'s query, per tree, ordered by `Skl_ID` (the exe's natural order).
+  - `SkillTreeArmor` and `SkillTreeJewel` mirror the exe's by-tree queries over `DB_SklTreetoAmr` and `DB_SklTreetoJew` + `DB_Jew`.
+- `SkillTreeListView` (searchable) and `SkillTreeDetailView`:
+  - Skills with signed points and descriptions.
+  - Decorations (slots + points) and armor (rarity + points).
+- Links:
+  - Armor rows → `AppModel.show(armor:)`.
+  - Decoration rows → their item page. Decorations are items; they move to the jewel page in Phase 14.
+  - Armor detail skill rows now link back to their tree (`show(skillTree:)`).
+- **Open:** the armor list's skill-tree filter (the exe's 2 combo boxes) is still to do. Fold it into Phase 28 (cross-links and navigation).
+- **Done when:** ✅ the macOS build is clean.
+  - For 5 trees (Poison, Stun, Hearing, Blunt, Lasting Pwr), the skills, jewels and armor were identical to the exe's literal queries (768 rows).
+  - Across all 205 trees, every armor and decoration link resolves (0 unresolved).
+
+#### Phase 14: Jewels [1 d] ✅ done 2026-10-12
+- **Finding:** `DB_Jew` has 275 rows for 242 decoration items. 33 decorations have two recipes, each a separate `Jew_ID` with its own `DB_ItmtoJew` materials.
+  - The exe lists all 275, and so does the port; the 66 recipe rows are marked "(Recipe n)".
+  - `DB_Jew.SklTree1/2` equal `DB_SklTreetoJew` for all 275, so skills come from the list query.
+- `Features/Jewels/Jewel.swift`: `Jewel` mirrors form `j`'s query (slots, price, up to 2 skill trees); `JewelMaterial` mirrors the per-jewel `DB_ItmtoJew` query.
+- `JewelListView`:
+  - Search matches decoration or skill-tree names, plus a slot filter.
+  - Rows show skills with signed points and a slot badge.
+- `JewelDetailView`:
+  - The header links to the decoration's item page.
+  - Slots.
+  - Skill trees with signed points, linking to the tree.
+  - Materials with price, linking to items.
+- Navigation: `AppModel.show(jewel:)`. The decoration rows in skill-tree detail now open the jewel page instead of the item.
+- **Done when:** ✅ the macOS build is clean.
+  - All 275 jewels are listed.
+  - Jewels 1, 2, 3 (alternate recipe), 100 and 275 were identical to the exe's literal list and material queries (18 rows).
+
+#### Phase 15: Quests, list and filters [1–2 d] ✅ done 2026-10-12
+- **Exe filter logic** (form `c`, method `ᜁ`) is reproduced exactly:
+  - 7 icon checkboxes: an unchecked one adds `QstIcon <> n`.
+  - "Talk" (`QstTalk = 1`, icon `QstIcon_8`) and "Key?" (`Qst_Key_ID = 1 OR 2`).
+  - Four checkbox + combo pairs:
+    - **Level group:** `ID_Qst_Lv` 1–12 map to `Qst_Lv_ID` ranges, e.g. 2 "Village Low" = 13–18 and 8 "Special Permit" = 34.
+    - **Type:** `Qst_Type_ID = n`.
+    - **Location:** 1–4 also match their (D)/(N) variants 28–35; others match `Loc_ID = n`.
+    - **Monster:** any `Mon1..8_ID = n`, or −1 = "small monsters", meaning `Mon1..5_ID BETWEEN 1 AND 36` (`ᜈ.᜖` = 36).
+  - The exe also has a name `LIKE` search; the port uses `.searchable` with `localizedStandardContains`.
+- `Features/Quests/Quest.swift`: `Quest` mirrors the exe's 8-way join, unfiltered. `QuestFilter.matches` applies the clauses above in memory.
+- `QuestListView`:
+  - Rows show the board icon, name, "level · location" and a Key/Urg. capsule.
+  - Filter menu: icon toggles (icon-only, since the 7 board icons have no names in the data), Key, "Starts from a Conversation", four single-choice pickers with "All", and Reset.
+  - Option names come from the DB in the game language.
+- Selection is stored in `AppModel.selectedQuestID`; the detail view is Phase 16.
+- **Open:** the 7 quest-board icons have no names, so their VoiceOver labels are just numbers. Name them in Phase 30.
+- **Done when:** ✅ the macOS build is clean.
+  - 550 filter combinations matched counts from the exe's literal SQL, rebuilt from its WHERE fragments. That covered every single value of each filter, plus 400 random combinations. The unfiltered count is 1,307.
+
+#### Phase 16: Quests, detail [1 d] ✅ done 2026-10-12
+- **Exe facts** (form `c`):
+  - Detail fields: Level, Key, Type, Location, Time, Fee (`Lang_ContractFee`), Objective + Reward + "HRP" (a literal header), then the same three for the subquest. Numbers use `#,##0;-#,##0;-`, so 0 shows "-".
+  - Rewards come from four queries, `DB_ItmtoQst` `Type` A–D. The group boxes read "A - Main Quest Reward Line 1", "B - … Line 2", "C - Sub Quest Reward", "D - … Line 3". `Pct` uses the "0%" format.
+  - Monster slots `Mon1..8_ID`: −1 is empty, 0 is "Deliver", 130 is "Unstable" (408 quests, always slot 2), and 6–8 hold intruders. A click opens the monster only when 0 < ID ≤ 129. 69 quests repeat a monster (e.g. 1337 "Hunt 2 Giadrome").
+  - A missing subquest is stored as a localized "None" goal (468 quests), always with `Reward2 = HRP2 = 0`.
+  - The monster filter's −1 option is labelled `Lang_Minions`, not "Small". Fixed in the Phase 15 list.
+- `Features/Quests/QuestReward.swift`: `QuestRewardLine` A–D with the exe's titles; `QuestReward` merges the four queries ordered by `ID`.
+- `QuestDetailView`:
+  - Header with the board icon and the talk icon, then the stats above.
+  - Objective and subquest sections. `Quest.subGoal` is `nil` when both subquest rewards are 0.
+  - Monsters keyed by slot, linking for IDs 1–129.
+  - Four reward sections linking to items.
+- Navigation: `AppModel.show(quest:)`. Item detail quest-reward rows (`ItemDetailRow.questID`) now open the quest.
+- **Done when:** ✅ the macOS build is clean.
+  - Quests 1, 15 (talk, intruder, Unstable), 200, 800 and 1337 (repeated monster) were identical to the exe's literal detail and A–D reward queries (128 rows).
+
+### Group D: Secondary modules
+
+#### Phase 17: Locations and gathering [1–2 d]
+- Form `z`: pick a location and rank (the 27 radios become pickers) → gatherable items per area (`DB_ItmtoLoc`, `ID_Loc_Ara`, `ID_Loc_GetType`).
+- **Done when:** gathering lists match the exe for 3 locations.
+
+#### Phase 18: Arena quests [1 d]
+- Form `h`: the 58 arena quests ("Grudge Match: …") with their fixed weapon/armor sets, items and item box (`DB_Ara*`, `ID_Ara_Name`).
+- **Done when:** 3 arena quests match the exe's screenshots.
+
+#### Phase 19: Prowler weapons and armor [1–2 d]
+- Forms `g` and `u`: lists with filters, then detail with materials (`DB_ItmtoPeliWpn` / `DB_ItmtoPeliAmr`).
+- **Done when:** both lists are complete, and 5 entries each match the exe.
+
+#### Phase 20: Prowler team and kinsects [1–2 d]
+- Form `b`: zone and rank filters (the 20 checkboxes) → items (`DB_ItmtoPeliTeam`).
+- Kinsects (form `y`, `DB_ISKinsect*`): list and detail with bug and extract skills and materials.
+- **Done when:** both screens match the exe.
+
+#### Phase 21: Hunting Horn songs [1 d]
+- Form `n`: filter by notes (the 10 checkboxes) and effect category → songs and the horns that play them (`DB_HHSongtoWpn`).
+- **Done when:** results match the exe for 3 note combinations.
+
+#### Phase 22: Bowgun ammo finder [1–2 d]
+- Form `k`: the 189 checkboxes become an ammo × level **chip grid** in a sheet; results list the bowguns that support every selected ammo (`DB_BGAmmo`).
+- **Done when:** results match the exe for 3 ammo selections.
+
+#### Phase 23: Small lists [1–2 d]
+- Combination list (`x`), Veggie Elder (`l`), Hunters for Hire (`s`), Awards (`m`), About (`f`).
+- **Done when:** all 21 sidebar entries open a working screen (except the set tools).
+
+### Group E: Set tools
+
+#### Phase 24: Talismans [1 d]
+- Form `v` (`Form_Dex_Asf_Tls`: talisman list + "Add Talisman") becomes a list with an add `.sheet` using `Form`: 2 skill pickers, 2 `Stepper`s and a slot count. The exe saves talismans to `MyTalisman.csv`; support importing that file.
+- Persist talismans with SwiftData.
+- **Done when:** talismans survive relaunch.
+
+#### Phase 25: Set builder [2 d]
+- Form `o`: weapon slots, 5 armor pieces and a talisman; place jewels in each piece; live totals and activated skills.
+- Pure-Swift `SkillCalculator`, checked against known sets.
+- **Done when:** 3 known sets show the same skills as the exe.
+
+#### Phase 26: Set finder, algorithm [2 d]
+- Recover the search from the decompiled IL of form `r` (`Form_Dex_Asf`), including its exclusion list (form `p`). Write `Tools/finder-notes.md` first.
+- Port it as a pure-Swift engine with pruning and a result cap, and check it against the exe's results for known cases.
+- **Done when:** the engine returns the exe's results for 3 skill targets.
+
+#### Phase 27: Set finder, UI [1–2 d]
+- Target-skill picker → cancellable `Task` search with progress → result tree → "Open in builder".
+- **Done when:** a search can be started, cancelled and opened in the builder, and the UI stays responsive.
+
+### Group F: Polish
+
+#### Phase 28: Cross-links and navigation [1 d]
+- Every entity reference (item, monster, quest, skill, location) opens its detail page. This mirrors the exe's 87 cell-click handlers.
+- **Done when:** item → monster → quest → item works on iPhone and iPad.
+
+#### Phase 29: Wide layouts and Mac/visionOS [1–2 d]
+- `Table` for wide lists at regular width; keyboard shortcuts and menu commands on Mac; check visionOS windows.
+- **Done when:** the app looks right on every platform and size class.
+
+#### Phase 30: Accessibility and performance [1–2 d]
+- Dynamic Type, VoiceOver labels on icon-only cells, and sharpness/element cues that don't rely on color alone.
+- Profile the first DB open and large lists (Items, Weapons); add indexes or lazy loading where needed.
+- Drop exe-only features: `OnlyOneProcess`, `AutoUpdate` and the update links.
+- **Done when:** VoiceOver can read every screen, and no list scroll hitches in Instruments.
+
+**Total: 30 phases, about 40–50 working days.**
+
+---
+
+## 4. WinForms → SwiftUI mapping
+
+| WinForms | SwiftUI |
+|---|---|
+| `Form` (fixed `ClientSize`) | Navigation destination / column; adaptive layout |
+| `MenuStrip` | Settings sheet + toolbar; `.commands` on macOS |
+| Launcher `TableLayoutPanel` of buttons | Sidebar `List` (or `LazyVGrid` home on iPhone) |
+| `SplitContainer` | `NavigationSplitView` / `HSplitView`-like columns |
+| `DataGridView` (+ `CellFormatting`, `CellPainting`) | `List` with custom row views; `Table` on wide layouts |
+| `DataGridViewImageColumn` | `Image` in the row leading position |
+| `TreeView` / `TreeNode` | `OutlineGroup` / `List(_:children:)` |
+| `CheckBox` / `RadioButton` filter groups (`GroupBox`) | `Menu` with `Toggle`s / `Picker` in a filter sheet |
+| `ComboBox` | `Picker` (`.menu` style) |
+| `NumericUpDown` | `Stepper` |
+| `TextBox` search | `.searchable` |
+| `PictureBox` | `Image` from the asset catalog |
+| `ToolTip` | `.help()` / context menu |
+
+---
+
+## 5. Risks and open questions
+- ~~**Decryption tooling.**~~ Resolved in Phase 1: decryption is reimplemented in Python.
+- **Obfuscated logic.** The set finder and some formatting rules must be reverse engineered from IL. Phase 26 is the most likely to overrun; if it does, split it rather than stretching it past 2 days.
+- ~~**Column naming.**~~ Resolved in Phase 1: suffixes `_0`…`_8`, and all tables have all 9 languages (see `Tools/schema.md`).
+- **Licensing.** The data and images come from Capcom and the original Dex author (the DB passwords say "DontStealMyWork!" / "StillStealingAgain??ULame!!"). Keep the app for personal use unless permission is obtained; don't publish it on the App Store as-is.
+- ~~**Unclear modules.**~~ Resolved in Phase 2: every form's internal name is known (§1.4).
+- **No reference screenshots yet.** wine-mono 11 crashes in native code when launching the exe. Options: a Windows VM, or a 32-bit Wine prefix with the real .NET Framework (`winetricks dotnet35`). Until then, spot checks compare against queries run directly on `mhxx.sqlite`.
+
+## 6. Milestones
+| Milestone | Phases | Done when |
+|---|---|---|
+| M0 Extraction | 1–2 | Plain DB, strings, images, SQL and screenshots in the repo |
+| M1 Foundation | 3–4 | Shell runs on every platform; database layer verified |
+| M2 Core | 5–16 | Items, Monsters, Weapons, Armor, Skills, Jewels and Quests match the exe on spot checks |
+| M3 Secondary | 17–23 | All 21 launcher modules are reachable |
+| M4 Set tools | 24–27 | Builder and finder reproduce the exe's results |
+| M5 Polish | 28–30 | Cross-links, wide layouts, accessibility and performance done |

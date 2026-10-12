@@ -10,8 +10,8 @@ keys whose generated Swift symbols would clash with reserved names are renamed (
 No-break spaces become normal spaces. Every entry carries the original key as its comment, and
 English is the source language.
 
-Usage (from the repo root):
-    python3 -I Tools/extract_strings.py ../Language "MHXX Dex/Resources/Dex.xcstrings"
+Usage (from the dex folder, `MHXX Dex/`):
+    python3 -I Tools/extract_strings.py Windows/Language "Xcode/MHXX Dex/Resources/Dex.xcstrings"
 """
 import json
 import os

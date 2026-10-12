@@ -14,8 +14,8 @@ containing SELECT are emitted. Runtime values become placeholders:
 
 This is a heuristic reconstruction for reading, not executable SQL.
 
-Usage (from the repo root):
-    monodis "../MHXX Dex.exe" > /tmp/mhxx.il
+Usage (from the dex folder, `MHXX Dex/`):
+    monodis "Windows/MHXX Dex.exe" > /tmp/mhxx.il
     python3 -I Tools/extract_sql.py /tmp/mhxx.il Tools/sql
 """
 import os

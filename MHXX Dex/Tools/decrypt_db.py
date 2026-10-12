@@ -9,8 +9,8 @@ The connection string in the exe ends with a decoy password ("DontStealMyWork!")
 At runtime the app strips it and appends a password assembled from three int[]
 field-RVA arrays (D_0085c000/28/48) in the static constructor of class 'ᜈ'.
 
-Usage (from the repo root):
-    python3 -I Tools/decrypt_db.py "../System.Data.SQLite.Linq.dll" /tmp/raw.sqlite
+Usage (from the dex folder, `MHXX Dex/`):
+    python3 -I Tools/decrypt_db.py "Windows/System.Data.SQLite.Linq.dll" /tmp/raw.sqlite
     sqlite3 /tmp/raw.sqlite "VACUUM INTO 'MHXX Dex/Resources/mhxx.sqlite'"
 """
 import hashlib
