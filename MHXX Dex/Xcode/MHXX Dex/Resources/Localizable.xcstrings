@@ -20,6 +20,9 @@
     "Can't Load Items" : {
 
     },
+    "Can't Load Monsters" : {
+
+    },
     "Can't Open the Game Database" : {
 
     },
@@ -30,6 +33,12 @@
 
     },
     "Decorations" : {
+
+    },
+    "Effective" : {
+
+    },
+    "Exhaust" : {
 
     },
     "Game data such as item and monster names uses this language. The rest of the app follows your system language." : {
@@ -56,6 +65,9 @@
     "Monsters" : {
 
     },
+    "Not Effective" : {
+
+    },
     "Palico Armor" : {
 
     },
@@ -74,7 +86,16 @@
     "Select None" : {
 
     },
+    "Status %lld" : {
+
+    },
+    "Stun" : {
+
+    },
     "This section isn't available yet." : {
+
+    },
+    "Trap %lld" : {
 
     },
     "Used in Combinations" : {

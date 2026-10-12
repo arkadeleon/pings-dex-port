@@ -13,6 +13,9 @@ import Observation
 final class AppModel {
     var selectedModule: Module? = .monster
 
+    /// The monster shown in the detail column of the Monsters module.
+    var selectedMonsterID: Monster.ID?
+
     /// The item shown in the detail column of the Items module.
     var selectedItemID: Item.ID?
 

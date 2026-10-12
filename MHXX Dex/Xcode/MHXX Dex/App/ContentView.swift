@@ -25,6 +25,11 @@ struct ContentView: View {
             }
         } detail: {
             switch model.selectedModule {
+            case .monster:
+                if let monsterID = model.selectedMonsterID {
+                    MonsterDetailView(monsterID: monsterID)
+                        .id(monsterID)
+                }
             case .item:
                 if let itemID = model.selectedItemID {
                     ItemDetailView(itemID: itemID)
@@ -47,6 +52,8 @@ private struct ModuleListView: View {
         @Bindable var model = model
 
         switch module {
+        case .monster:
+            MonsterListView(selection: $model.selectedMonsterID)
         case .item:
             ItemListView(selection: $model.selectedItemID)
         default:
