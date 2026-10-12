@@ -30,6 +30,11 @@ struct ContentView: View {
                     MonsterDetailView(monsterID: monsterID)
                         .id(monsterID)
                 }
+            case .location:
+                if let locationID = model.selectedLocationID {
+                    LocationDetailView(locationID: locationID, state: model.locationList)
+                        .id(locationID)
+                }
             case .weapon:
                 if let weaponID = model.selectedWeaponID {
                     WeaponDetailView(weaponID: weaponID)
@@ -79,6 +84,8 @@ private struct ModuleListView: View {
         switch module {
         case .monster:
             MonsterListView(state: model.monsterList, selection: $model.selectedMonsterID)
+        case .location:
+            LocationListView(state: model.locationList, selection: $model.selectedLocationID)
         case .weapon:
             WeaponListView(state: model.weaponList, selection: $model.selectedWeaponID)
         case .armor:

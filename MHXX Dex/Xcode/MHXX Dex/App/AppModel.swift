@@ -16,6 +16,9 @@ final class AppModel {
     /// The monster shown in the detail column of the Monsters module.
     var selectedMonsterID: Monster.ID?
 
+    /// The location shown in the detail column of the Locations module.
+    var selectedLocationID: Location.ID?
+
     /// The item shown in the detail column of the Items module.
     var selectedItemID: Item.ID?
 
@@ -40,6 +43,7 @@ final class AppModel {
     // Each list's search and filters. They live here rather than in the list views, which are
     // rebuilt whenever another module is selected (including by a cross-link).
     let monsterList = MonsterListState()
+    let locationList = LocationListState()
     let itemList = ItemListState()
     let weaponList = WeaponListState()
     let armorList = ArmorListState()
@@ -93,6 +97,12 @@ final class AppModel {
     func show(monster id: Monster.ID) {
         selectedModule = .monster
         selectedMonsterID = id
+    }
+
+    /// Switches to the Locations module and shows a location.
+    func show(location id: Location.ID) {
+        selectedModule = .location
+        selectedLocationID = id
     }
 
     /// Switches to the Armor module and shows a piece.

@@ -54,6 +54,14 @@ struct ItemDetailView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
+                            } else if let locationID = row.locationID {
+                                Button {
+                                    model.show(location: locationID)
+                                } label: {
+                                    rowContent(row)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
                             } else {
                                 rowContent(row)
                             }

@@ -18,6 +18,8 @@ nonisolated struct ItemDetailRow: Identifiable, Hashable, Sendable {
     var monsterID: Monster.ID?
     /// The quest this row links to, if any.
     var questID: Quest.ID?
+    /// The location this row links to, if any.
+    var locationID: Location.ID?
 }
 
 /// The sections of the Windows app's item form (`d`), one per grid.
@@ -112,7 +114,7 @@ nonisolated enum ItemDetailQuery {
 
         case .gathering:
             rows = try await database.rows("""
-                SELECT D.\(name("Rank_")) AS Rank, B.\(name("Loc_Name_")) AS Loc_Name, C.\(name("Loc_Ara_")) AS Loc_Ara, A.Loc_GetType_ID
+                SELECT D.\(name("Rank_")) AS Rank, A.Loc_ID, B.\(name("Loc_Name_")) AS Loc_Name, C.\(name("Loc_Ara_")) AS Loc_Ara, A.Loc_GetType_ID
                 FROM DB_ItmtoLoc AS A
                 JOIN ID_Loc_Name AS B ON A.Loc_ID = B.Loc_ID
                 JOIN ID_Loc_Ara AS C ON A.Loc_Ara_ID = C.Loc_Ara_ID
@@ -125,7 +127,8 @@ nonisolated enum ItemDetailQuery {
                     iconName: "Itm_GetType_\(try row.int("Loc_GetType_ID"))",
                     title: try row.string("Loc_Name"),
                     subtitle: try row.string("Loc_Ara"),
-                    value: try row.string("Rank")
+                    value: try row.string("Rank"),
+                    locationID: try row.int("Loc_ID")
                 )
             }
 

@@ -413,9 +413,23 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 
 ### Group D: Secondary modules
 
-#### Phase 17: Locations and gathering [1–2 d]
-- Form `z`: pick a location and rank (the 27 radios become pickers) → gatherable items per area (`DB_ItmtoLoc`, `ID_Loc_Ara`, `ID_Loc_GetType`).
-- **Done when:** gathering lists match the exe for 3 locations.
+#### Phase 17: Locations and gathering [1–2 d] ✅ done 2026-10-12
+- **Exe facts** (form `z`, recovered from its string literals because `monodis` was not available):
+  - The 27 radios are locations 1–27 (`Loc_01`…`Loc_27`, 128 px area maps). 28–35 are the quests' day/night variants and have no gathering rows.
+  - The 3 grids are Low, High and G rank (`DGVImgCol_GetType1/2/3`). Each runs `… WHERE Loc_ID>0` + the combo clauses + `AND Loc_ID = n AND Rank_ID = r ORDER BY ID`. The `Rank_ID … ORDER BY ID` tail is a literal shared with the item form's query; that form `z` appends it too is inferred, not traced.
+  - The 2 combos add `AND Loc_Ara_ID = n` (area: −1 Secret, 0 Camp, 1–12) and `AND Loc_GetType_ID = n` (gathering, fishing, mining, bug-catching; −1 is "---").
+  - `DB_ItmtoLoc` has only ranks 1–3. Locations 9–15 have no Low rank rows.
+- `Features/Locations/Location.swift`:
+  - `Location` (IDs 1–27), `GatheringRank` (labelled with the `Dex` strings `LowRank`/`HighRank`/`GRank`).
+  - `GatheringItem` loads a location's rows for every rank in `ID` order. `GatheringFilter` applies the rank, area and type in memory, and `GatheringFilterOptions` lists every row of `ID_Loc_Ara` and `ID_Loc_GetType` (> 0) like the combos.
+- `LocationListView`: map + name, `.searchable`. `LocationListState` keeps the search and the gathering filter, which stays when another location is picked (like the exe's combos).
+- `LocationDetailView`: map header, a segmented rank picker, Area and Type pickers with "All", then one section per area with item icon, name and gather-type icon. Rows open the item.
+  - The table lists each location's areas in two or more passes (areas 1→11, then 1→11 again; likely separate gathering points, unlabelled in the data). The port merges them into one section per area, keeping `ID` order within it; the exe shows one flat grid with an area column.
+- Navigation: `AppModel.show(location:)`. Item detail gathering rows (`ItemDetailRow.locationID`) now open the location.
+- New app strings: Rank, No Matching Items, No Items at This Rank, Can't Load Locations.
+- **Done when:** ✅ the macOS build is clean.
+  - Locations 1 (J. Frontier), 9 (A. Steppe, no Low rank) and 23 (Fortress, 6 rows per rank) in English and Spanish, plus location 1 in the other 7 languages: for every rank × area × type choice, the port's rows were identical to the exe's literal query (2,925 queries, 38,028 rows, 0 mismatches).
+  - All 27 locations load 10,467 rows, the whole of `DB_ItmtoLoc`.
 
 #### Phase 18: Arena quests [1 d]
 - Form `h`: the 58 arena quests ("Grudge Match: …") with their fixed weapon/armor sets, items and item box (`DB_Ara*`, `ID_Ara_Name`).

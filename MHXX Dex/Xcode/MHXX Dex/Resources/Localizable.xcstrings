@@ -61,6 +61,9 @@
     "Can't Load Items" : {
 
     },
+    "Can't Load Locations" : {
+
+    },
     "Can't Load Monsters" : {
 
     },
@@ -178,10 +181,16 @@
     "Monsters" : {
 
     },
+    "No Items at This Rank" : {
+
+    },
     "No Matching Armor" : {
 
     },
     "No Matching Decorations" : {
+
+    },
+    "No Matching Items" : {
 
     },
     "No Matching Quests" : {
@@ -203,6 +212,9 @@
 
     },
     "Quest Rewards" : {
+
+    },
+    "Rank" : {
 
     },
     "Recipe %lld" : {
