@@ -50,7 +50,7 @@ struct SkillTreeDetailView: View {
                 Section {
                     ForEach(jewels) { jewel in
                         Button {
-                            model.show(item: jewel.itemID)
+                            model.show(jewel: jewel.jewelID)
                         } label: {
                             IconRow(iconName: jewel.iconName, title: jewel.name) {
                                 SlotBadge(slots: jewel.slots)

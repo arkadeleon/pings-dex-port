@@ -45,6 +45,11 @@ struct ContentView: View {
                     SkillTreeDetailView(treeID: treeID)
                         .id(treeID)
                 }
+            case .decoration:
+                if let jewelID = model.selectedJewelID {
+                    JewelDetailView(jewelID: jewelID)
+                        .id(jewelID)
+                }
             case .item:
                 if let itemID = model.selectedItemID {
                     ItemDetailView(itemID: itemID)
@@ -75,6 +80,8 @@ private struct ModuleListView: View {
             ArmorListView(selection: $model.selectedArmorID)
         case .skill:
             SkillTreeListView(selection: $model.selectedSkillTreeID)
+        case .decoration:
+            JewelListView(selection: $model.selectedJewelID)
         case .item:
             ItemListView(selection: $model.selectedItemID)
         default:

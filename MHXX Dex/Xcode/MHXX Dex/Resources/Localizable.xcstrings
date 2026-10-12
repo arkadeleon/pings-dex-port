@@ -52,6 +52,9 @@
     "Can't Load Armor" : {
 
     },
+    "Can't Load Decorations" : {
+
+    },
     "Can't Load Items" : {
 
     },
@@ -169,6 +172,9 @@
     "No Matching Armor" : {
 
     },
+    "No Matching Decorations" : {
+
+    },
     "No Matching Weapons" : {
 
     },
@@ -185,6 +191,9 @@
 
     },
     "Quest Rewards" : {
+
+    },
+    "Recipe %lld" : {
 
     },
     "Reset Filters" : {

@@ -31,6 +31,9 @@ final class AppModel {
     /// The skill tree shown in the detail column of the Skills module.
     var selectedSkillTreeID: SkillTree.ID?
 
+    /// The decoration shown in the detail column of the Decorations module.
+    var selectedJewelID: Jewel.ID?
+
     /// The language of game data. The interface language follows the system instead.
     var gameLanguage: GameLanguage {
         didSet { defaults.set(gameLanguage.rawValue, forKey: Keys.gameLanguage) }
@@ -89,6 +92,12 @@ final class AppModel {
     func show(skillTree id: SkillTree.ID) {
         selectedModule = .skill
         selectedSkillTreeID = id
+    }
+
+    /// Switches to the Decorations module and shows a decoration recipe.
+    func show(jewel id: Jewel.ID) {
+        selectedModule = .decoration
+        selectedJewelID = id
     }
 
     /// Switches to the Items module and shows an item.

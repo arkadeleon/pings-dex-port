@@ -100,7 +100,6 @@ nonisolated struct SkillTreeArmor: RowDecodable, Identifiable, Hashable {
 nonisolated struct SkillTreeJewel: RowDecodable, Identifiable, Hashable {
     let id: Int
     let jewelID: Int
-    /// Decorations are items; their pages live in the item list until the jewel screen exists.
     let itemID: Item.ID
     let name: String
     let slots: Int
