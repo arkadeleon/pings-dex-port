@@ -82,6 +82,8 @@ private struct ModuleListView: View {
             SkillTreeListView(selection: $model.selectedSkillTreeID)
         case .decoration:
             JewelListView(selection: $model.selectedJewelID)
+        case .quest:
+            QuestListView(selection: $model.selectedQuestID)
         case .item:
             ItemListView(selection: $model.selectedItemID)
         default:

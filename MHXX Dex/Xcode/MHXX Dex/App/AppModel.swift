@@ -34,6 +34,9 @@ final class AppModel {
     /// The decoration shown in the detail column of the Decorations module.
     var selectedJewelID: Jewel.ID?
 
+    /// The quest shown in the detail column of the Quests module.
+    var selectedQuestID: Quest.ID?
+
     /// The language of game data. The interface language follows the system instead.
     var gameLanguage: GameLanguage {
         didSet { defaults.set(gameLanguage.rawValue, forKey: Keys.gameLanguage) }
