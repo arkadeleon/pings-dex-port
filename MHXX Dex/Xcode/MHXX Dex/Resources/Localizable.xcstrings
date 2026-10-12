@@ -52,6 +52,9 @@
     "Bow" : {
 
     },
+    "Can't Load Arena Quests" : {
+
+    },
     "Can't Load Armor" : {
 
     },
@@ -118,6 +121,9 @@
     "Gathering" : {
 
     },
+    "Gear Set" : {
+
+    },
     "Great Sword" : {
 
     },
@@ -152,6 +158,9 @@
 
     },
     "Invert Selection" : {
+
+    },
+    "Item Box" : {
 
     },
     "Kinsects" : {
@@ -203,6 +212,9 @@
 
     },
     "Palico Armor" : {
+
+    },
+    "Palico Gear Set" : {
 
     },
     "Palico Weapons" : {

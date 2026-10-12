@@ -60,6 +60,11 @@ struct ContentView: View {
                     QuestDetailView(questID: questID)
                         .id(questID)
                 }
+            case .arenaQuest:
+                if let questID = model.selectedArenaQuestID {
+                    ArenaQuestDetailView(questID: questID, state: model.arenaQuestList)
+                        .id(questID)
+                }
             case .item:
                 if let itemID = model.selectedItemID {
                     ItemDetailView(itemID: itemID)
@@ -96,6 +101,8 @@ private struct ModuleListView: View {
             JewelListView(state: model.jewelList, selection: $model.selectedJewelID)
         case .quest:
             QuestListView(state: model.questList, selection: $model.selectedQuestID)
+        case .arenaQuest:
+            ArenaQuestListView(state: model.arenaQuestList, selection: $model.selectedArenaQuestID)
         case .item:
             ItemListView(state: model.itemList, selection: $model.selectedItemID)
         default:

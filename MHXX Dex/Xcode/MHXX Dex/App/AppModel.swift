@@ -40,6 +40,9 @@ final class AppModel {
     /// The quest shown in the detail column of the Quests module.
     var selectedQuestID: Quest.ID?
 
+    /// The arena quest shown in the detail column of the Arena Quests module.
+    var selectedArenaQuestID: ArenaQuest.ID?
+
     // Each list's search and filters. They live here rather than in the list views, which are
     // rebuilt whenever another module is selected (including by a cross-link).
     let monsterList = MonsterListState()
@@ -50,6 +53,7 @@ final class AppModel {
     let skillTreeList = SkillTreeListState()
     let jewelList = JewelListState()
     let questList = QuestListState()
+    let arenaQuestList = ArenaQuestListState()
 
     /// The language of game data. The interface language follows the system instead.
     var gameLanguage: GameLanguage {
@@ -105,6 +109,13 @@ final class AppModel {
         selectedLocationID = id
     }
 
+    /// Switches to the Weapons module, picks the weapon's class and shows the weapon.
+    func show(weapon id: Weapon.ID, type: WeaponType) {
+        selectedModule = .weapon
+        selectedWeaponType = type
+        selectedWeaponID = id
+    }
+
     /// Switches to the Armor module and shows a piece.
     func show(armor id: Armor.ID) {
         selectedModule = .armor
@@ -127,6 +138,12 @@ final class AppModel {
     func show(quest id: Quest.ID) {
         selectedModule = .quest
         selectedQuestID = id
+    }
+
+    /// Switches to the Arena Quests module and shows an arena quest.
+    func show(arenaQuest id: ArenaQuest.ID) {
+        selectedModule = .arenaQuest
+        selectedArenaQuestID = id
     }
 
     /// Switches to the Items module and shows an item.

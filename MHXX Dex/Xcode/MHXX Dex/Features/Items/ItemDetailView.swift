@@ -62,6 +62,14 @@ struct ItemDetailView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
+                            } else if let arenaQuestID = row.arenaQuestID {
+                                Button {
+                                    model.show(arenaQuest: arenaQuestID)
+                                } label: {
+                                    rowContent(row)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
                             } else {
                                 rowContent(row)
                             }

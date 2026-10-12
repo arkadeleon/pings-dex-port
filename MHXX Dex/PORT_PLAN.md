@@ -431,9 +431,25 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - Locations 1 (J. Frontier), 9 (A. Steppe, no Low rank) and 23 (Fortress, 6 rows per rank) in English and Spanish, plus location 1 in the other 7 languages: for every rank × area × type choice, the port's rows were identical to the exe's literal query (2,925 queries, 38,028 rows, 0 mismatches).
   - All 27 locations load 10,467 rows, the whole of `DB_ItmtoLoc`.
 
-#### Phase 18: Arena quests [1 d]
-- Form `h`: the 58 arena quests ("Grudge Match: …") with their fixed weapon/armor sets, items and item box (`DB_Ara*`, `ID_Ara_Name`).
-- **Done when:** 3 arena quests match the exe's screenshots.
+#### Phase 18: Arena quests [1 d] ✅ done 2026-10-12
+- **Exe facts** (form `h`, from its string literals and control names):
+  - 57 arena quests (`ID_Ara_Name` has 58 rows including the −1 "---"): Grudge Matches, Events and XX Trials. All are at the arenas (locations 25–27).
+  - 17 grids: the quest list, weapon/armor/item box for each of the five gear sets (`_DGV_AratoWpnA`…`E`, `AmrA`…`E`, `ItmA`…`E` in `_Panel_A`…`E`), and the rewards (`_DGV_AratoItm`). The 5 picture boxes are the monster slots `Mon1..5_ID` (−1 empty).
+  - Every per-set query exists twice: once over `DB_Wpn`/`DB_Amr` and once over `DB_PeliWpn`/`DB_PeliAmr` (`Part AS Wpn_Type_ID`). `QstIcon` 2 marks exactly the 18 Palico quests (12–17, 32–37, 52–57), and every gear ID resolves in the matching tables. Choosing the Palico queries by `QstIcon` is inferred, not traced.
+  - Palico quests have no item boxes. Hunter sets don't always have 5 armor pieces (e.g. quest 4 is a lone Gargwa Mask).
+  - The reward and item box query tails (`… WHERE A.Itm_ID = B.Itm_ID ORDER BY ID`) aren't next to their heads in the exe; the per-ID `ORDER BY ID` is inferred from the form's other queries.
+- `Features/ArenaQuests/ArenaQuest.swift`:
+  - `ArenaQuest` mirrors the list query: board icon, location, reward, players (the `Dex` string `Player`, "# P"), S/A/B clear times and monsters. `isPalico` is `QstIcon == 2`.
+  - `ArenaGearSet` A–E. `ArenaEquipment` loads a quest's weapons or armor for all five sets from the hunter or Palico tables; icons are `Wpn_ttrr`/`Amr_pprr` (Palico parts 21–22 and 11–12).
+  - `ArenaBoxItem` (`DB_Ara_ItmBox`) and `ArenaReward` (`DB_Ara_Itm`, quantity and 0–1 chance).
+- `ArenaQuestListView`: board icon, name and location, `.searchable`. `ArenaQuestListState` keeps the search and the selected gear set.
+- `ArenaQuestDetailView`: header, location (links to the Locations module), players, reward, S/A/B times, monsters, then a segmented A–E picker (replacing the five side-by-side panels) with the set's weapon, armor and item box, and the rewards.
+  - Hunter weapons and armor open their pages (`AppModel.show(weapon:type:)` picks the weapon class too). Palico gear isn't linked until Phase 19.
+- Navigation: `AppModel.show(arenaQuest:)`. Item detail arena reward rows (`ItemDetailRow.arenaQuestID`) now open the arena quest.
+- New app strings: Gear Set, Palico Gear Set, Item Box, Can't Load Arena Quests.
+- **Done when:** ✅ the macOS build is clean.
+  - For all 57 quests in English and Japanese, the list, every set's weapon, armor and item box, and the rewards were identical to the exe's literal queries, using the Palico variants for `QstIcon` 2 (1,826 queries, 6,386 rows, 0 mismatches). Every gear icon exists and every monster ID is 1–129.
+  - Spot-checked quest 1 (Malfestio: Yukumo set + Yukumo Edge Lv.2), 12 (Great Maccao, Palico: F Bone Wedge + F Bherna Hood/Mail) and 25 (Hunt-a-thon 3: 4 monsters, Drilltusk set).
 
 #### Phase 19: Prowler weapons and armor [1–2 d]
 - Forms `g` and `u`: lists with filters, then detail with materials (`DB_ItmtoPeliWpn` / `DB_ItmtoPeliAmr`).

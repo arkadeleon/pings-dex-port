@@ -20,6 +20,8 @@ nonisolated struct ItemDetailRow: Identifiable, Hashable, Sendable {
     var questID: Quest.ID?
     /// The location this row links to, if any.
     var locationID: Location.ID?
+    /// The arena quest this row links to, if any.
+    var arenaQuestID: ArenaQuest.ID?
 }
 
 /// The sections of the Windows app's item form (`d`), one per grid.
@@ -192,7 +194,7 @@ nonisolated enum ItemDetailQuery {
 
         case .arenaQuest:
             rows = try await database.rows("""
-                SELECT B.\(name("Ara_Name_")) AS Ara_Name, Qty, Pct
+                SELECT A.Ara_ID, B.\(name("Ara_Name_")) AS Ara_Name, Qty, Pct
                 FROM DB_Ara_Itm AS A JOIN ID_Ara_Name AS B ON A.Ara_ID = B.Ara_ID
                 WHERE A.Itm_ID = ? ORDER BY A.ID
                 """, id)
@@ -200,7 +202,8 @@ nonisolated enum ItemDetailQuery {
                 ItemDetailRow(
                     id: index,
                     title: try row.string("Ara_Name"),
-                    value: quantityAndPercent(try row.int("Qty"), try row.double("Pct"))
+                    value: quantityAndPercent(try row.int("Qty"), try row.double("Pct")),
+                    arenaQuestID: try row.int("Ara_ID")
                 )
             }
 
