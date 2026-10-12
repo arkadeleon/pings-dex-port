@@ -38,12 +38,16 @@ struct ItemDetailView: View {
                 if !rows.isEmpty || !model.hideEmptySections {
                     Section {
                         ForEach(rows) { row in
-                            IconRow(iconName: row.iconName, title: row.title, subtitle: row.subtitle) {
-                                if let value = row.value {
-                                    Text(value)
-                                        .monospacedDigit()
-                                        .foregroundStyle(.secondary)
+                            if let monsterID = row.monsterID {
+                                Button {
+                                    model.show(monster: monsterID)
+                                } label: {
+                                    rowContent(row)
+                                        .contentShape(Rectangle())
                                 }
+                                .buttonStyle(.plain)
+                            } else {
+                                rowContent(row)
                             }
                         }
                     } header: {
@@ -56,6 +60,16 @@ struct ItemDetailView: View {
         .navigationTitle(item.map { Text($0.name) } ?? Text(verbatim: ""))
         .task(id: TaskKey(itemID: itemID, language: model.gameLanguage)) {
             await load()
+        }
+    }
+
+    private func rowContent(_ row: ItemDetailRow) -> some View {
+        IconRow(iconName: row.iconName, title: row.title, subtitle: row.subtitle) {
+            if let value = row.value {
+                Text(value)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

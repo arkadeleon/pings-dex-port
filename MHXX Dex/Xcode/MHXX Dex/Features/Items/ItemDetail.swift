@@ -14,6 +14,8 @@ nonisolated struct ItemDetailRow: Identifiable, Hashable, Sendable {
     let title: String
     var subtitle: String?
     var value: String?
+    /// The monster this row links to, if any.
+    var monsterID: Monster.ID?
 }
 
 /// The sections of the Windows app's item form (`d`), one per grid.
@@ -141,7 +143,8 @@ nonisolated enum ItemDetailQuery {
                     iconName: String(format: "Mon_S_%03d", try row.int("Mon_ID")),
                     title: try row.string("Mon_Name"),
                     subtitle: "\(try row.string("Rank")) · \(try row.string("GetType"))",
-                    value: quantityAndPercent(try row.int("Qty"), try row.double("Pct"))
+                    value: quantityAndPercent(try row.int("Qty"), try row.double("Pct")),
+                    monsterID: try row.int("Mon_ID")
                 )
             }
 

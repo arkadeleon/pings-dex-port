@@ -19,6 +19,9 @@ struct MonsterDetailView: View {
     @State private var traps: [MonsterTrap] = []
     /// Localized names of the weapon special attacks (`ID_Wpn_SpAtk`), keyed by stat ID 1–9.
     @State private var statNames: [Int: String] = [:]
+    @State private var dropRanks: [MonsterDropRank] = []
+    @State private var selectedRankID: MonsterDropRank.ID?
+    @State private var drops: [MonsterDrop] = []
 
     var body: some View {
         Form {
@@ -64,12 +67,70 @@ struct MonsterDetailView: View {
                     Text("Trap", tableName: "Dex")
                 }
             }
+
+            if !dropRanks.isEmpty || !model.hideEmptySections {
+                Section {
+                    // A segmented picker replaces the Windows app's rank radio buttons.
+                    Picker(selection: $selectedRankID) {
+                        ForEach(dropRanks) { rank in
+                            Text(rank.name).tag(Optional(rank.id))
+                        }
+                    } label: {
+                        Text("Reward", tableName: "Dex")
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                } header: {
+                    Text("Reward", tableName: "Dex")
+                }
+
+                ForEach(MonsterDrop.grouped(drops), id: \.method) { group in
+                    Section {
+                        ForEach(group.drops) { drop in
+                            Button {
+                                model.show(item: drop.itemID)
+                            } label: {
+                                IconRow(iconName: drop.itemIconName, title: drop.itemName) {
+                                    Text(dropValue(drop))
+                                        .monospacedDigit()
+                                        .foregroundStyle(.secondary)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } header: {
+                        Text(group.method)
+                    }
+                }
+            }
         }
         .formStyle(.grouped)
         .navigationTitle(monster.map { Text($0.name) } ?? Text(verbatim: ""))
         .task(id: TaskKey(monsterID: monsterID, language: model.gameLanguage)) {
             await load()
         }
+        .task(id: DropTaskKey(monsterID: monsterID, rankID: selectedRankID, language: model.gameLanguage)) {
+            await loadDrops()
+        }
+    }
+
+    private struct DropTaskKey: Equatable {
+        let monsterID: Monster.ID
+        let rankID: MonsterDropRank.ID?
+        let language: GameLanguage
+    }
+
+    private func dropValue(_ drop: MonsterDrop) -> String {
+        "×\(drop.quantity)  \(drop.chance.formatted(.percent.precision(.fractionLength(0...1))))"
+    }
+
+    private func loadDrops() async {
+        guard let database = model.database, let selectedRankID else {
+            drops = []
+            return
+        }
+        drops = (try? await MonsterDrop.all(for: monsterID, rankID: selectedRankID, in: database, language: model.gameLanguage)) ?? []
     }
 
     private struct TaskKey: Equatable {
@@ -86,6 +147,10 @@ struct MonsterDetailView: View {
         hitzones = (try? await MonsterHitzone.all(for: monsterID, in: database, language: language)) ?? []
         ailments = (try? await MonsterAilment.all(for: monsterID, in: database)) ?? []
         traps = (try? await MonsterTrap.all(for: monsterID, in: database)) ?? []
+        dropRanks = (try? await MonsterDropRank.all(for: monsterID, in: database, language: language)) ?? []
+        if !dropRanks.contains(where: { $0.id == selectedRankID }) {
+            selectedRankID = dropRanks.first?.id
+        }
 
         let rows = (try? await database.rows(
             "SELECT Wpn_SpAtk_ID, \(language.column(prefix: "Wpn_SpAtk_")) AS Name FROM ID_Wpn_SpAtk WHERE Wpn_SpAtk_ID > 0"

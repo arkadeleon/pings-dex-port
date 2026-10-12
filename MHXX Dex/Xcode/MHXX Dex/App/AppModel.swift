@@ -61,6 +61,18 @@ final class AppModel {
         }
     }
 
+    /// Switches to the Monsters module and shows a monster.
+    func show(monster id: Monster.ID) {
+        selectedModule = .monster
+        selectedMonsterID = id
+    }
+
+    /// Switches to the Items module and shows an item.
+    func show(item id: Item.ID) {
+        selectedModule = .item
+        selectedItemID = id
+    }
+
     private enum Keys {
         static let gameLanguage = "gameLanguage"
         static let hideEmptySections = "hideEmptySections"
