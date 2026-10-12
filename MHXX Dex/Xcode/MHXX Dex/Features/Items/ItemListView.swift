@@ -9,23 +9,18 @@ import SwiftUI
 
 /// The item list (the Windows app's item form `d`, left-hand grid).
 struct ItemListView: View {
+    @Bindable var state: ItemListState
     @Binding var selection: Item.ID?
 
     @Environment(AppModel.self) private var model
 
     @State private var items: [Item] = []
     @State private var loadError: DatabaseError?
-    @State private var searchText = ""
-    @State private var rarities: Set<Int> = []
-
-    private var rarityOptions: [FilterOption<Int>] {
-        Set(items.map(\.rarity)).sorted().map { FilterOption(id: $0, title: String($0)) }
-    }
 
     private var filteredItems: [Item] {
-        let query = searchText.trimmingCharacters(in: .whitespaces)
+        let query = state.searchText.trimmingCharacters(in: .whitespaces)
         return items.filter { item in
-            rarities.contains(item.rarity)
+            state.rarities.contains(item.rarity)
                 && (query.isEmpty || item.name.localizedStandardContains(query))
         }
     }
@@ -43,17 +38,17 @@ struct ItemListView: View {
                 } description: {
                     Text(verbatim: String(describing: loadError))
                 }
-            } else if filteredItems.isEmpty && !searchText.isEmpty {
-                ContentUnavailableView.search(text: searchText)
+            } else if filteredItems.isEmpty && !state.searchText.isEmpty {
+                ContentUnavailableView.search(text: state.searchText)
             }
         }
-        .searchable(text: $searchText)
+        .searchable(text: $state.searchText)
         .toolbar {
             ToolbarItem {
                 FilterMenu(
                     title: LocalizedStringResource("Rare", table: "Dex"),
-                    options: rarityOptions,
-                    selection: $rarities
+                    options: Item.rarities.map { FilterOption(id: $0, title: String($0)) },
+                    selection: $state.rarities
                 )
             }
         }
@@ -68,12 +63,7 @@ struct ItemListView: View {
             return
         }
         do {
-            let loaded = try await Item.all(in: database, language: model.gameLanguage)
-            // Keep the rarity filter across language changes; start with everything selected.
-            if items.isEmpty {
-                rarities = Set(loaded.map(\.rarity))
-            }
-            items = loaded
+            items = try await Item.all(in: database, language: model.gameLanguage)
             loadError = nil
         } catch {
             loadError = error

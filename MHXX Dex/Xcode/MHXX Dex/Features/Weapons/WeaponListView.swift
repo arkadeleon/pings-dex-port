@@ -11,6 +11,7 @@ import SwiftUI
 ///
 /// While a filter is active the matches are listed flat, like the Windows app's filtered grid.
 struct WeaponListView: View {
+    @Bindable var state: WeaponListState
     @Binding var selection: Weapon.ID?
 
     @Environment(AppModel.self) private var model
@@ -20,25 +21,14 @@ struct WeaponListView: View {
     @State private var loadError: DatabaseError?
     @State private var specialAttackNames: [Int: String] = [:]
 
-    // Filters. Every option starts selected, so nothing is filtered out.
-    @State private var rarities = Set(1...11)
-    /// Special attack stat IDs; 0 is "No Sp.Atk".
-    @State private var specialAttacks = Set(0...9)
-    @State private var slots = Set(0...3)
-    @State private var fullyUpgradedOnly = false
-
-    private var isFiltering: Bool {
-        rarities != Set(1...11) || specialAttacks != Set(0...9) || slots != Set(0...3) || fullyUpgradedOnly
-    }
-
     private var filteredWeapons: [Weapon] {
         weapons.filter { weapon in
-            rarities.contains(weapon.rarity)
-                && slots.contains(weapon.slots)
-                && (!fullyUpgradedOnly || weapon.upgradeCount == 0)
+            state.rarities.contains(weapon.rarity)
+                && state.slots.contains(weapon.slots)
+                && (!state.fullyUpgradedOnly || weapon.upgradeCount == 0)
                 && (weapon.specialAttacks.isEmpty
-                    ? specialAttacks.contains(0)
-                    : weapon.specialAttacks.contains { specialAttacks.contains($0.statID) })
+                    ? state.specialAttacks.contains(0)
+                    : weapon.specialAttacks.contains { state.specialAttacks.contains($0.statID) })
         }
     }
 
@@ -62,7 +52,7 @@ struct WeaponListView: View {
             }
 
             Section {
-                if isFiltering {
+                if state.isFiltering {
                     ForEach(filteredWeapons) { weapon in
                         WeaponRow(weapon: weapon)
                     }
@@ -80,7 +70,7 @@ struct WeaponListView: View {
                 } description: {
                     Text(verbatim: String(describing: loadError))
                 }
-            } else if isFiltering && filteredWeapons.isEmpty && !weapons.isEmpty {
+            } else if state.isFiltering && filteredWeapons.isEmpty && !weapons.isEmpty {
                 ContentUnavailableView("No Matching Weapons", systemImage: "line.3.horizontal.decrease.circle")
             }
         }
@@ -90,34 +80,31 @@ struct WeaponListView: View {
                     FilterMenu(
                         title: LocalizedStringResource("Rare", table: "Dex"),
                         options: (1...11).map { FilterOption(id: $0, title: "\($0)") },
-                        selection: $rarities
+                        selection: $state.rarities
                     )
                     FilterMenu(
                         title: LocalizedStringResource("SpAtk", table: "Dex"),
                         options: specialAttackOptions,
-                        selection: $specialAttacks
+                        selection: $state.specialAttacks
                     )
                     FilterMenu(
                         title: LocalizedStringResource("Slot", table: "Dex"),
                         options: (0...3).map { FilterOption(id: $0, title: "\($0)") },
-                        selection: $slots
+                        selection: $state.slots
                     )
-                    Toggle(isOn: $fullyUpgradedOnly) {
+                    Toggle(isOn: $state.fullyUpgradedOnly) {
                         Text("FullyUpgraded", tableName: "Dex")
                     }
                     Divider()
                     Button("Reset Filters", systemImage: "arrow.counterclockwise") {
-                        rarities = Set(1...11)
-                        specialAttacks = Set(0...9)
-                        slots = Set(0...3)
-                        fullyUpgradedOnly = false
+                        state.resetFilters()
                     }
-                    .disabled(!isFiltering)
+                    .disabled(!state.isFiltering)
                 } label: {
                     Label {
                         Text("Filter", tableName: "Dex")
                     } icon: {
-                        Image(systemName: isFiltering
+                        Image(systemName: state.isFiltering
                               ? "line.3.horizontal.decrease.circle.fill"
                               : "line.3.horizontal.decrease.circle")
                     }

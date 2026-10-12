@@ -37,6 +37,16 @@ final class AppModel {
     /// The quest shown in the detail column of the Quests module.
     var selectedQuestID: Quest.ID?
 
+    // Each list's search and filters. They live here rather than in the list views, which are
+    // rebuilt whenever another module is selected (including by a cross-link).
+    let monsterList = MonsterListState()
+    let itemList = ItemListState()
+    let weaponList = WeaponListState()
+    let armorList = ArmorListState()
+    let skillTreeList = SkillTreeListState()
+    let jewelList = JewelListState()
+    let questList = QuestListState()
+
     /// The language of game data. The interface language follows the system instead.
     var gameLanguage: GameLanguage {
         didSet { defaults.set(gameLanguage.rawValue, forKey: Keys.gameLanguage) }

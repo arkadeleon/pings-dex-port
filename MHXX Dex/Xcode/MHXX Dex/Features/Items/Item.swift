@@ -21,6 +21,9 @@ nonisolated struct Item: RowDecodable, Identifiable, Hashable {
     /// which appear in the ammo screens instead.
     static let maximumListedID = 2880
 
+    /// The rarities of the listed items.
+    static let rarities = 1...9
+
     var iconName: String {
         String(format: "Itm_%04d", id)
     }

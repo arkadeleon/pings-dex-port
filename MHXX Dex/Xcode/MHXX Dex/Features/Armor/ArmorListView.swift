@@ -9,32 +9,20 @@ import SwiftUI
 
 /// The armor list (the Windows app's armor form `q`), one section per set.
 struct ArmorListView: View {
+    @Bindable var state: ArmorListState
     @Binding var selection: Armor.ID?
 
     @Environment(AppModel.self) private var model
 
     @State private var pieces: [Armor] = []
     @State private var loadError: DatabaseError?
-    @State private var searchText = ""
-
-    // Filters, mirroring the Windows app's part, class and gender checkboxes plus rarity and slots.
-    // Every option starts selected.
-    @State private var parts = Set(ArmorPart.allCases)
-    @State private var classes = Set(HunterClass.allCases)
-    @State private var genders = Set(ArmorGender.allCases)
-    @State private var rarities = Set(1...11)
-    @State private var slots = Set(0...3)
-
-    private var isFiltering: Bool {
-        parts.count < ArmorPart.allCases.count || classes.count < HunterClass.allCases.count
-            || genders.count < ArmorGender.allCases.count || rarities != Set(1...11) || slots != Set(0...3)
-    }
 
     private var sets: [ArmorSet] {
-        let query = searchText.trimmingCharacters(in: .whitespaces)
+        let query = state.searchText.trimmingCharacters(in: .whitespaces)
         return ArmorSet.group(pieces.filter { piece in
-            parts.contains(piece.part) && classes.contains(piece.hunterClass) && genders.contains(piece.gender)
-                && rarities.contains(piece.rarity) && slots.contains(piece.slots)
+            state.parts.contains(piece.part) && state.classes.contains(piece.hunterClass)
+                && state.genders.contains(piece.gender) && state.rarities.contains(piece.rarity)
+                && state.slots.contains(piece.slots)
                 && (query.isEmpty || piece.name.localizedStandardContains(query))
         })
     }
@@ -58,56 +46,52 @@ struct ArmorListView: View {
                     Text(verbatim: String(describing: loadError))
                 }
             } else if sets.isEmpty && !pieces.isEmpty {
-                if searchText.isEmpty {
+                if state.searchText.isEmpty {
                     ContentUnavailableView("No Matching Armor", systemImage: "line.3.horizontal.decrease.circle")
                 } else {
-                    ContentUnavailableView.search(text: searchText)
+                    ContentUnavailableView.search(text: state.searchText)
                 }
             }
         }
-        .searchable(text: $searchText)
+        .searchable(text: $state.searchText)
         .toolbar {
             ToolbarItem {
                 Menu {
                     FilterMenu(
                         title: LocalizedStringResource("Part", table: "Dex"),
                         options: ArmorPart.allCases.map { FilterOption(id: $0, title: String(localized: $0.title)) },
-                        selection: $parts
+                        selection: $state.parts
                     )
                     FilterMenu(
                         title: LocalizedStringResource("BorG", table: "Dex"),
                         options: HunterClass.allCases.map { FilterOption(id: $0, title: String(localized: $0.title)) },
-                        selection: $classes
+                        selection: $state.classes
                     )
                     FilterMenu(
                         title: LocalizedStringResource("Gender", table: "Dex"),
                         options: ArmorGender.allCases.map { FilterOption(id: $0, title: String(localized: $0.title)) },
-                        selection: $genders
+                        selection: $state.genders
                     )
                     FilterMenu(
                         title: LocalizedStringResource("Rare", table: "Dex"),
                         options: (1...11).map { FilterOption(id: $0, title: "\($0)") },
-                        selection: $rarities
+                        selection: $state.rarities
                     )
                     FilterMenu(
                         title: LocalizedStringResource("Slot", table: "Dex"),
                         options: (0...3).map { FilterOption(id: $0, title: "\($0)") },
-                        selection: $slots
+                        selection: $state.slots
                     )
                     Divider()
                     Button("Reset Filters", systemImage: "arrow.counterclockwise") {
-                        parts = Set(ArmorPart.allCases)
-                        classes = Set(HunterClass.allCases)
-                        genders = Set(ArmorGender.allCases)
-                        rarities = Set(1...11)
-                        slots = Set(0...3)
+                        state.resetFilters()
                     }
-                    .disabled(!isFiltering)
+                    .disabled(!state.isFiltering)
                 } label: {
                     Label {
                         Text("Filter", tableName: "Dex")
                     } icon: {
-                        Image(systemName: isFiltering
+                        Image(systemName: state.isFiltering
                               ? "line.3.horizontal.decrease.circle.fill"
                               : "line.3.horizontal.decrease.circle")
                     }

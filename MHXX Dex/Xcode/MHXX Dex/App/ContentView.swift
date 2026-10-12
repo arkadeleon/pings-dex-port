@@ -78,19 +78,19 @@ private struct ModuleListView: View {
 
         switch module {
         case .monster:
-            MonsterListView(selection: $model.selectedMonsterID)
+            MonsterListView(state: model.monsterList, selection: $model.selectedMonsterID)
         case .weapon:
-            WeaponListView(selection: $model.selectedWeaponID)
+            WeaponListView(state: model.weaponList, selection: $model.selectedWeaponID)
         case .armor:
-            ArmorListView(selection: $model.selectedArmorID)
+            ArmorListView(state: model.armorList, selection: $model.selectedArmorID)
         case .skill:
-            SkillTreeListView(selection: $model.selectedSkillTreeID)
+            SkillTreeListView(state: model.skillTreeList, selection: $model.selectedSkillTreeID)
         case .decoration:
-            JewelListView(selection: $model.selectedJewelID)
+            JewelListView(state: model.jewelList, selection: $model.selectedJewelID)
         case .quest:
-            QuestListView(selection: $model.selectedQuestID)
+            QuestListView(state: model.questList, selection: $model.selectedQuestID)
         case .item:
-            ItemListView(selection: $model.selectedItemID)
+            ItemListView(state: model.itemList, selection: $model.selectedItemID)
         default:
             ModulePlaceholderView(module: module)
         }

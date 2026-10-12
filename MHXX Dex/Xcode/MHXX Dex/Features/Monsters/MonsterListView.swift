@@ -9,16 +9,16 @@ import SwiftUI
 
 /// The monster list (the Windows app's monster form `w`, left-hand grid).
 struct MonsterListView: View {
+    @Bindable var state: MonsterListState
     @Binding var selection: Monster.ID?
 
     @Environment(AppModel.self) private var model
 
     @State private var monsters: [Monster] = []
     @State private var loadError: DatabaseError?
-    @State private var searchText = ""
 
     private var filteredMonsters: [Monster] {
-        let query = searchText.trimmingCharacters(in: .whitespaces)
+        let query = state.searchText.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else {
             return monsters
         }
@@ -36,11 +36,11 @@ struct MonsterListView: View {
                 } description: {
                     Text(verbatim: String(describing: loadError))
                 }
-            } else if filteredMonsters.isEmpty && !searchText.isEmpty {
-                ContentUnavailableView.search(text: searchText)
+            } else if filteredMonsters.isEmpty && !state.searchText.isEmpty {
+                ContentUnavailableView.search(text: state.searchText)
             }
         }
-        .searchable(text: $searchText)
+        .searchable(text: $state.searchText)
         .navigationTitle(Text(Module.monster.title))
         .task(id: model.gameLanguage) {
             await load()

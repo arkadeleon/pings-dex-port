@@ -9,6 +9,7 @@ import SwiftUI
 
 /// The decoration list (the Windows app's decoration form `j`).
 struct JewelListView: View {
+    @Bindable var state: JewelListState
     @Binding var selection: Jewel.ID?
 
     @Environment(AppModel.self) private var model
@@ -16,13 +17,11 @@ struct JewelListView: View {
     @State private var jewels: [Jewel] = []
     @State private var recipeNumbers: [Jewel.ID: Int] = [:]
     @State private var loadError: DatabaseError?
-    @State private var searchText = ""
-    @State private var slots = Set(1...3)
 
     private var filteredJewels: [Jewel] {
-        let query = searchText.trimmingCharacters(in: .whitespaces)
+        let query = state.searchText.trimmingCharacters(in: .whitespaces)
         return jewels.filter { jewel in
-            slots.contains(jewel.slots)
+            state.slots.contains(jewel.slots)
                 && (query.isEmpty
                     || jewel.name.localizedStandardContains(query)
                     || jewel.skills.contains { $0.tree.localizedStandardContains(query) })
@@ -41,20 +40,20 @@ struct JewelListView: View {
                     Text(verbatim: String(describing: loadError))
                 }
             } else if filteredJewels.isEmpty && !jewels.isEmpty {
-                if searchText.isEmpty {
+                if state.searchText.isEmpty {
                     ContentUnavailableView("No Matching Decorations", systemImage: "line.3.horizontal.decrease.circle")
                 } else {
-                    ContentUnavailableView.search(text: searchText)
+                    ContentUnavailableView.search(text: state.searchText)
                 }
             }
         }
-        .searchable(text: $searchText)
+        .searchable(text: $state.searchText)
         .toolbar {
             ToolbarItem {
                 FilterMenu(
                     title: LocalizedStringResource("Slot", table: "Dex"),
                     options: (1...3).map { FilterOption(id: $0, title: "\($0)") },
-                    selection: $slots
+                    selection: $state.slots
                 )
             }
         }

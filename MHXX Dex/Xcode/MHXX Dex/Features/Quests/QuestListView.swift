@@ -9,20 +9,19 @@ import SwiftUI
 
 /// The quest list (the Windows app's quest form `c`) with its filters.
 struct QuestListView: View {
+    @Bindable var state: QuestListState
     @Binding var selection: Quest.ID?
 
     @Environment(AppModel.self) private var model
 
     @State private var quests: [Quest] = []
     @State private var options = QuestFilterOptions()
-    @State private var filter = QuestFilter()
     @State private var loadError: DatabaseError?
-    @State private var searchText = ""
 
     private var filteredQuests: [Quest] {
-        let query = searchText.trimmingCharacters(in: .whitespaces)
+        let query = state.searchText.trimmingCharacters(in: .whitespaces)
         return quests.filter { quest in
-            filter.matches(quest) && (query.isEmpty || quest.name.localizedStandardContains(query))
+            state.filter.matches(quest) && (query.isEmpty || quest.name.localizedStandardContains(query))
         }
     }
 
@@ -39,17 +38,17 @@ struct QuestListView: View {
                     Text(verbatim: String(describing: loadError))
                 }
             } else if filteredQuests.isEmpty && !quests.isEmpty {
-                if searchText.isEmpty {
+                if state.searchText.isEmpty {
                     ContentUnavailableView("No Matching Quests", systemImage: "line.3.horizontal.decrease.circle")
                 } else {
-                    ContentUnavailableView.search(text: searchText)
+                    ContentUnavailableView.search(text: state.searchText)
                 }
             }
         }
-        .searchable(text: $searchText)
+        .searchable(text: $state.searchText)
         .toolbar {
             ToolbarItem {
-                QuestFilterMenu(filter: $filter, options: options)
+                QuestFilterMenu(filter: $state.filter, options: options)
             }
         }
         .navigationTitle(Text(Module.quest.title))
