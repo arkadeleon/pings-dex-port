@@ -16,6 +16,8 @@ nonisolated struct ItemDetailRow: Identifiable, Hashable, Sendable {
     var value: String?
     /// The monster this row links to, if any.
     var monsterID: Monster.ID?
+    /// The quest this row links to, if any.
+    var questID: Quest.ID?
 }
 
 /// The sections of the Windows app's item form (`d`), one per grid.
@@ -150,7 +152,7 @@ nonisolated enum ItemDetailQuery {
 
         case .quest:
             rows = try await database.rows("""
-                SELECT C.\(name("Qst_Name_")) AS Qst_Name, D.\(name("Qst_Lv_")) AS Qst_Lv, Type, Qty, Pct
+                SELECT A.Qst_ID, C.\(name("Qst_Name_")) AS Qst_Name, D.\(name("Qst_Lv_")) AS Qst_Lv, Type, Qty, Pct
                 FROM DB_ItmtoQst AS A
                 JOIN DB_Qst AS B ON A.Qst_ID = B.Qst_ID
                 JOIN ID_Qst_Name AS C ON A.Qst_ID = C.Qst_ID
@@ -162,7 +164,8 @@ nonisolated enum ItemDetailQuery {
                     id: index,
                     title: try row.string("Qst_Name"),
                     subtitle: "\(try row.string("Qst_Lv")) · \(questRewardLine(try row.string("Type")))",
-                    value: quantityAndPercent(try row.int("Qty"), try row.double("Pct"))
+                    value: quantityAndPercent(try row.int("Qty"), try row.double("Pct")),
+                    questID: try row.int("Qst_ID")
                 )
             }
 

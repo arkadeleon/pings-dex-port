@@ -103,6 +103,12 @@ final class AppModel {
         selectedJewelID = id
     }
 
+    /// Switches to the Quests module and shows a quest.
+    func show(quest id: Quest.ID) {
+        selectedModule = .quest
+        selectedQuestID = id
+    }
+
     /// Switches to the Items module and shows an item.
     func show(item id: Item.ID) {
         selectedModule = .item

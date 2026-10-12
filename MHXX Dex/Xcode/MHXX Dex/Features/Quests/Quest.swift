@@ -30,7 +30,7 @@ nonisolated struct Quest: RowDecodable, Identifiable, Hashable {
     let goal: String
     let reward: Int
     let hunterRankPoints: Int
-    /// The subquest, or `nil`.
+    /// The subquest's goal, or `nil` if there is no subquest.
     let subGoal: String?
     let subReward: Int
     let subHunterRankPoints: Int
@@ -65,9 +65,10 @@ nonisolated struct Quest: RowDecodable, Identifiable, Hashable {
         goal = try row.string("Qst_Goal")
         reward = try row.int("Reward")
         hunterRankPoints = try row.int("HRP")
-        subGoal = try text("Qst_Goal2")
         subReward = try row.int("Reward2")
         subHunterRankPoints = try row.int("HRP2")
+        // Quests without a subquest have no rewards for it and a localized "None" goal.
+        subGoal = subReward == 0 && subHunterRankPoints == 0 ? nil : try text("Qst_Goal2")
         var monsters: [Int] = []
         for n in 1...8 {
             monsters.append(try row.int("Mon\(n)_ID"))

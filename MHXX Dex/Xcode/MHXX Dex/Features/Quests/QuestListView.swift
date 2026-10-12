@@ -117,7 +117,7 @@ struct QuestFilterOptions: Sendable {
             SELECT Mon_ID AS ID, \(language.column(prefix: "Mon_Name_")) AS Name FROM ID_Mon_Name
             WHERE Mon_ID BETWEEN \(QuestFilter.lastSmallMonsterID + 1) AND \(Monster.maximumListedID) ORDER BY Mon_ID
             """)
-        result.monsters = [FilterOption(id: QuestFilter.smallMonsters, title: String(localized: "Small", table: "Dex"))] + large
+        result.monsters = [FilterOption(id: QuestFilter.smallMonsters, title: String(localized: "Minions", table: "Dex"))] + large
         return result
     }
 }

@@ -50,6 +50,11 @@ struct ContentView: View {
                     JewelDetailView(jewelID: jewelID)
                         .id(jewelID)
                 }
+            case .quest:
+                if let questID = model.selectedQuestID {
+                    QuestDetailView(questID: questID)
+                        .id(questID)
+                }
             case .item:
                 if let itemID = model.selectedItemID {
                     ItemDetailView(itemID: itemID)

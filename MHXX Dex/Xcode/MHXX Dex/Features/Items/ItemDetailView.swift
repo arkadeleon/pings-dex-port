@@ -46,6 +46,14 @@ struct ItemDetailView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
+                            } else if let questID = row.questID {
+                                Button {
+                                    model.show(quest: questID)
+                                } label: {
+                                    rowContent(row)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
                             } else {
                                 rowContent(row)
                             }
