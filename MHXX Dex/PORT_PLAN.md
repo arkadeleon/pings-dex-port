@@ -1,4 +1,4 @@
-# MHXX Dex → iOS Port Plan
+# MHXX Dex Port Plan
 
 Port of the Windows app `MHXX Dex.exe` (v1.2 Build 5) to a native SwiftUI app in the Xcode project at `Xcode/`. Paths in this plan are relative to this folder (`MHXX Dex/` in the repo).
 
@@ -96,29 +96,27 @@ Sizes and tables come from each class's IL. Module names are confirmed by each f
 
 ```
 Xcode/MHXX Dex/
-  App/            MHXX_DexApp.swift, AppModel (@Observable), Settings
-  Data/           Database (read-only SQLite, actor), Queries/*, Localization helpers
-  Models/         Item, Weapon, Armor, Monster, Quest, Skill, ... (value types)
-  Features/
-    Launcher/     ModuleGrid / sidebar
+  App/            MHXX_DexApp.swift, AppModel (@Observable), Module (sidebar), ContentView, SettingsView
+  Data/           Database (read-only SQLite, actor), Row, SQLValue, GameLanguage
+  Features/       Per module: model and queries (value types), <Module>ListState, list and detail views
     Items/ Weapons/ Armor/ Monsters/ Quests/ Skills/ Locations/ ArenaQuests/ Jewels/
     Prowler/      Weapons, Armor, Team
     HuntingHorn/ BowgunAmmo/ Combinations/ VeggieElder/ HuntersForHire/
     SetBuilder/   Builder, Finder, Talismans
     Awards/ About/
-  Shared/         FilterMenu, RarityBadge, SlotBadge, SharpnessBar, StatRow, ElementIcon
-  Resources/      mhxx.sqlite, GameImages.xcassets, Dex.xcstrings (generated), Localizable.xcstrings (app)
+  Shared/         FilterMenu, GameIcon, IconRow, RarityBadge, SlotBadge, ElementIcon, SharpnessBar, StatRow
+  Resources/      mhxx.sqlite, GameImages.xcassets, WeaponTree.json, Dex.xcstrings (generated), Localizable.xcstrings (app)
 ```
 
 **Decisions**
 1. **Data store: a read-only plain SQLite file through the system `libsqlite3`** (`import SQLite3`), with no third-party dependencies. The exe is SQL-centric, and its queries are long multi-table joins with a `Name_<lang>` column. Keeping SQL lets us port those queries almost verbatim, and it avoids loading ~13 MB of JSON into memory. Wrap it in a small `actor Database` with typed row decoding.
    - Alternative: export to JSON + Codable. That's simpler, but every join has to be rewritten in Swift and all data stays in memory. Only fall back to it if SQLite proves awkward.
-2. **State:** `@Observable` models, one `…Store` per module. Run queries off the main actor (`Database` actor), then assign results on `@MainActor`.
+2. **State:** `AppModel` owns the selections and one `@Observable` `<Module>ListState` per module, holding its search text and filters so they survive module switches. Loaded rows stay in the views. Run queries off the main actor (`Database` actor), then assign results on `@MainActor`.
 3. **Navigation:** `NavigationSplitView`, with the sidebar holding the 21 modules (replacing the launcher's buttons), plus a content list and detail. It collapses to a stack on iPhone and gives the full 3-column layout on iPad, Mac and visionOS.
 4. **Localization:** two separate layers, matching the exe.
    - *UI chrome* from the Windows app comes from the generated `Dex.xcstrings` table (`tableName: "Dex"`), converted from the 9 `.resources` files. Strings the port adds go in `Localizable.xcstrings`, which Xcode maintains.
    - *Game data* comes from the `Name_<lang>` columns, chosen by a `GameLanguage` setting. It defaults to the system language and can be overridden in Settings. This replicates `_Menu_Lang_*` and lets a user show Japanese item names on an English UI.
-5. **Images:** extract `Resource Image.resources` into PNGs, then add them to `Assets.xcassets` (icons for items, weapon types, elements, monsters, rarity colors).
+5. **Images:** extract `Resource Image.resources` into PNGs, then add them to `Resources/GameImages.xcassets` (icons for items, weapon types, elements, monsters, rarity colors).
 
 ---
 
@@ -409,6 +407,10 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 - **Done when:** ✅ the macOS build is clean.
   - Quests 1, 15 (talk, intruder, Unstable), 200, 800 and 1337 (repeated monster) were identical to the exe's literal detail and A–D reward queries (128 rows).
 
+#### After Phase 16
+- Each list's search and filters moved from `@State` into a `<Module>ListState` that `AppModel` owns, so they survive module switches and cross-links. The weapon and armor states own their `isFiltering` and reset logic. Item rarities are a fixed `1...9` (`Item.rarities`).
+- `FilterMenu` labels an option with its `FilterOption.iconName` when it has one (weapon special attacks, quest boards).
+
 ### Group D: Secondary modules
 
 #### Phase 17: Locations and gathering [1–2 d]
@@ -505,14 +507,14 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 - ~~**Decryption tooling.**~~ Resolved in Phase 1: decryption is reimplemented in Python.
 - **Obfuscated logic.** The set finder and some formatting rules must be reverse engineered from IL. Phase 26 is the most likely to overrun; if it does, split it rather than stretching it past 2 days.
 - ~~**Column naming.**~~ Resolved in Phase 1: suffixes `_0`…`_8`, and all tables have all 9 languages (see `Tools/schema.md`).
-- **Licensing.** The data and images come from Capcom and the original Dex author (the DB passwords say "DontStealMyWork!" / "StillStealingAgain??ULame!!"). Keep the app for personal use unless permission is obtained; don't publish it on the App Store as-is.
+- **Licensing.** The data and images come from Capcom and the original Dex author (the exe's decoy passwords say "DontStealMyWork!" / "StillStealingAgain??ULame!!"). Keep the app for personal use unless permission is obtained; don't publish it on the App Store as-is.
 - ~~**Unclear modules.**~~ Resolved in Phase 2: every form's internal name is known (§1.4).
 - **No reference screenshots yet.** wine-mono 11 crashes in native code when launching the exe. Options: a Windows VM, or a 32-bit Wine prefix with the real .NET Framework (`winetricks dotnet35`). Until then, spot checks compare against queries run directly on `mhxx.sqlite`.
 
 ## 6. Milestones
 | Milestone | Phases | Done when |
 |---|---|---|
-| M0 Extraction | 1–2 | Plain DB, strings, images, SQL and screenshots in the repo |
+| M0 Extraction | 1–2 | Plain DB, strings, images, SQL and screenshots in the repo (screenshots still missing, see §5) |
 | M1 Foundation | 3–4 | Shell runs on every platform; database layer verified |
 | M2 Core | 5–16 | Items, Monsters, Weapons, Armor, Skills, Jewels and Quests match the exe on spot checks |
 | M3 Secondary | 17–23 | All 21 launcher modules are reachable |

@@ -11,7 +11,7 @@ field-RVA arrays (D_0085c000/28/48) in the static constructor of class 'ᜈ'.
 
 Usage (from the dex folder, `MHXX Dex/`):
     python3 -I Tools/decrypt_db.py "Windows/System.Data.SQLite.Linq.dll" /tmp/raw.sqlite
-    sqlite3 /tmp/raw.sqlite "VACUUM INTO 'MHXX Dex/Resources/mhxx.sqlite'"
+    sqlite3 /tmp/raw.sqlite "VACUUM INTO 'Xcode/MHXX Dex/Resources/mhxx.sqlite'"
 """
 import hashlib
 import sys
