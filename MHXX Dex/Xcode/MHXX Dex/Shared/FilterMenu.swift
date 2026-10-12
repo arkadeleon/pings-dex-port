@@ -52,7 +52,15 @@ struct FilterMenu<ID: Hashable>: View {
             Section {
                 ForEach(displayedOptions) { option in
                     Toggle(isOn: binding(for: option.id)) {
-                        Text(option.title)
+                        if let iconName = option.iconName {
+                            Label {
+                                Text(option.title)
+                            } icon: {
+                                GameIcon(iconName)
+                            }
+                        } else {
+                            Text(option.title)
+                        }
                     }
                 }
             }
