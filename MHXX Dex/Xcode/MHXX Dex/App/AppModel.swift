@@ -19,6 +19,12 @@ final class AppModel {
     /// The item shown in the detail column of the Items module.
     var selectedItemID: Item.ID?
 
+    /// The weapon class shown in the Weapons module.
+    var selectedWeaponType: WeaponType = .greatSword
+
+    /// The weapon shown in the detail column of the Weapons module.
+    var selectedWeaponID: Weapon.ID?
+
     /// The language of game data. The interface language follows the system instead.
     var gameLanguage: GameLanguage {
         didSet { defaults.set(gameLanguage.rawValue, forKey: Keys.gameLanguage) }

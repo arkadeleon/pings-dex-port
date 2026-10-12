@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
     "%@ %lld" : {
       "localizations" : {
         "en" : {
@@ -17,10 +27,16 @@
     "Armor" : {
 
     },
+    "Bow" : {
+
+    },
     "Can't Load Items" : {
 
     },
     "Can't Load Monsters" : {
+
+    },
+    "Can't Load Weapons" : {
 
     },
     "Can't Open the Game Database" : {
@@ -29,10 +45,16 @@
     "Carry Limit" : {
 
     },
+    "Charge Blade" : {
+
+    },
     "Combination" : {
 
     },
     "Decorations" : {
+
+    },
+    "Dual Blades" : {
 
     },
     "Effective" : {
@@ -47,13 +69,40 @@
     "Gathering" : {
 
     },
+    "Great Sword" : {
+
+    },
+    "Gunlance" : {
+
+    },
+    "Hammer" : {
+
+    },
+    "Heavy Bowgun" : {
+
+    },
     "Hunters for Hire Rewards" : {
+
+    },
+    "Hunting Horn" : {
+
+    },
+    "Insect Glaive" : {
 
     },
     "Invert Selection" : {
 
     },
     "Kinsects" : {
+
+    },
+    "Lance" : {
+
+    },
+    "Light Bowgun" : {
+
+    },
+    "Long Sword" : {
 
     },
     "Meownster Hunters" : {
@@ -90,6 +139,12 @@
 
     },
     "Stun" : {
+
+    },
+    "Switch Axe" : {
+
+    },
+    "Sword & Shield" : {
 
     },
     "This section isn't available yet." : {

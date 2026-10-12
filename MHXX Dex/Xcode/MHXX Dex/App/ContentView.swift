@@ -54,6 +54,8 @@ private struct ModuleListView: View {
         switch module {
         case .monster:
             MonsterListView(selection: $model.selectedMonsterID)
+        case .weapon:
+            WeaponListView(selection: $model.selectedWeaponID)
         case .item:
             ItemListView(selection: $model.selectedItemID)
         default:
