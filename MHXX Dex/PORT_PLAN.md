@@ -414,30 +414,33 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 ### Group D: Secondary modules
 
 #### Phase 17: Locations and gathering [1–2 d] ✅ done 2026-10-12
-- **Exe facts** (form `z`, recovered from its string literals because `monodis` was not available):
+- **Exe facts** (form `z`, method `ᜁ`; first recovered from string literals, then confirmed by disassembling the method through `rea`'s member dump):
   - The 27 radios are locations 1–27 (`Loc_01`…`Loc_27`, 128 px area maps). 28–35 are the quests' day/night variants and have no gathering rows.
-  - The 3 grids are Low, High and G rank (`DGVImgCol_GetType1/2/3`). Each runs `… WHERE Loc_ID>0` + the combo clauses + `AND Loc_ID = n AND Rank_ID = r ORDER BY ID`. The `Rank_ID … ORDER BY ID` tail is a literal shared with the item form's query; that form `z` appends it too is inferred, not traced.
-  - The 2 combos add `AND Loc_Ara_ID = n` (area: −1 Secret, 0 Camp, 1–12) and `AND Loc_GetType_ID = n` (gathering, fishing, mining, bug-catching; −1 is "---").
+  - The 3 grids are Low, High and G rank (`DGVImgCol_GetType1/2/3`). Each runs `… WHERE Loc_ID>0` + the combo clauses + `AND Loc_ID = n` + the name search + `AND Rank_ID = r ORDER BY ID`; form `z` appends the three rank tails itself.
+  - The 2 combos add `AND Loc_Ara_ID = n` (area: −1 Secret, 0 Camp, 1–12) and `AND Loc_GetType_ID = n` (gathering, fishing, mining, bug-catching; −1 is "---"). Each combo is enabled by its own checkbox, which the port models as "All".
+  - A text box adds `AND Itm_Name LIKE '%…%'` when its trimmed text isn't blank. The text itself isn't trimmed, and `ᜈ::ᜀ` escapes it SQL Server style (`[%]`, `[_]`, …), which SQLite doesn't understand, so those characters never match.
+  - Picking a radio only re-runs the query; the filters stay. The `Activated` handler resets the area and type checkboxes and clears the text box when another form asks for a different location (`ᜈ::᜜`). A link from an item's gathering row (form `d`) instead fills the text box with the item's name.
   - `DB_ItmtoLoc` has only ranks 1–3. Locations 9–15 have no Low rank rows.
 - `Features/Locations/Location.swift`:
   - `Location` (IDs 1–27), `GatheringRank` (labelled with the `Dex` strings `LowRank`/`HighRank`/`GRank`).
   - `GatheringItem` loads a location's rows for every rank in `ID` order. `GatheringFilter` applies the rank, area and type in memory, and `GatheringFilterOptions` lists every row of `ID_Loc_Ara` and `ID_Loc_GetType` (> 0) like the combos.
-- `LocationListView`: map + name, `.searchable`. `LocationListState` keeps the search and the gathering filter, which stays when another location is picked (like the exe's combos).
+- `LocationListView`: map + name, `.searchable`. `LocationListState` keeps the search and the gathering filter, which stays when another location is picked in the list.
 - `LocationDetailView`: map header, a segmented rank picker, Area and Type pickers with "All", then one section per area with item icon, name and gather-type icon. Rows open the item.
   - The table lists each location's areas in two or more passes (areas 1→11, then 1→11 again; likely separate gathering points, unlabelled in the data). The port merges them into one section per area, keeping `ID` order within it; the exe shows one flat grid with an area column.
 - Navigation: `AppModel.show(location:)`. Item detail gathering rows (`ItemDetailRow.locationID`) now open the location.
+- **Not ported, at the user's request:** the item-name search box, and the `Activated` handler's behavior (resetting the filters, and filling the item's name, when another form links to a location). Cross-links keep the current filter.
 - New app strings: Rank, No Matching Items, No Items at This Rank, Can't Load Locations.
 - **Done when:** ✅ the macOS build is clean.
   - Locations 1 (J. Frontier), 9 (A. Steppe, no Low rank) and 23 (Fortress, 6 rows per rank) in English and Spanish, plus location 1 in the other 7 languages: for every rank × area × type choice, the port's rows were identical to the exe's literal query (2,925 queries, 38,028 rows, 0 mismatches).
   - All 27 locations load 10,467 rows, the whole of `DB_ItmtoLoc`.
 
 #### Phase 18: Arena quests [1 d] ✅ done 2026-10-12
-- **Exe facts** (form `h`, from its string literals and control names):
+- **Exe facts** (form `h` and data-layer loaders `ᜄ::ᜅ/ᜄ/ᜃ`, confirmed by disassembly through `rea`'s member dump):
   - 57 arena quests (`ID_Ara_Name` has 58 rows including the −1 "---"): Grudge Matches, Events and XX Trials. All are at the arenas (locations 25–27).
   - 17 grids: the quest list, weapon/armor/item box for each of the five gear sets (`_DGV_AratoWpnA`…`E`, `AmrA`…`E`, `ItmA`…`E` in `_Panel_A`…`E`), and the rewards (`_DGV_AratoItm`). The 5 picture boxes are the monster slots `Mon1..5_ID` (−1 empty).
-  - Every per-set query exists twice: once over `DB_Wpn`/`DB_Amr` and once over `DB_PeliWpn`/`DB_PeliAmr` (`Part AS Wpn_Type_ID`). `QstIcon` 2 marks exactly the 18 Palico quests (12–17, 32–37, 52–57), and every gear ID resolves in the matching tables. Choosing the Palico queries by `QstIcon` is inferred, not traced.
+  - Every per-set query exists twice: once over `DB_Wpn`/`DB_Amr` and once over `DB_PeliWpn`/`DB_PeliAmr` (`Part AS Wpn_Type_ID`). The loaders take the Palico branch when the quest's `QstIcon` is 2, which marks exactly the 18 Palico quests (12–17, 32–37, 52–57); every gear ID resolves in the matching tables. The cell-click handler uses the same test: Palico gear opens the Palico weapon/armor forms, hunter weapons open the weapon form with ID and class, and armor ID −1 is ignored.
   - Palico quests have no item boxes. Hunter sets don't always have 5 armor pieces (e.g. quest 4 is a lone Gargwa Mask).
-  - The reward and item box query tails (`… WHERE A.Itm_ID = B.Itm_ID ORDER BY ID`) aren't next to their heads in the exe; the per-ID `ORDER BY ID` is inferred from the form's other queries.
+  - The reward and item box queries end in `… WHERE A.Itm_ID = B.Itm_ID ORDER BY ID` (loader `ᜄ::ᜃ`).
 - `Features/ArenaQuests/ArenaQuest.swift`:
   - `ArenaQuest` mirrors the list query: board icon, location, reward, players (the `Dex` string `Player`, "# P"), S/A/B clear times and monsters. `isPalico` is `QstIcon == 2`.
   - `ArenaGearSet` A–E. `ArenaEquipment` loads a quest's weapons or armor for all five sets from the hunter or Palico tables; icons are `Wpn_ttrr`/`Amr_pprr` (Palico parts 21–22 and 11–12).
