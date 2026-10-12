@@ -106,6 +106,22 @@ nonisolated struct Weapon: RowDecodable, Identifiable, Hashable {
             WHERE Wpn_Type_ID = ? ORDER BY A.Wpn_ID
             """, [SQLValue(type.rawValue)])
     }
+
+    /// The given weapons, in the order of `ids`.
+    static func find(_ ids: [Weapon.ID], in database: Database, language: GameLanguage) async throws(DatabaseError) -> [Weapon] {
+        guard !ids.isEmpty else {
+            return []
+        }
+        let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ", ")
+        let weapons: [Weapon] = try await database.query("""
+            SELECT A.Wpn_ID, Wpn_Type_ID, B.\(language.column(prefix: "Wpn_Name_")) AS Wpn_Name, Child, Rare, Atk,
+                   SpAtk1_ID, SpAtk1_Pt, SpAtk2_ID, SpAtk2_Pt, Affinity, Slot
+            FROM DB_Wpn AS A JOIN ID_Wpn_Name AS B ON A.Wpn_ID = B.Wpn_ID
+            WHERE A.Wpn_ID IN (\(placeholders))
+            """, ids.map { SQLValue($0) })
+        let byID = Dictionary(uniqueKeysWithValues: weapons.map { ($0.id, $0) })
+        return ids.compactMap { byID[$0] }
+    }
 }
 
 /// A weapon and its upgrades, for `OutlineGroup`.

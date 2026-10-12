@@ -78,6 +78,9 @@
     "Hammer" : {
 
     },
+    "Handicraft" : {
+
+    },
     "Heavy Bowgun" : {
 
     },
@@ -114,6 +117,9 @@
     "Monsters" : {
 
     },
+    "No Matching Weapons" : {
+
+    },
     "Not Effective" : {
 
     },
@@ -123,7 +129,13 @@
     "Palico Weapons" : {
 
     },
+    "Price" : {
+
+    },
     "Quest Rewards" : {
+
+    },
+    "Reset Filters" : {
 
     },
     "Select a Section" : {
@@ -151,6 +163,9 @@
 
     },
     "Trap %lld" : {
+
+    },
+    "Upgrades From" : {
 
     },
     "Used in Combinations" : {

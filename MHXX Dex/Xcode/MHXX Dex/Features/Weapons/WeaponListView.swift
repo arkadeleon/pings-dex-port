@@ -8,13 +8,39 @@
 import SwiftUI
 
 /// One weapon class's upgrade trees (the Windows app's weapon form `t`, left-hand tree).
+///
+/// While a filter is active the matches are listed flat, like the Windows app's filtered grid.
 struct WeaponListView: View {
     @Binding var selection: Weapon.ID?
 
     @Environment(AppModel.self) private var model
 
+    @State private var weapons: [Weapon] = []
     @State private var nodes: [WeaponNode] = []
     @State private var loadError: DatabaseError?
+    @State private var specialAttackNames: [Int: String] = [:]
+
+    // Filters. Every option starts selected, so nothing is filtered out.
+    @State private var rarities = Set(1...11)
+    /// Special attack stat IDs; 0 is "No Sp.Atk".
+    @State private var specialAttacks = Set(0...9)
+    @State private var slots = Set(0...3)
+    @State private var fullyUpgradedOnly = false
+
+    private var isFiltering: Bool {
+        rarities != Set(1...11) || specialAttacks != Set(0...9) || slots != Set(0...3) || fullyUpgradedOnly
+    }
+
+    private var filteredWeapons: [Weapon] {
+        weapons.filter { weapon in
+            rarities.contains(weapon.rarity)
+                && slots.contains(weapon.slots)
+                && (!fullyUpgradedOnly || weapon.upgradeCount == 0)
+                && (weapon.specialAttacks.isEmpty
+                    ? specialAttacks.contains(0)
+                    : weapon.specialAttacks.contains { specialAttacks.contains($0.statID) })
+        }
+    }
 
     var body: some View {
         @Bindable var model = model
@@ -36,8 +62,14 @@ struct WeaponListView: View {
             }
 
             Section {
-                OutlineGroup(nodes, children: \.children) { node in
-                    WeaponRow(weapon: node.weapon)
+                if isFiltering {
+                    ForEach(filteredWeapons) { weapon in
+                        WeaponRow(weapon: weapon)
+                    }
+                } else {
+                    OutlineGroup(nodes, children: \.children) { node in
+                        WeaponRow(weapon: node.weapon)
+                    }
                 }
             }
         }
@@ -48,12 +80,59 @@ struct WeaponListView: View {
                 } description: {
                     Text(verbatim: String(describing: loadError))
                 }
+            } else if isFiltering && filteredWeapons.isEmpty && !weapons.isEmpty {
+                ContentUnavailableView("No Matching Weapons", systemImage: "line.3.horizontal.decrease.circle")
+            }
+        }
+        .toolbar {
+            ToolbarItem {
+                Menu {
+                    FilterMenu(
+                        title: LocalizedStringResource("Rare", table: "Dex"),
+                        options: (1...11).map { FilterOption(id: $0, title: "\($0)") },
+                        selection: $rarities
+                    )
+                    FilterMenu(
+                        title: LocalizedStringResource("SpAtk", table: "Dex"),
+                        options: specialAttackOptions,
+                        selection: $specialAttacks
+                    )
+                    FilterMenu(
+                        title: LocalizedStringResource("Slot", table: "Dex"),
+                        options: (0...3).map { FilterOption(id: $0, title: "\($0)") },
+                        selection: $slots
+                    )
+                    Toggle(isOn: $fullyUpgradedOnly) {
+                        Text("FullyUpgraded", tableName: "Dex")
+                    }
+                    Divider()
+                    Button("Reset Filters", systemImage: "arrow.counterclockwise") {
+                        rarities = Set(1...11)
+                        specialAttacks = Set(0...9)
+                        slots = Set(0...3)
+                        fullyUpgradedOnly = false
+                    }
+                    .disabled(!isFiltering)
+                } label: {
+                    Label {
+                        Text("Filter", tableName: "Dex")
+                    } icon: {
+                        Image(systemName: isFiltering
+                              ? "line.3.horizontal.decrease.circle.fill"
+                              : "line.3.horizontal.decrease.circle")
+                    }
+                }
             }
         }
         .navigationTitle(Text(model.selectedWeaponType.title))
         .task(id: TaskKey(type: model.selectedWeaponType, language: model.gameLanguage)) {
             await load()
         }
+    }
+
+    private var specialAttackOptions: [FilterOption<Int>] {
+        [FilterOption(id: 0, title: String(localized: "NoSpAtk", table: "Dex"))]
+            + (1...9).map { FilterOption(id: $0, title: specialAttackNames[$0] ?? "\($0)", iconName: String(format: "Stat_%02d", $0)) }
     }
 
     private struct TaskKey: Equatable {
@@ -65,14 +144,26 @@ struct WeaponListView: View {
         guard let database = model.database else {
             return
         }
+        let language = model.gameLanguage
         do {
-            let weapons = try await Weapon.all(of: model.selectedWeaponType, in: database, language: model.gameLanguage)
+            weapons = try await Weapon.all(of: model.selectedWeaponType, in: database, language: language)
             nodes = WeaponTree.nodes(for: weapons)
             loadError = nil
         } catch {
+            weapons = []
             nodes = []
             loadError = error
         }
+
+        let rows = (try? await database.rows(
+            "SELECT Wpn_SpAtk_ID, \(language.column(prefix: "Wpn_SpAtk_")) AS Name FROM ID_Wpn_SpAtk WHERE Wpn_SpAtk_ID > 0"
+        )) ?? []
+        specialAttackNames = Dictionary(uniqueKeysWithValues: rows.compactMap { row in
+            guard let id = try? row.int("Wpn_SpAtk_ID"), let name = try? row.string("Name") else {
+                return nil
+            }
+            return (id, name)
+        })
     }
 }
 

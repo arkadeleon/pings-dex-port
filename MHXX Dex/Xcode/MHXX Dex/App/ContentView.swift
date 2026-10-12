@@ -30,6 +30,11 @@ struct ContentView: View {
                     MonsterDetailView(monsterID: monsterID)
                         .id(monsterID)
                 }
+            case .weapon:
+                if let weaponID = model.selectedWeaponID {
+                    WeaponDetailView(weaponID: weaponID)
+                        .id(weaponID)
+                }
             case .item:
                 if let itemID = model.selectedItemID {
                     ItemDetailView(itemID: itemID)
