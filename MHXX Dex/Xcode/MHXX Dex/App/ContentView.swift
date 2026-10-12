@@ -35,6 +35,11 @@ struct ContentView: View {
                     WeaponDetailView(weaponID: weaponID)
                         .id(weaponID)
                 }
+            case .armor:
+                if let armorID = model.selectedArmorID {
+                    ArmorDetailView(armorID: armorID)
+                        .id(armorID)
+                }
             case .item:
                 if let itemID = model.selectedItemID {
                     ItemDetailView(itemID: itemID)
@@ -61,6 +66,8 @@ private struct ModuleListView: View {
             MonsterListView(selection: $model.selectedMonsterID)
         case .weapon:
             WeaponListView(selection: $model.selectedWeaponID)
+        case .armor:
+            ArmorListView(selection: $model.selectedArmorID)
         case .item:
             ItemListView(selection: $model.selectedItemID)
         default:

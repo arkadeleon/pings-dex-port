@@ -37,7 +37,19 @@
     "Armor" : {
 
     },
+    "Arms" : {
+
+    },
+    "Blademaster" : {
+
+    },
+    "Both" : {
+
+    },
     "Bow" : {
+
+    },
+    "Can't Load Armor" : {
 
     },
     "Can't Load Items" : {
@@ -61,6 +73,9 @@
     "Charge Blade" : {
 
     },
+    "Chest" : {
+
+    },
     "Coatings" : {
 
     },
@@ -79,6 +94,9 @@
     "Exhaust" : {
 
     },
+    "Female" : {
+
+    },
     "Game data such as item and monster names uses this language. The rest of the app follows your system language." : {
 
     },
@@ -91,10 +109,16 @@
     "Gunlance" : {
 
     },
+    "Gunner" : {
+
+    },
     "Hammer" : {
 
     },
     "Handicraft" : {
+
+    },
+    "Head" : {
 
     },
     "Heavy Bowgun" : {
@@ -118,10 +142,16 @@
     "Lance" : {
 
     },
+    "Legs" : {
+
+    },
     "Light Bowgun" : {
 
     },
     "Long Sword" : {
+
+    },
+    "Male" : {
 
     },
     "Meownster Hunters" : {
@@ -131,6 +161,9 @@
 
     },
     "Monsters" : {
+
+    },
+    "No Matching Armor" : {
 
     },
     "No Matching Weapons" : {
@@ -152,6 +185,9 @@
 
     },
     "Reset Filters" : {
+
+    },
+    "Resistances" : {
 
     },
     "Select a Section" : {
@@ -191,6 +227,9 @@
 
     },
     "Veggie Elder: Trade" : {
+
+    },
+    "Waist" : {
 
     },
     "Weapons" : {
