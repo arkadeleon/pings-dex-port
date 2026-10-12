@@ -64,13 +64,19 @@ struct ArmorDetailView: View {
                 if !skills.isEmpty || !model.hideEmptySections {
                     Section {
                         ForEach(skills) { skill in
-                            LabeledContent {
-                                Text(skill.points, format: .number.sign(strategy: .always()))
-                                    .monospacedDigit()
-                                    .foregroundStyle(skill.points < 0 ? Color.red : Color.primary)
+                            Button {
+                                model.show(skillTree: skill.skillTreeID)
                             } label: {
-                                Text(skill.skillTree)
+                                LabeledContent {
+                                    Text(skill.points, format: .number.sign(strategy: .always()))
+                                        .monospacedDigit()
+                                        .foregroundStyle(skill.points < 0 ? Color.red : Color.primary)
+                                } label: {
+                                    Text(skill.skillTree)
+                                }
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
                         }
                     } header: {
                         Text("SkillTree", tableName: "Dex")

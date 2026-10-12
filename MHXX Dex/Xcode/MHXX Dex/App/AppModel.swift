@@ -28,6 +28,9 @@ final class AppModel {
     /// The armor piece shown in the detail column of the Armor module.
     var selectedArmorID: Armor.ID?
 
+    /// The skill tree shown in the detail column of the Skills module.
+    var selectedSkillTreeID: SkillTree.ID?
+
     /// The language of game data. The interface language follows the system instead.
     var gameLanguage: GameLanguage {
         didSet { defaults.set(gameLanguage.rawValue, forKey: Keys.gameLanguage) }
@@ -74,6 +77,18 @@ final class AppModel {
     func show(monster id: Monster.ID) {
         selectedModule = .monster
         selectedMonsterID = id
+    }
+
+    /// Switches to the Armor module and shows a piece.
+    func show(armor id: Armor.ID) {
+        selectedModule = .armor
+        selectedArmorID = id
+    }
+
+    /// Switches to the Skills module and shows a skill tree.
+    func show(skillTree id: SkillTree.ID) {
+        selectedModule = .skill
+        selectedSkillTreeID = id
     }
 
     /// Switches to the Items module and shows an item.
