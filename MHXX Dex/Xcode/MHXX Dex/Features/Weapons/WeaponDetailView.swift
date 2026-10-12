@@ -18,6 +18,9 @@ struct WeaponDetailView: View {
     @State private var upgrades: [Weapon] = []
     @State private var produceMaterials: [WeaponMaterial] = []
     @State private var upgradeMaterials: [WeaponMaterial] = []
+    @State private var specifics: WeaponSpecifics?
+    @State private var ammo: [WeaponAmmo] = []
+    @State private var melodies: [HornMelody] = []
     /// Localized special attack names (`ID_Wpn_SpAtk`), keyed by stat ID.
     @State private var specialAttackNames: [Int: String] = [:]
     /// Handicraft level 0–2, like the Windows app's sharpness radio buttons.
@@ -64,6 +67,15 @@ struct WeaponDetailView: View {
                     } header: {
                         Text("Sharpness", tableName: "Dex")
                     }
+                }
+
+                if let specifics {
+                    WeaponSpecificsSections(
+                        type: WeaponType(rawValue: weapon.typeID),
+                        specifics: specifics,
+                        ammo: ammo,
+                        melodies: melodies
+                    )
                 }
 
                 if parent != nil || !upgrades.isEmpty {
@@ -177,6 +189,9 @@ struct WeaponDetailView: View {
             parent = nil
         }
         upgrades = (try? await Weapon.find(WeaponTree.upgrades[weaponID] ?? [], in: database, language: language)) ?? []
+        specifics = try? await WeaponSpecifics.find(weaponID, in: database, language: language)
+        ammo = (try? await WeaponAmmo.all(for: weaponID, in: database, language: language)) ?? []
+        melodies = (try? await HornMelody.all(for: weaponID, in: database, language: language)) ?? []
         produceMaterials = (try? await WeaponMaterial.all(.produce, for: weaponID, in: database, language: language)) ?? []
         upgradeMaterials = (try? await WeaponMaterial.all(.upgrade, for: weaponID, in: database, language: language)) ?? []
 
