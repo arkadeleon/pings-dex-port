@@ -240,7 +240,7 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 - `MonsterDetailView`:
   - **Hitzones:** a `Grid` with #, part (+ condition such as Zamtrios's ice armor), cut/impact/shot, the five elements, and stun. Columns get icon headers like the exe, and 0 shows as "-".
     - Element cells use the exe's color ramps: fire red, water blue, thunder yellow, ice cyan, dragon purple.
-    - The 5-point shade cut-offs and bolding physical values ≥ 45 are this port's choice; the exe's thresholds weren't traced.
+    - The 5-point shade cut-offs and bolding physical values ≥ 45 are this port's choice. The exe's thresholds were traced later and the cut-offs differ (see "Review of Phases 5–18").
   - **Ailments** (tolerance initial/+increase/max, duration, damage) and **traps** (effective, duration, enraged, fatigued).
   - The weapon special-attack names (`ID_Wpn_SpAtk`) label statuses 1–9 for VoiceOver; 10 is stun and 11 exhaust.
 - **Open:** status 13 and the five trap icons have only generic VoiceOver labels ("Status 13", "Trap n"). Confirm their names before Phase 30.
@@ -453,6 +453,28 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 - **Done when:** ✅ the macOS build is clean.
   - For all 57 quests in English and Japanese, the list, every set's weapon, armor and item box, and the rewards were identical to the exe's literal queries, using the Palico variants for `QstIcon` 2 (1,826 queries, 6,386 rows, 0 mismatches). Every gear icon exists and every monster ID is 1–129.
   - Spot-checked quest 1 (Malfestio: Yukumo set + Yukumo Edge Lv.2), 12 (Great Maccao, Palico: F Bone Wedge + F Bherna Hood/Mail) and 25 (Hunt-a-thon 3: 4 monsters, Drilltusk set).
+
+#### Review of Phases 5–18 (2026-10-13)
+Every implemented module was re-checked against the exe's disassembly (`rea`'s member dump) and with throwaway drivers. Nothing below is fixed yet.
+- **Bugs:**
+  1. `DB_ItmtoCbo.Qty` is TEXT (e.g. `"2 ~ 4"`), but `ItemDetail.swift` reads it with `row.int("Qty")`. The combination section throws and stays empty for 19 items in every language (171 of 25,920 loads). Fix: read it as a string.
+  2. Monster element shading (`ElementCell` in `MonsterDetailView.swift`): the exe leaves values < 5 unshaded, maps ≥ 5/10/15/20/25/30 to shades 0–5, and uses white text from 25. The port uses `(value − 1) / 5` (so 1–4 are shaded and every boundary is off) and white text from shade 3. The colors and bolding physical values ≥ 45 already match.
+- **Gaps:**
+  - Weapon list: no name search, and none of the class filters. These are horn notes (all selected notes must match), gunlance shell type (`Wpn_Type_ID` 36/37/38 → shell IDs 1–5/6–10/11–15), switch axe and charge blade phials, bowgun ammo (1–2 types, optionally `SpFireQty > 0`) and bow arc shot.
+  - Cross-links: when another form opens a module, the exe's `Activated` handler clears that list's search and resets its filters. The port keeps them (also noted for Phase 17).
+  - Missing links: item detail → weapons, armor and jewels that use the item; quest detail → location.
+  - Search scope: Skills should also match the skill name and description, and Quests should also match the goals.
+- **Minor differences:**
+  - The exe shows weapon defense signed (`+0;-0;-` format).
+  - The exe's Shot column header icon is `Itm_0099`.
+  - In the exe, armor with both hunter classes unchecked lists nothing.
+  - The port's kinsect section in item detail has no counterpart in the exe.
+  - Status 13 and the trap names are icon-only in the exe, so their names can't be recovered from it (Phase 7's open point stays open).
+- **Verified to match:**
+  - Item detail: 2,880 items × 15 sections × 2 languages, 246,850 rows, 0 mismatches.
+  - Monsters: hitzones, ailments and traps for all 129, 0 mismatches.
+  - Every port loader in all 9 languages (about 1.36M calls across 59 loaders): only bug 1 throws, and every quest monster slot resolves.
+  - The special-attack, armor, jewel and quest filter logic matches the exe.
 
 #### Phase 19: Prowler weapons and armor [1–2 d]
 - Forms `g` and `u`: lists with filters, then detail with materials (`DB_ItmtoPeliWpn` / `DB_ItmtoPeliAmr`).
