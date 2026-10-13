@@ -129,8 +129,10 @@ struct ArenaQuestDetailView: View {
         if !weapons.isEmpty || !model.hideEmptySections {
             Section {
                 ForEach(weapons) { weapon in
-                    equipmentRow(weapon, isPalico: isPalico) {
-                        if let type = WeaponType(rawValue: weapon.category) {
+                    equipmentRow(weapon) {
+                        if isPalico {
+                            model.show(palicoWeapon: weapon.equipmentID)
+                        } else if let type = WeaponType(rawValue: weapon.category) {
                             model.show(weapon: weapon.equipmentID, type: type)
                         }
                     }
@@ -143,8 +145,12 @@ struct ArenaQuestDetailView: View {
         if !armor.isEmpty || !model.hideEmptySections {
             Section {
                 ForEach(armor) { piece in
-                    equipmentRow(piece, isPalico: isPalico) {
-                        model.show(armor: piece.equipmentID)
+                    equipmentRow(piece) {
+                        if isPalico {
+                            model.show(palicoArmor: piece.equipmentID)
+                        } else {
+                            model.show(armor: piece.equipmentID)
+                        }
                     }
                 }
             } header: {
@@ -163,20 +169,16 @@ struct ArenaQuestDetailView: View {
         }
     }
 
-    /// Hunter gear opens its page. Palico gear has no page yet (Phase 19), so it isn't a link.
-    @ViewBuilder
-    private func equipmentRow(_ equipment: ArenaEquipment, isPalico: Bool, open: @escaping () -> Void) -> some View {
-        let row = IconRow(iconName: equipment.iconName, title: equipment.name) {
-            RarityBadge(rarity: equipment.rarity)
-        }
-        if isPalico {
-            row
-        } else {
-            Button(action: open) {
-                row.contentShape(Rectangle())
+    /// Like form `h`'s cell-click handler, Palico gear opens the Palico weapon or armor page and
+    /// hunter gear opens the weapon or armor page.
+    private func equipmentRow(_ equipment: ArenaEquipment, open: @escaping () -> Void) -> some View {
+        Button(action: open) {
+            IconRow(iconName: equipment.iconName, title: equipment.name) {
+                RarityBadge(rarity: equipment.rarity)
             }
-            .buttonStyle(.plain)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 
     private func itemLink(_ itemID: Item.ID, iconName: String, name: String, value: String) -> some View {

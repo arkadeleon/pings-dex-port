@@ -65,6 +65,16 @@ struct ContentView: View {
                     ArenaQuestDetailView(questID: questID, state: model.arenaQuestList)
                         .id(questID)
                 }
+            case .palicoWeapon:
+                if let weaponID = model.selectedPalicoWeaponID {
+                    PalicoWeaponDetailView(weaponID: weaponID)
+                        .id(weaponID)
+                }
+            case .palicoArmor:
+                if let armorID = model.selectedPalicoArmorID {
+                    PalicoArmorDetailView(armorID: armorID)
+                        .id(armorID)
+                }
             case .item:
                 if let itemID = model.selectedItemID {
                     ItemDetailView(itemID: itemID)
@@ -103,6 +113,10 @@ private struct ModuleListView: View {
             QuestListView(state: model.questList, selection: $model.selectedQuestID)
         case .arenaQuest:
             ArenaQuestListView(state: model.arenaQuestList, selection: $model.selectedArenaQuestID)
+        case .palicoWeapon:
+            PalicoWeaponListView(state: model.palicoWeaponList, selection: $model.selectedPalicoWeaponID)
+        case .palicoArmor:
+            PalicoArmorListView(state: model.palicoArmorList, selection: $model.selectedPalicoArmorID)
         case .item:
             ItemListView(state: model.itemList, selection: $model.selectedItemID)
         default:

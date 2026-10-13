@@ -22,6 +22,10 @@ nonisolated struct ItemDetailRow: Identifiable, Hashable, Sendable {
     var locationID: Location.ID?
     /// The arena quest this row links to, if any.
     var arenaQuestID: ArenaQuest.ID?
+    /// The Palico weapon this row links to, if any.
+    var palicoWeaponID: PalicoWeapon.ID?
+    /// The Palico armor piece this row links to, if any.
+    var palicoArmorID: PalicoArmor.ID?
 }
 
 /// The sections of the Windows app's item form (`d`), one per grid.
@@ -249,18 +253,21 @@ nonisolated enum ItemDetailQuery {
             default: ("PeliAmr", "PeliAmr_ID", "PeliAmr_Name_", "Amr")
             }
             rows = try await database.rows("""
-                SELECT B.Part, B.Rare, C.\(name(prefix)) AS Name, Qty
+                SELECT A.\(key) AS Equipment_ID, B.Part, B.Rare, C.\(name(prefix)) AS Name, Qty
                 FROM DB_Itmto\(table) AS A
                 JOIN DB_\(table) AS B ON A.\(key) = B.\(key)
                 JOIN ID_\(table)_Name AS C ON A.\(key) = C.\(key)
                 WHERE A.Itm_ID = ? ORDER BY A.ID
                 """, id)
             return try rows.enumerated().map { index, row throws(DatabaseError) in
-                ItemDetailRow(
+                let equipmentID = try row.int("Equipment_ID")
+                return ItemDetailRow(
                     id: index,
                     iconName: equipmentIcon(icon, try row.int("Part"), try row.int("Rare")),
                     title: try row.string("Name"),
-                    value: "×\(try row.int("Qty"))"
+                    value: "×\(try row.int("Qty"))",
+                    palicoWeaponID: section == .palicoWeapon ? equipmentID : nil,
+                    palicoArmorID: section == .palicoArmor ? equipmentID : nil
                 )
             }
 

@@ -43,6 +43,12 @@ final class AppModel {
     /// The arena quest shown in the detail column of the Arena Quests module.
     var selectedArenaQuestID: ArenaQuest.ID?
 
+    /// The weapon shown in the detail column of the Palico Weapons module.
+    var selectedPalicoWeaponID: PalicoWeapon.ID?
+
+    /// The armor piece shown in the detail column of the Palico Armor module.
+    var selectedPalicoArmorID: PalicoArmor.ID?
+
     // Each list's search and filters. They live here rather than in the list views, which are
     // rebuilt whenever another module is selected (including by a cross-link).
     let monsterList = MonsterListState()
@@ -54,6 +60,8 @@ final class AppModel {
     let jewelList = JewelListState()
     let questList = QuestListState()
     let arenaQuestList = ArenaQuestListState()
+    let palicoWeaponList = PalicoWeaponListState()
+    let palicoArmorList = PalicoArmorListState()
 
     /// The language of game data. The interface language follows the system instead.
     var gameLanguage: GameLanguage {
@@ -144,6 +152,18 @@ final class AppModel {
     func show(arenaQuest id: ArenaQuest.ID) {
         selectedModule = .arenaQuest
         selectedArenaQuestID = id
+    }
+
+    /// Switches to the Palico Weapons module and shows a weapon.
+    func show(palicoWeapon id: PalicoWeapon.ID) {
+        selectedModule = .palicoWeapon
+        selectedPalicoWeaponID = id
+    }
+
+    /// Switches to the Palico Armor module and shows a piece.
+    func show(palicoArmor id: PalicoArmor.ID) {
+        selectedModule = .palicoArmor
+        selectedPalicoArmorID = id
     }
 
     /// Switches to the Items module and shows an item.

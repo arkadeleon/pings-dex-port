@@ -70,6 +70,22 @@ struct ItemDetailView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
+                            } else if let weaponID = row.palicoWeaponID {
+                                Button {
+                                    model.show(palicoWeapon: weaponID)
+                                } label: {
+                                    rowContent(row)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                            } else if let armorID = row.palicoArmorID {
+                                Button {
+                                    model.show(palicoArmor: armorID)
+                                } label: {
+                                    rowContent(row)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
                             } else {
                                 rowContent(row)
                             }

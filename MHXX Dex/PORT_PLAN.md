@@ -447,7 +447,7 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - `ArenaBoxItem` (`DB_Ara_ItmBox`) and `ArenaReward` (`DB_Ara_Itm`, quantity and 0–1 chance).
 - `ArenaQuestListView`: board icon, name and location, `.searchable`. `ArenaQuestListState` keeps the search and the selected gear set.
 - `ArenaQuestDetailView`: header, location (links to the Locations module), players, reward, S/A/B times, monsters, then a segmented A–E picker (replacing the five side-by-side panels) with the set's weapon, armor and item box, and the rewards.
-  - Hunter weapons and armor open their pages (`AppModel.show(weapon:type:)` picks the weapon class too). Palico gear isn't linked until Phase 19.
+  - Hunter weapons and armor open their pages (`AppModel.show(weapon:type:)` picks the weapon class too). Palico gear is linked since Phase 19.
 - Navigation: `AppModel.show(arenaQuest:)`. Item detail arena reward rows (`ItemDetailRow.arenaQuestID`) now open the arena quest.
 - New app strings: Gear Set, Palico Gear Set, Item Box, Can't Load Arena Quests.
 - **Done when:** ✅ the macOS build is clean.
@@ -476,9 +476,28 @@ Every implemented module was re-checked against the exe's disassembly (`rea`'s m
   - Every port loader in all 9 languages (about 1.36M calls across 59 loaders): only bug 1 throws, and every quest monster slot resolves.
   - The special-attack, armor, jewel and quest filter logic matches the exe.
 
-#### Phase 19: Prowler weapons and armor [1–2 d]
-- Forms `g` and `u`: lists with filters, then detail with materials (`DB_ItmtoPeliWpn` / `DB_ItmtoPeliAmr`).
-- **Done when:** both lists are complete, and 5 entries each match the exe.
+#### Phase 19: Prowler weapons and armor [1–2 d] ✅ done 2026-10-13
+- **Exe facts** (forms `g` and `u`, disassembled from `rea`'s member dump with a scratchpad CIL reader):
+  - Each form has one filter: two icon toggle checkboxes for the part. An unchecked one adds `AND Part <> n`. Weapons: 21 (`Wpn_2101`, cutting: knives, swords) and 22 (`Wpn_2201`, blunt: hammers, staffs). Armor: 11 (`Amr_1101`, head) and 12 (`Amr_1201`, body). The game data doesn't name the parts.
+  - A text box adds `WHERE PeliWpn_Name_n LIKE '%…%'` (or `PeliAmr_Name_n`) when its trimmed text isn't blank. The list is ordered by ID, and the title shows "(shown / total)".
+  - Weapon columns: icon, name, rarity, type (`ID_PeliWpn_Type`: Balanced, Close Range, Boomerang), sharpness, then melee (`Lang_DirectAtk`) and ranged (`Lang_IndirectAtk`) attack, affinity (`0%;-0%;-`) and Sp.Atk, plus defense (`+0;-0;-`) and price (`Lang_ProducePx`).
+    - The two Sp.Atk columns are `NULL` in SQL. The data layer (`ᜄ::ᜑ`) fills each with the `ID_Wpn_SpAtk` name + " " + that attack's points, only when `SpAtk_ID` ≠ −1. 2 weapons store points without a Sp.Atk; they show nothing.
+    - Sharpness is one color: `Sharp_ID` 1–7 draws a 35 × 10 bar in the hunter gauge's colors (red … purple). Clicking that column sorts by `Sharp_ID`.
+  - Armor columns: icon, name, rarity, defense, the 5 resistances (`0;-0;-`, element-icon headers) and price. Resistance cells get a background ramp: −12…−7 one red, −6…−1 lighter reds and yellows, 0 white, 1…6 greens and 7…10 one dark green.
+  - The detail grid is materials only (`DB_ItmtoPeliWpn` / `DB_ItmtoPeliAmr` by ID, ordered by `ID`). Item rows open the item.
+  - A picture box shows the gear's `ImgFile` from an `Image_MHXX_ImgFile` assembly that isn't shipped ("Display Weapon / Armor Images"), so it can't be ported.
+  - The `Activated` handler clears the search and checks both parts when another form opens a different entry.
+- `Features/Prowler/PalicoWeapon.swift`: `PalicoWeaponPart`, `PalicoSharpness`, `PalicoWeapon` (melee and ranged `Attack`s sharing one Sp.Atk) and `PalicoMaterial`, which serves both tables. `PalicoArmor.swift`: `PalicoArmorPart` and `PalicoArmor`.
+- `PalicoWeaponListView` and `PalicoArmorListView`: `.searchable`, a part `FilterMenu` with the checkbox icons, and Reset. Weapon rows show type, Sp.Atk icon, sharpness bar, melee attack and rarity; armor rows show defense and rarity. `PalicoWeaponListState` and `PalicoArmorListState` keep the search and parts.
+- `PalicoWeaponDetailView`: part, type, sharpness, defense (signed, when nonzero), rarity, then Melee and Ranged sections (attack, affinity, Sp.Atk), and Produce (materials + price). `PalicoArmorDetailView`: part, defense, rarity, resistances on the exe's ramp, and Produce. On the ramp the port leaves 0 unshaded for dark mode, and the sharpness bar gets a gray frame so white stays visible.
+- Navigation: `AppModel.show(palicoWeapon:)` / `show(palicoArmor:)`. Palico gear in arena quests (Phase 18) and the item detail's Palico weapon and armor rows now open these pages.
+- **Not ported:** the gallery images (not shipped). Like the other modules, cross-links keep the current search and filter instead of resetting them.
+- New app strings: Cutting, Blunt, Body, the seven sharpness colors (VoiceOver), Can't Load Palico Weapons, Can't Load Palico Armor.
+- **Done when:** ✅ the macOS build is clean.
+  - Both lists are complete: 508 weapons and 1,024 armor pieces in all 9 languages.
+  - For every weapon and armor piece in all 9 languages, a driver's list rows (under all four checkbox combinations per form) and materials were identical to the exe's literal queries (13,860 queries, 52,659 rows, 0 mismatches). `find` agreed with `all` for every entry.
+  - Spot-checked: weapons 1 (F Bone Wedge), 4 (F Bone Hammer, −5% affinity), 250 (F Arzuros Mace X), 507 (F Korok Branch, +35 defense) and 508 (F Zenith Naginata, Fire 40 melee / 15 ranged); armor 1, 2 (F Acorn), 500 (F Daimyo Mask X) and 1023–1024 (F Nyatfire Z).
+  - Every item-detail Palico row links to an existing entry (1,018 weapon and 1,769 armor rows).
 
 #### Phase 20: Prowler team and kinsects [1–2 d]
 - Form `b`: zone and rank filters (the 20 checkboxes) → items (`DB_ItmtoPeliTeam`).

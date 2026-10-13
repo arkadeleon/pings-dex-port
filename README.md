@@ -10,7 +10,7 @@ Native SwiftUI ports of Windows dex apps, one folder per dex.
 | [MHR Dex](MHR%20Dex/) | v1.0 Build 8 | Not started |
 | [MHRS Dex](MHRS%20Dex/) | v1.3 Build 6 | Not started |
 | [MHX Dex](MHX%20Dex/) | v1.1 Build 7 | Not started |
-| [MHXX Dex](MHXX%20Dex/) | v1.2 Build 5 | Phases 1–18 of 30 done (core modules, locations, arena quests); see [PORT_PLAN.md](MHXX%20Dex/PORT_PLAN.md) |
+| [MHXX Dex](MHXX%20Dex/) | v1.2 Build 5 | Phases 1–19 of 30 done (core modules, locations, arena quests, Palico gear); see [PORT_PLAN.md](MHXX%20Dex/PORT_PLAN.md) |
 | [Poke Dex](Poke%20Dex/) | v1.2 Build 34 | Not started |
 
 ## Layout
