@@ -172,6 +172,100 @@ final class AppModel {
         selectedItemID = id
     }
 
+    // MARK: History
+
+    /// Everything a back or forward step restores: the module and every module's selection.
+    struct HistoryEntry: Equatable {
+        var module: Module?
+        var monsterID: Monster.ID?
+        var locationID: Location.ID?
+        var itemID: Item.ID?
+        var weaponType: WeaponType
+        var weaponID: Weapon.ID?
+        var armorID: Armor.ID?
+        var skillTreeID: SkillTree.ID?
+        var jewelID: Jewel.ID?
+        var questID: Quest.ID?
+        var arenaQuestID: ArenaQuest.ID?
+        var palicoWeaponID: PalicoWeapon.ID?
+        var palicoArmorID: PalicoArmor.ID?
+    }
+
+    var historyEntry: HistoryEntry {
+        get {
+            HistoryEntry(
+                module: selectedModule,
+                monsterID: selectedMonsterID,
+                locationID: selectedLocationID,
+                itemID: selectedItemID,
+                weaponType: selectedWeaponType,
+                weaponID: selectedWeaponID,
+                armorID: selectedArmorID,
+                skillTreeID: selectedSkillTreeID,
+                jewelID: selectedJewelID,
+                questID: selectedQuestID,
+                arenaQuestID: selectedArenaQuestID,
+                palicoWeaponID: selectedPalicoWeaponID,
+                palicoArmorID: selectedPalicoArmorID
+            )
+        }
+        set {
+            selectedModule = newValue.module
+            selectedMonsterID = newValue.monsterID
+            selectedLocationID = newValue.locationID
+            selectedItemID = newValue.itemID
+            selectedWeaponType = newValue.weaponType
+            selectedWeaponID = newValue.weaponID
+            selectedArmorID = newValue.armorID
+            selectedSkillTreeID = newValue.skillTreeID
+            selectedJewelID = newValue.jewelID
+            selectedQuestID = newValue.questID
+            selectedArenaQuestID = newValue.arenaQuestID
+            selectedPalicoWeaponID = newValue.palicoWeaponID
+            selectedPalicoArmorID = newValue.palicoArmorID
+        }
+    }
+
+    private(set) var backHistory: [HistoryEntry] = []
+    private(set) var forwardHistory: [HistoryEntry] = []
+
+    /// The entry last recorded, so changes made by `goBack()` and `goForward()` aren't recorded again.
+    @ObservationIgnored private var recordedEntry: HistoryEntry?
+
+    private static let historyLimit = 100
+
+    var canGoBack: Bool { !backHistory.isEmpty }
+    var canGoForward: Bool { !forwardHistory.isEmpty }
+
+    /// Records the current entry after a change. Call it once per view update, so that the
+    /// several properties a `show(…)` call sets make a single step.
+    func recordHistoryEntry() {
+        let current = historyEntry
+        guard current != recordedEntry else { return }
+        if let recordedEntry {
+            backHistory.append(recordedEntry)
+            if backHistory.count > Self.historyLimit {
+                backHistory.removeFirst()
+            }
+        }
+        forwardHistory.removeAll()
+        recordedEntry = current
+    }
+
+    func goBack() {
+        guard let previous = backHistory.popLast() else { return }
+        forwardHistory.append(historyEntry)
+        recordedEntry = previous
+        historyEntry = previous
+    }
+
+    func goForward() {
+        guard let next = forwardHistory.popLast() else { return }
+        backHistory.append(historyEntry)
+        recordedEntry = next
+        historyEntry = next
+    }
+
     private enum Keys {
         static let gameLanguage = "gameLanguage"
         static let hideEmptySections = "hideEmptySections"

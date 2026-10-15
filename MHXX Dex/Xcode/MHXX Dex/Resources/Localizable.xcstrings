@@ -47,6 +47,9 @@
     "Arms" : {
 
     },
+    "Back" : {
+
+    },
     "Blademaster" : {
 
     },
@@ -135,6 +138,9 @@
 
     },
     "Female" : {
+
+    },
+    "Forward" : {
 
     },
     "Game data such as item and monster names uses this language. The rest of the app follows your system language." : {
