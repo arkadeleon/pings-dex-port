@@ -126,7 +126,7 @@ Xcode/MHXX Dex/
 3. **Responder chain and menus.** Commands are actions sent to the first responder (`goBack:`, `copy:`, `performFindPanelAction:`, `toggleSidebar:`, `openInNewTab:`), and menu and toolbar items validate through `NSMenuItemValidation` / `NSToolbarItemValidation`. Every command has a menu item; toolbar buttons are shortcuts to them.
 4. **Windows.** One `Navigator` per window: module, selections, search, filters and back/forward history. ⌘N opens a window and ⌘T a tab, and every window is independent. App-wide state (`AppSettings`, the database) is shared.
 5. **Main window.** `NSSplitViewController` with three items:
-   - Sidebar: a source-list `NSOutlineView` with the 21 modules in the launcher's 3 groups.
+   - Sidebar: a source-list `NSOutlineView` with the 21 modules in 5 titled sections (Hunting, Equipment, Items, Palico, Set Tools). The launcher's 7 rows have no names, so the sections regroup them by theme, keeping the exe's order within each.
    - Content list.
    - Detail.
 
@@ -139,7 +139,7 @@ Xcode/MHXX Dex/
 
    Trees (weapons, kinsects, finder results) are `NSOutlineView`s; ⌥-click expands all.
 7. **Detail pane.** A scrolling, flipped stack of sections. Stats use `NSGridView` with right-aligned labels like a Get Info panel, and sub-grids are non-scrolling `NSTableView`s sized to their rows.
-8. **Cross-links.** Double-click or Return opens the linked entry in the same window and records history. ⌘-double-click opens it in a new tab. The context menu has Open in New Tab, Open in New Window and Copy.
+8. **Cross-links.** Double-click or Return opens the linked entry in the same window and records history. Like a browser, history records where the user went (another module, a cross-link); selecting a row in the list replaces the current entry instead. ⌘-double-click opens it in a new tab. The context menu has Open in New Tab, Open in New Window and Copy.
 9. **Filters.** A toolbar button opens an `NSPopover` holding the exe's groups (checkboxes, radios, pop-ups with "All", Reset). The button's symbol is filled while a filter is active. Big matrices such as the 189-checkbox ammo finder use an `NSGridView` of checkboxes.
 10. **Database.** Read-only, immutable SQLite through the system `libsqlite3`, with no third-party code. Lists and details are a few thousand rows at most, so they load in one query off the main thread and then feed synchronous `NSTableView` data sources. A new selection cancels a pending load. The set finder gets its own connection.
 11. **Documents.** Built sets are an `NSDocument` type (`.mhxxset`) with autosave, Versions, Open Recent and `NSUndoManager`. Talismans live in Application Support with undo, plus import and export of the exe's `MyTalisman.csv`.
@@ -221,12 +221,31 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - A throwaway driver compiled in strict Swift 6 mode passed 15 checks: 84 tables; 42/42 localized columns with all 9 languages; item 1 named in all 9 languages; 2,921 items decode; a cached statement repeats its rows; REAL and TEXT conversions; `.prepare`, `.bind`, `.missingColumn`, `.typeMismatch` and `.open` errors; 12 locale identifiers; and the English fallback.
   - In the running app, choosing 日本語 from the View menu while Settings was open updated its pop-up at once. This confirms AppKit's observation tracking re-ran `viewWillLayout()`. The language and an unchecked Hide Empty Panels were saved and came back after relaunch.
 
-#### Phase 3: Main window and navigation [1–2 d]
-- `MainWindowController`: three-item split view, sidebar (21 modules, 3 groups, `Module_*` icons), placeholder list and detail.
-- Toolbar items, with the frame and split positions autosaved.
-- `Navigator` and history: Go menu, ⌘[ / ⌘], swipe. ⌘N and ⌘T.
-- First use of the Observation pattern (decision 2): the sidebar selection and the Back/Forward enabled states follow `Navigator`.
-- **Done when:** modules switch, back/forward restores them, two windows and two tabs navigate independently, and a property change re-runs only the method that read it.
+#### Phase 3: Main window and navigation [1–2 d] ✅ done 2026-10-16
+- `App/Module.swift`: the 21 modules.
+  - Raw values are the exe's module codes. Titles come from the `Dex` table, and the icons are the 16 px `Module_*` images.
+  - `Module.Section` groups them into Hunting, Equipment, Items, Palico and Set Tools (decision 5); the section titles are app strings.
+- `Window/Navigator.swift` (`@Observable`, one per window):
+  - `Destination` is a module plus an optional entry ID.
+  - `go(to:)` records history (capped at 100) and clears Forward. `show(_:)` reopens a module at its last selected entry. `select(entryID:)` replaces the current entry without recording history (decision 8).
+- `Window/MainWindowController.swift`:
+  - The window holds an `NSSplitViewController` with sidebar, content-list and detail items, and the split positions are autosaved. The window title is the module's.
+  - The unified toolbar holds the sidebar toggle, a tracking separator, navigational Back and Forward, Filter and Search. Filter and Search stay disabled until Phase 4.
+  - `goBack:` / `goForward:` serve the Go menu (⌘[ / ⌘]) and the toolbar; both validate through `NSMenuItemValidation` and `NSToolbarItemValidation`.
+  - A three-finger swipe and mouse buttons 4 and 5 go back and forward.
+  - ⌘T opens a tab at the same destination with a fresh history, as Finder does; ⌘N opens a window at Monster.
+- `Window/SidebarViewController.swift`: a source-list `NSOutlineView`. Its items are wrapper objects created once, so they keep their identity. Choosing a row calls `Navigator.show`, and an `observeChanges` task keeps the selection on the current module.
+- `Window/PlaceholderViewControllers.swift`: a placeholder list that shows the module's name from `viewWillLayout()`, and a No Selection detail.
+- `Shared/Observing.swift`:
+  - `observeChanges(_:_:)` runs a side effect for each distinct value of an `Observations` sequence.
+  - The task belongs to the view controller: started in `viewWillAppear`, cancelled in `viewDidDisappear`.
+  - The name avoids NSObject's KVO `observe`.
+- `Shared/PixelImageView.swift` (nearest-neighbor `NSImageView`) and `Shared/EmptyStateView.swift`.
+- **Not done:** the two-finger swipe (`trackSwipeEvent`), which needs scroll views. Phase 26.
+- **Done when:** ✅ the macOS build is clean. In the running app:
+  - Clicking Weapon then Item, then ⌘[ ⌘[ ⌘], went Item → Weapon → Monster → Weapon. Each time the title, sidebar selection and placeholder followed, and Back/Forward were enabled exactly when they had history.
+  - A ⌘T tab opened on Weapon with no history and switched to Quest on its own. A ⌘N window opened on Monster, and the Window menu listed all three.
+  - A temporary log in the placeholder's `viewWillLayout()` showed one run per module change and per new window, and none for three game language changes, which it doesn't read.
 
 #### Phase 4: Shared components and the Items list [2 d]
 - Table helper (column specs, sort descriptors, column chooser, autosave, copy, drag, context menu), detail stack, fitted tables, `GameIconView`, rarity and slot badges, filter popover, empty and error states.

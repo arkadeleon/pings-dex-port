@@ -29,12 +29,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        openWindow(tabbedWith: nil)
+        openWindow()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag {
-            openWindow(tabbedWith: nil)
+            openWindow()
         }
         return true
     }
@@ -45,10 +45,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     // MARK: Windows
 
-    /// Opens a main window, as a new tab of `window` when one is given.
+    /// Opens a main window at `destination`, as a new tab of `window` when one is given.
     @discardableResult
-    func openWindow(tabbedWith window: NSWindow?) -> MainWindowController {
-        let controller = MainWindowController()
+    func openWindow(at destination: Destination = Destination(module: .monster), tabbedWith window: NSWindow? = nil) -> MainWindowController {
+        let controller = MainWindowController(destination: destination)
         windowControllers.append(controller)
         controller.onClose = { [weak self, unowned controller] in
             self?.windowControllers.removeAll { $0 === controller }
@@ -72,7 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     /// File ▸ New Window.
     @objc func newWindow(_ sender: Any?) {
-        openWindow(tabbedWith: nil)
+        openWindow()
     }
 
     // MARK: Settings
