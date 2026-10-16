@@ -352,9 +352,27 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
     - Double-clicking Rathalos in Rathalos Scale's Monster Drops opened it, with Back enabled.
     - The Items list works as before on the shared controller.
 
-#### Phase 7: Monsters, drops [1 d]
-- Rank `NSSegmentedControl` (only the ranks a monster has), a drop table with a method column, item links.
-- **Done when:** Rathalos, Zamtrios, Deadeye Yian Garuga and Nightcloak Malfestio match the exe's SQL (423 rows).
+#### Phase 7: Monsters, drops [1 d] ✅ done 2026-10-16
+- **Exe facts** (form `w`):
+  - The Item panel stacks twelve group boxes `_GroupBox_Itm1`…`12`, one per `ID_Rank`, each titled "▲ " + the rank name + " (count)".
+  - Each box's grid shows the item icon, `Lang_Item`, `Lang_Quantity`, `Lang_Probability` (`0%;-;-;@`) and `Lang_HowToObtain`. Its rows come from that rank's query (u1704.sql lines 75–86, `Itm_ID <> -1`, `ORDER BY ID`).
+  - The panel is the first of the form's three radios: Item, Weakness, Ailment.
+  - Every `Pct` in `DB_ItmtoMon` is a whole percentage, so the port's percent format shows the same text.
+  - Deviants have up to 7 ranks (e.g. 4, 5, 6, 9, 10, 11, 12).
+- `MonsterDropRank`: one rank's `DetailRow`s, from a single query ordered by `Rank_ID, ID`, so switching ranks needs no reload. Rank names come from `ID_Rank` in the game language. Item cells link to the item.
+- `MonsterDetailViewController`:
+  - A Monster Reward section (the `Dex` string `MonsterReward`) comes first, as the exe's Item panel does. It holds a rank `NSSegmentedControl` with only the monster's ranks, above one drop table.
+  - The chosen rank is kept while browsing monsters that have it, and otherwise falls back to the first rank. It also survives a language change.
+  - Hide Empty Panels covers the section.
+- **Done when:** ✅ the macOS build is clean.
+  - Felyne (1), Rathalos (98), Zamtrios (70, high and G only), Deadeye Yian Garuga (52) and Nightcloak Malfestio (54, both deviants) matched the exe's literal per-rank SQL: 60 queries, 423 rows. The 423 includes Felyne, as in the first port.
+  - All 129 monsters in English, Japanese, German and Simplified Chinese also matched: 6,192 queries, 30,108 rows, 0 mismatches. That covers the set of ranks, the rank names, item icons and names, quantities, percentages, methods and item links.
+  - In the running app (game data in Simplified Chinese):
+    - Rathalos showed 下位 / 上位 / G级, and picking G级 swapped in the G rank drops.
+    - Deadeye Yian Garuga showed its 6 special ranks (特殊 1 ~ 4 … 超特殊) and fell back to the first.
+    - Back on Rathalos, G级 was still chosen.
+    - Double-clicking 火龙的厚鳞 opened the item and selected it in the list, with Back enabled. The item's Monster Drops agreed (G级, body carve, 38%).
+- **Open:** six deviant segments take about 520 pt. A detail pane narrower than that clips the control; revisit it with the layout work in Phase 26.
 
 #### Phase 8: Weapons, tree and list [2 d]
 - Weapon class as an icon segmented control in the toolbar; multi-column `NSOutlineView` from `WeaponTree.json`; name search; flat table while filtering.

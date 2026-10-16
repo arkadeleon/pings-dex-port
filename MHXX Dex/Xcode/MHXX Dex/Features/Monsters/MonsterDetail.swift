@@ -257,3 +257,56 @@ nonisolated enum HitzoneElement: CaseIterable, Sendable {
         return TableCellStyle(background: shades[shade], textColor: shade >= 4 ? .white : .black)
     }
 }
+
+/// A monster's drops at one rank, as in one of form `w`'s twelve rank grids, which list items
+/// from carves, shiny drops, capture and part breaks.
+nonisolated struct MonsterDropRank: Hashable, Sendable {
+    /// `ID_Rank`: 1–3 are low, high and G rank; 4–12 are the deviants' special ranks.
+    let id: Int
+    let name: String
+    private(set) var rows: [DetailRow] = []
+
+    static var columns: [DetailColumn] {
+        [
+            .name("Item", title: String(localized: "Item", table: "Dex"), width: 180),
+            .number("Qty", title: String(localized: "Quantity", table: "Dex")),
+            .number("Prob", title: String(localized: "Probability", table: "Dex"), width: 50),
+            .text("Method", title: String(localized: "HowToObtain", table: "Dex"), width: 150),
+        ]
+    }
+
+    /// Monster `monsterID`'s ranks that have drops, in rank order, each with its drops in the
+    /// exe's order. One query stands in for the exe's twelve per-rank ones (u1704.sql lines
+    /// 75–86), so switching ranks needs no reload.
+    static func all(monsterID: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> [MonsterDropRank] {
+        let rows = try await database.rows("""
+            SELECT A.Rank_ID, D.\(language.column("Rank_")) AS Rank, A.Itm_ID, B.\(language.column("Itm_Name_")) AS Itm_Name,
+                   Qty, Pct, C.\(language.column("Mon_GetItmType_")) AS Mon_GetItmType
+            FROM DB_ItmtoMon AS A
+            JOIN ID_Itm_Name AS B ON A.Itm_ID = B.Itm_ID
+            JOIN ID_Mon_GetItmType AS C ON A.Mon_GetItmType_ID = C.Mon_GetItmType_ID
+            JOIN ID_Rank AS D ON A.Rank_ID = D.Rank_ID
+            WHERE A.Mon_ID = ? AND A.Itm_ID <> -1 ORDER BY A.Rank_ID, A.ID
+            """, [SQLValue(monsterID)])
+        var ranks: [MonsterDropRank] = []
+        for row in rows {
+            let rankID = try row.int("Rank_ID")
+            if ranks.last?.id != rankID {
+                ranks.append(MonsterDropRank(id: rankID, name: try row.string("Rank")))
+            }
+            let itemID = try row.int("Itm_ID")
+            let last = ranks.count - 1
+            ranks[last].rows.append(DetailRow(
+                index: ranks[last].rows.count,
+                values: [
+                    .icon(String(format: "Itm_%04d", itemID), try row.string("Itm_Name")),
+                    .number(try row.int("Qty")),
+                    .percent(try row.double("Pct")),
+                    .text(try row.string("Mon_GetItmType")),
+                ],
+                links: [0: Destination(module: .item, entryID: itemID)]
+            ))
+        }
+        return ranks
+    }
+}
