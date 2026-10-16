@@ -351,6 +351,17 @@ final class TableCellView: NSTableCellView {
         super.updateTrackingAreas()
         trackingAreas.forEach(removeTrackingArea)
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self))
+        // A replaced area never sends `mouseExited`, so when scrolling moves the cell away from
+        // a pointer that doesn't move, ask where the pointer is instead.
+        updatePointerInside()
+    }
+
+    private func updatePointerInside() {
+        guard let window, window.isKeyWindow else {
+            isPointerInside = false
+            return
+        }
+        isPointerInside = visibleRect.contains(convert(window.mouseLocationOutsideOfEventStream, from: nil))
     }
 
     override func mouseEntered(with event: NSEvent) {
