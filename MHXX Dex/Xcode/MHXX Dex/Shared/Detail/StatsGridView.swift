@@ -30,8 +30,18 @@ final class StatsGridView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    /// Replaces the rows.
+    /// Replaces the rows with text values.
     func setRows(_ rows: [(label: String, value: String)]) {
+        setRows(views: rows.map { row in
+            let value = NSTextField(labelWithString: row.value)
+            value.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+            value.isSelectable = true
+            return (row.label, value)
+        })
+    }
+
+    /// Replaces the rows with any values, such as a row of horn note icons.
+    func setRows(views rows: [(label: String, value: NSView)]) {
         // Removing a row leaves its views in the grid, so they're removed first.
         while gridView.numberOfRows > 0 {
             let row = gridView.row(at: 0)
@@ -43,10 +53,7 @@ final class StatsGridView: NSView {
         for row in rows {
             let label = NSTextField(labelWithString: row.label + ":")
             label.textColor = .secondaryLabelColor
-            let value = NSTextField(labelWithString: row.value)
-            value.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
-            value.isSelectable = true
-            gridView.addRow(with: [label, value])
+            gridView.addRow(with: [label, row.value])
         }
         if gridView.numberOfColumns > 0 {
             gridView.column(at: 0).xPlacement = .trailing

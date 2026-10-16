@@ -171,7 +171,8 @@ final class WeaponListViewController: NSViewController {
         return table
     }
 
-    /// Form `t`'s grid columns, but for the class-specific ones (Phase 10) and sharpness (Phase 9).
+    /// Form `t`'s grid columns, but for the class-specific ones and sharpness, which Phase 10
+    /// adds per class.
     private static var columns: [TableColumnSpec<Weapon>] {
         [
             .identifier("Number", width: 50, \.id),

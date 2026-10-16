@@ -422,9 +422,42 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
     - Fully Upgraded listed the fully upgraded great swords flat (11, 19, 27 …) and tinted the filter button.
 - **Open:** the 14-segment picker takes room from the toolbar, so the search field collapses to its button at the default window width. ⌘F still opens it. Revisit in Phase 26.
 
-#### Phase 9: Weapons, detail [2 d]
-- Stats, sharpness with a Handicraft segment, upgrade from/to, produce and upgrade materials, class specifics, ammo and coatings, melodies.
-- **Done when:** the Appendix A Phase 10 and 11 checks pass (sharpness for all 10,911 weapons, the 30 material rows, the 70 specifics rows).
+#### Phase 9: Weapons, detail [2 d] ✅ done 2026-10-16
+- **Exe facts** (form `t` and the data layer `ᜄ`):
+  - **Sharpness:** `Sharp2` is the stored gauge, seven two-digit lengths with purple first. When `SharpP1` = 1, the data layer derives `Sharp0` and `Sharp1` by cutting 10 and 5 units. It starts at purple: each color keeps `max(0, x − r)`, and the cut becomes `max(0, r − x)` (IL_042b…IL_04ff). Otherwise all three gauges are the same.
+  - **Gauge drawing:** method `ᜀ(int ×8)` draws the gauge at 2 px per unit and 8 px high. Its colors are red 255,0,0; orange 255,146,0; yellow 255,255,0; green 0,211,0; blue 0,0,255; white; purple 99,0,255. Radios +0/+1/+2 pick the gauge.
+  - **Per-class fields** (`ᜂ`):
+    - Sp.Atk for every class but the bowguns, and sharpness for classes 1–11.
+    - Notes (horn), shell type (gunlance), phial (switch axe, charge blade) and kinsect type (glaive).
+    - Reload, recoil and deviation (both bowguns), and arc shot plus shot types 1–4 (bow).
+  - **Load Info grid:** Load Qty, Unlock and Qty (`Max`) for every gun class, in `0;-;-`. Light bowguns add Rapid Fire (`SpFireQty`) and Wait. Heavy bowguns add Crouching Fire, without Wait.
+  - **Melodies:** the query has no `ORDER BY`; SQLite returns rows in `ID` order.
+- `Features/Weapons/WeaponDetail.swift`:
+  - `Sharpness` (decode, `trimmed(by:)` as the cascade).
+  - `WeaponDetail`: the list row plus `Sharp`, `SharpP1` and the 11 class lookups, joined as the list query joins them. `---` becomes `nil`.
+  - `WeaponDetailSection`: Upgrades From and To (from `WeaponTree`), Produce and Upgrade materials, Load Info for light bowguns, heavy bowguns and bows, and Horn Melody. Each section applies only to its classes.
+  - Links: weapons → weapon, items → item, melodies → Horn Melody (built in Phase 19).
+- `Shared/SharpnessView.swift`: the exe's colors at 2 pt per unit on a dark frame. VoiceOver reads each color's length.
+- `StatsGridView.setRows(views:)` takes view values, which the horn's note icons use.
+- `TableColumnSpec.showsTitle`: a blank header for icon columns, such as the melody notes, with the title kept for the tooltip, the menu and VoiceOver.
+- `WeaponDetailViewController`:
+  - Header and stats, with the class's fields in the exe's order and the notes as icons after Slot.
+  - Sharpness, with a Handicraft +0/+1/+2 control that shows only when `SharpP1` = 1 and is remembered across launches.
+  - Then the tables.
+- **Not in this phase:** the list's sharpness and class columns, which Phase 10 adds per class.
+- **Done when:** ✅ the macOS build is clean.
+  - A driver ran the port's models for all 10,911 weapons; 24,807 queries, 0 mismatches:
+    - Sharpness at +0, +1 and +2 matched an independent copy of the IL cascade.
+    - Produce and upgrade materials matched u1704.sql lines 184–185.
+    - Load info for every bowgun and bow matched line 188, under the exe's formats.
+    - Melodies for every horn matched line 191, in the exe's order.
+    - Altogether 80,769 table rows. This covers Appendix A's 30 material rows and 70 specifics rows.
+  - The class fields matched the list query's lookup names in English and Japanese (21,822 rows).
+  - In the running app (game data in Simplified Chinese):
+    - 铁剑 - Lv.1 showed red 12, orange 6, yellow 20 and green 2 at +2 (`Sharp` `00000002200612`), and 10 units fewer at +0.
+    - A horn showed its notes and five melodies with note icons.
+    - A light bowgun showed reload, recoil and deviation, no gauge, and Load Info with Rapid Fire 3 and Wait 小 for 碎石弹.
+    - A bow showed its arc shot, shot types 1–4 and coatings.
 
 #### Phase 10: Weapons, class filters [1–2 d]
 - Horn notes, gunlance shell type, switch axe and charge blade phials, bowgun ammo (1–2 types, optional special fire) and bow arc shot, from Appendix A's Review.

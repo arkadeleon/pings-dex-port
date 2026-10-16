@@ -65,6 +65,8 @@ nonisolated struct DetailColumn: Sendable {
     var isName = false
     /// A game icon the header shows in place of the title.
     var headerIcon: String?
+    /// Whether the header shows the title; see `TableColumnSpec.showsTitle`.
+    var showsTitle = true
 
     /// The name column, usually an icon and name; it takes the table's spare width.
     static func name(_ id: String, title: String, width: CGFloat = 200) -> DetailColumn {
@@ -118,6 +120,7 @@ final class DetailTable {
                     isHideable: !column.isName,
                     isMonospacedDigits: column.alignment == .right,
                     headerIcon: column.headerIcon,
+                    showsTitle: column.showsTitle,
                     cell: { row in
                         switch row.values[index] {
                         case .icon(let name, let text): .icon(name, text: text)

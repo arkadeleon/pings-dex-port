@@ -34,6 +34,10 @@ struct TableColumnSpec<Row> {
     /// A game icon the header shows instead of the title, as the exe's hitzone grid does. The
     /// title still names the column in its tooltip, the header's menu and VoiceOver.
     var headerIcon: String?
+    /// Whether the header shows the title. A narrow column of icons, such as a horn melody's
+    /// notes, leaves it blank as the exe does; the title still names it in its tooltip, the
+    /// header's menu and VoiceOver.
+    var showsTitle = true
     let cell: (Row) -> TableCell
     /// Clicking the header sorts by this order; `nil` makes the column unsortable.
     var areInIncreasingOrder: ((Row, Row) -> Bool)?

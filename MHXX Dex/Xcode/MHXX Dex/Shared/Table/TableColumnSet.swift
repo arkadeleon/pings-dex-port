@@ -38,6 +38,10 @@ final class TableColumnSet<Row> {
                 column.headerCell.attributedStringValue = Self.headerTitle(image, alignment: spec.alignment)
                 column.headerCell.setAccessibilityLabel(spec.title)
                 column.headerToolTip = spec.title
+            } else if !spec.showsTitle {
+                column.title = ""
+                column.headerCell.setAccessibilityLabel(spec.title)
+                column.headerToolTip = spec.title
             }
             column.width = spec.width
             column.minWidth = spec.minWidth
