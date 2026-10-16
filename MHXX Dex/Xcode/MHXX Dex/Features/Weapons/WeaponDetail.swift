@@ -15,6 +15,8 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
     let sharpness: Sharpness?
     /// Whether Handicraft lengthens the gauge (`SharpP1` = 1).
     let handicraftExtends: Bool
+    /// The weapon's picture in `EquipmentImages.xcassets` (`ImgFile`, such as `two130`).
+    let pictureName: String
 
     /// Gunlance shell type and level, such as "Wide Lv2", and its ID (1–5 Normal, 6–10 Wide,
     /// 11–15 Long).
@@ -41,6 +43,7 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
         let sharpness = Sharpness(code: try row.string("Sharp"))
         self.sharpness = sharpness?.isEmpty == false ? sharpness : nil
         handicraftExtends = try row.int("SharpP1") == 1
+        pictureName = try row.string("ImgFile")
 
         /// `---` (ID −1) is "none" in every lookup table.
         func name(_ column: String) throws(DatabaseError) -> String? {
@@ -103,7 +106,7 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
         return """
             SELECT A.Wpn_ID, Wpn_Type_ID, B.\(language.column("Wpn_Name_")) AS Wpn_Name, Child, Rare, Atk,
                    SpAtk1_ID, SpAtk1_Pt, S1.\(spAtk) AS SpAtk1_Name, SpAtk2_ID, SpAtk2_Pt, S2.\(spAtk) AS SpAtk2_Name,
-                   Affinity, Def, Slot, ProPx, LvUpPx, Sharp, SharpP1, A.GLShotType_ID, A.AxePhial_ID, A.BowShot_ID,
+                   Affinity, Def, Slot, ProPx, LvUpPx, Sharp, SharpP1, A.ImgFile, A.GLShotType_ID, A.AxePhial_ID, A.BowShot_ID,
                    \(name("ShotType", "C", as: "GLShotType_Name")), \(name("AxePhial", "D", as: "AxePhial_Name")),
                    \(name("ISKinsectType", "M", as: "ISKinsectType_Name")), HHNote1_ID, HHNote2_ID, HHNote3_ID,
                    \(name("GunReloadSpd", "E", as: "GunReloadSpd_Name")), \(name("GunRecoil", "F", as: "GunRecoil_Name")),

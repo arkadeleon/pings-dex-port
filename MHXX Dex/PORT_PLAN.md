@@ -624,7 +624,7 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 - Combination list (`x`), Veggie Elder (`l`), Hunters for Hire (`s`), Awards (`m`). About (`f`) becomes the standard About panel with credits.
 - **Done when:** all 21 sidebar modules except the set tools open a working screen, and every cross-link in the app resolves.
 
-#### Phase 21b: Equipment pictures [1–2 d]
+#### Phase 21b: Equipment pictures [1–2 d] ◐ weapon and armor done 2026-10-17
 - **Source:** the image assembly disguised as `Windows/System.Data.SQLite.EF6.dll` (§1). The exe shows these pictures in `_PictureBox_WpnImg` (form `t`), `_PictureBox_AmrImgM` / `_PictureBox_AmrImgF` (form `q`), `_PictureBox_PeliWpnImg` / `PeliAmrImg` (forms `g` / `u`) and the kinsect form (`y`), behind its "Display Weapon / Armor Images" option.
 - **Extraction:** extend `Tools/extract_images.py`, reading the six resources with `Tools/dotnet_resources.py` as data. Decide the storage before writing the assets: 84 MB as shipped. Measure HEIC or lossless-PNG recompression; consider an asset catalog per set, or on-demand resources if the bundle size matters.
 - **Display:**
@@ -632,6 +632,13 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - Armor shows male and female pictures side by side, or one when a set has only one (1,260 sets, 1,142 male and 1,168 female pictures).
   - Pictures scale smoothly, since they aren't pixel art. Hide Empty Panels covers a missing picture.
 - **Done when:** every distinct `ImgFile` / `Amr_ImgFile` value has its picture (or is a set for one gender only), the details show them, and the app's size is measured and recorded.
+- **Progress (2026-10-17):**
+  - **Storage, measured on all 4,297 pictures:** 84.0 MB as shipped (armor 47.4 MB of JPEG, the rest PNG), 44.8 MB as HEIC at quality 80, 34.1 MB as HEIC at quality 60. Chosen: the original files, byte for byte, which avoids re-encoding the JPEGs a second time. They go in a separate catalog, `Resources/EquipmentImages.xcassets`, one folder per resource (`WpnImg`, `AmrImgM`, `AmrImgF`, `PeliWpnImg`, `PeliAmrImg`, `KinsectImg`).
+  - **Extraction:** `python3 -I Tools/extract_images.py --equipment "Windows/System.Data.SQLite.EF6.dll" "Xcode/MHXX Dex/Resources/EquipmentImages.xcassets"` writes 2,310 JPEG and 1,987 PNG files in about a second.
+  - **Coverage:** ✅ every `ImgFile` in `DB_Wpn`, `DB_PeliWpn`, `DB_PeliAmr` and `DB_ISKinsect` has its picture; every armor set has `_M` when men can wear it and `_F` when women can; no picture is orphaned.
+  - **Display:** `Shared/EquipmentPicturesView.swift` shows a row of pictures at their own size with optional captions, and hides itself when there are none. The weapon detail shows the weapon's picture after its stats; the armor detail shows Male and Female pictures for the genders the piece fits (`MorF` 0 shows both). Checked in the running app.
+  - **App size:** the Debug app is 120 MB: `Assets.car` 82.2 MB (the equipment pictures are about 75 MB of it), `mhxx.sqlite` 13.9 MB, the executable 27.7 MB.
+  - **Left:** the Palico weapon, Palico armor and kinsect details show their pictures when Phases 17 and 18 build them; their assets are already extracted.
 
 ### Group D: Set tools
 
@@ -699,7 +706,7 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 - **Licensing.** The data and images come from Capcom and the original Dex author. Keep the app for personal use unless permission is obtained.
 - **No reference screenshots.** wine-mono 11 crashes when launching the exe. Checks compare against the exe's literal queries run on `mhxx.sqlite`.
 - **Disguised files.** Two of the exe's "DLLs" weren't what their names say: the database (`System.Data.SQLite.Linq.dll`) and the equipment pictures (`System.Data.SQLite.EF6.dll`). Check every shipped file by its header and contents, not its name. The first port missed the pictures and called them unshipped.
-- **App size.** The equipment pictures are about 84 MB as shipped; Phase 21b measures the options before adding them.
+- **App size.** The equipment pictures are 84 MB as shipped; they ship as is and add about 75 MB to `Assets.car` (Phase 21b).
 
 ## 6. Milestones
 | Milestone | Phases | Done when |

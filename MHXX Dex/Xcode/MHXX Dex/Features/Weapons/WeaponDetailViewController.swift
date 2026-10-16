@@ -21,6 +21,7 @@ final class WeaponDetailViewController: NSViewController {
     private let rarityBadge = BadgeView()
     private let typeBadge = BadgeView()
     private let statsView = StatsGridView()
+    private let picturesView = EquipmentPicturesView()
 
     private var sharpnessSection: DetailSectionView!
     private let sharpnessView = SharpnessView()
@@ -64,6 +65,7 @@ final class WeaponDetailViewController: NSViewController {
 
         stackView.addArrangedSubview(makeHeader())
         stackView.addArrangedSubview(statsView)
+        stackView.addArrangedSubview(picturesView)
         stackView.addArrangedSubview(makeSharpnessSection())
         for section in WeaponDetailSection.allCases {
             let table = DetailTable(title: section.title, autosaveName: section.autosaveName, columns: section.columns, navigator: navigator, selectionGroup: selectionGroup)
@@ -199,6 +201,7 @@ final class WeaponDetailViewController: NSViewController {
         rarityBadge.text = BadgeView.rarity(weapon.rarity)
         typeBadge.text = weapon.type.title
         statsView.setRows(views: statsRows(detail))
+        picturesView.setPictures([EquipmentPicturesView.Picture(imageName: detail.pictureName, caption: nil)])
 
         sharpnessSection.isHidden = detail.sharpness == nil
         handicraftRow.isHidden = !detail.handicraftExtends

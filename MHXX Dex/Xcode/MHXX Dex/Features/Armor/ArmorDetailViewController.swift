@@ -20,6 +20,7 @@ final class ArmorDetailViewController: NSViewController {
     private let nameField = NSTextField(labelWithString: "")
     private let badges = NSStackView()
     private let statsView = StatsGridView()
+    private let picturesView = EquipmentPicturesView()
     private let setTotalField = NSTextField(wrappingLabelWithString: "")
     private var sections: [(section: ArmorDetailSection, view: DetailSectionView, table: DetailTable)] = []
     private let selectionGroup = DetailSelectionGroup()
@@ -56,6 +57,7 @@ final class ArmorDetailViewController: NSViewController {
 
         stackView.addArrangedSubview(makeHeader())
         stackView.addArrangedSubview(statsView)
+        stackView.addArrangedSubview(picturesView)
         for section in ArmorDetailSection.allCases {
             let table = DetailTable(title: section.title, autosaveName: section.autosaveName, columns: section.columns, navigator: navigator, selectionGroup: selectionGroup)
             var content = table.view
@@ -178,6 +180,11 @@ final class ArmorDetailViewController: NSViewController {
             (String(localized: "Slot", table: "Dex"), Self.valueField(NumberText.dashForZero(armor.slots))),
             (String(localized: "ProducePx", table: "Dex"), Self.valueField(armor.price.formatted())),
         ])
+        // The set's pictures for each gender that can wear the piece, as form `q`'s male and
+        // female picture boxes (`Amr_ImgFile` + `_M` / `_F`).
+        picturesView.setPictures([1, 2].filter { armor.genderRestriction == 0 || armor.genderRestriction == $0 }.map { gender in
+            EquipmentPicturesView.Picture(imageName: armor.setImage + (gender == 1 ? "_M" : "_F"), caption: ArmorWearer.genderTitle(gender))
+        })
         for (section, _, table) in sections {
             table.setRows(content.rows[section] ?? [], keepsSelection: keepsScrollPosition)
         }
