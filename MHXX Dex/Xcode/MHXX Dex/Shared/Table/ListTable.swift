@@ -22,6 +22,10 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
     /// Called when the user selects a different row, with that row or `nil`.
     var onSelectionChange: ((Row?) -> Void)?
 
+    /// What following a cell's link does, by row and column ID, or `nil` where the cell has
+    /// no link. Linked cells show an arrow button while the pointer is over them.
+    var linkAction: ((Row, String) -> (() -> Void)?)?
+
     /// Which source rows are shown. Setting it re-filters at once.
     var isIncluded: (Row) -> Bool = { _ in true } {
         didSet { refresh() }
@@ -115,6 +119,11 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         tableView.scrollRowToVisible(index)
     }
 
+    /// Deselects every row without reporting it, such as when another entry is shown.
+    func clearSelection() {
+        setSelection(IndexSet())
+    }
+
     // MARK: Filtering and sorting
 
     private func refresh() {
@@ -188,6 +197,7 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         }
         cell.textField?.alignment = spec.alignment
         cell.textField?.font = spec.isMonospacedDigits ? TableCellView.digitsFont : TableCellView.textFont
+        cell.followLink = linkAction?(rows[row], spec.id)
         return cell
     }
 
@@ -244,7 +254,8 @@ private final class FittedScrollView: NSScrollView {
     }
 }
 
-/// A table cell with a text field, and optionally a pixel-art icon before it.
+/// A table cell with a text field, and optionally a pixel-art icon before it. A linked cell
+/// shows an arrow button after its text while the pointer is over it, as in Music.
 final class TableCellView: NSTableCellView {
     static let textIdentifier = NSUserInterfaceItemIdentifier("TextCell")
     static let iconIdentifier = NSUserInterfaceItemIdentifier("IconCell")
@@ -262,10 +273,27 @@ final class TableCellView: NSTableCellView {
         addSubview(textField)
         self.textField = textField
 
+        linkButton.image = NSImage(systemSymbolName: "arrow.right.circle.fill", accessibilityDescription: nil)
+        linkButton.isBordered = false
+        linkButton.imagePosition = .imageOnly
+        linkButton.contentTintColor = .secondaryLabelColor
+        linkButton.target = self
+        linkButton.action = #selector(linkButtonClicked(_:))
+        linkButton.isHidden = true
+        linkButton.translatesAutoresizingMaskIntoConstraints = false
+        linkButton.setContentHuggingPriority(.required, for: .horizontal)
+        linkButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+        addSubview(linkButton)
+
         var constraints = [
-            textField.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
             textField.centerYAnchor.constraint(equalTo: centerYAnchor),
+            linkButton.leadingAnchor.constraint(equalTo: textField.trailingAnchor, constant: 4),
+            linkButton.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -2),
+            linkButton.centerYAnchor.constraint(equalTo: centerYAnchor),
         ]
+        // Without a link, the text runs to the cell's edge, so right-aligned numbers stay aligned.
+        textFieldTrailing = textField.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2)
+        textFieldTrailing.isActive = true
         if hasIcon {
             let imageView = PixelImageView()
             imageView.translatesAutoresizingMaskIntoConstraints = false
@@ -282,6 +310,48 @@ final class TableCellView: NSTableCellView {
             constraints.append(textField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2))
         }
         NSLayoutConstraint.activate(constraints)
+    }
+
+    /// Follows the cell's link; `nil` for a cell without one.
+    var followLink: (() -> Void)? {
+        didSet {
+            textFieldTrailing.isActive = followLink == nil
+            linkButton.setAccessibilityLabel(String(localized: "Show \(textField?.stringValue ?? "")"))
+            updateLinkButton()
+        }
+    }
+
+    private let linkButton = NSButton()
+    private var textFieldTrailing: NSLayoutConstraint!
+    private var isPointerInside = false {
+        didSet { updateLinkButton() }
+    }
+
+    private func updateLinkButton() {
+        linkButton.isHidden = followLink == nil || !isPointerInside
+    }
+
+    @objc private func linkButtonClicked(_ sender: NSButton) {
+        followLink?()
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        isPointerInside = false
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self))
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        isPointerInside = true
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        isPointerInside = false
     }
 
     @available(*, unavailable)

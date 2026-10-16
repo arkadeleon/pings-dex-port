@@ -155,7 +155,7 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
     func rows(itemID: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> [DetailRow] {
         let rows = try await database.rows(sql(language), [SQLValue(itemID)])
         return try rows.enumerated().map { index, row throws(DatabaseError) in
-            DetailRow(index: index, values: try values(row), link: try link(row))
+            DetailRow(index: index, values: try values(row), links: try links(row))
         }
     }
 
@@ -356,24 +356,28 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
         }
     }
 
-    /// Where a row leads, in the linked module's own IDs. Combination rows name two items,
-    /// so they lead nowhere until the combination list (Phase 21).
-    private func link(_ row: Row) throws(DatabaseError) -> Destination? {
-        switch self {
-        case .combination, .meownsterHunters: nil
-        case .gathering: Destination(module: .location, entryID: try row.int("Loc_ID"))
-        case .monster: Destination(module: .monster, entryID: try row.int("Mon_ID"))
-        case .quest: Destination(module: .quest, entryID: try row.int("Qst_ID"))
-        case .arenaQuest: Destination(module: .arenaQuest, entryID: try row.int("Ara_ID"))
-        case .huntersForHire: Destination(module: .huntersForHire, entryID: try row.int("Hfh_ID"))
-        case .veggieElderGet, .veggieElderTrade: Destination(module: .item, entryID: try row.int("Itm_ID"))
-        case .usedInCombination: Destination(module: .item, entryID: try row.int("ItmC_ID"))
-        case .weapon: Destination(module: .weapon, entryID: try row.int("Wpn_ID"))
-        case .armor: Destination(module: .armor, entryID: try row.int("Equipment_ID"))
-        case .palicoWeapon: Destination(module: .palicoWeapon, entryID: try row.int("Equipment_ID"))
-        case .palicoArmor: Destination(module: .palicoArmor, entryID: try row.int("Equipment_ID"))
-        case .decoration: Destination(module: .decoration, entryID: try row.int("Jew_ID"))
-        case .kinsect: Destination(module: .kinsect, entryID: try row.int("ISKinsect_ID"))
+    /// Where the row's cells lead, by column index, in the linked module's own IDs.
+    private func links(_ row: Row) throws(DatabaseError) -> [Int: Destination] {
+        func item(_ column: String) throws(DatabaseError) -> Destination {
+            Destination(module: .item, entryID: try row.int(column))
+        }
+        return switch self {
+        case .combination: [0: try item("ItmA_ID"), 1: try item("ItmB_ID")]
+        case .usedInCombination: [0: try item("ItmC_ID"), 1: try item("ItmB_ID")]
+        case .veggieElderGet, .veggieElderTrade: [0: try item("Itm_ID")]
+        // Meownster Hunters rows name a zone, which leads nowhere until Phase 18.
+        case .meownsterHunters: [:]
+        case .gathering: [0: Destination(module: .location, entryID: try row.int("Loc_ID"))]
+        case .monster: [0: Destination(module: .monster, entryID: try row.int("Mon_ID"))]
+        case .quest: [0: Destination(module: .quest, entryID: try row.int("Qst_ID"))]
+        case .arenaQuest: [0: Destination(module: .arenaQuest, entryID: try row.int("Ara_ID"))]
+        case .huntersForHire: [0: Destination(module: .huntersForHire, entryID: try row.int("Hfh_ID"))]
+        case .weapon: [0: Destination(module: .weapon, entryID: try row.int("Wpn_ID"))]
+        case .armor: [0: Destination(module: .armor, entryID: try row.int("Equipment_ID"))]
+        case .palicoWeapon: [0: Destination(module: .palicoWeapon, entryID: try row.int("Equipment_ID"))]
+        case .palicoArmor: [0: Destination(module: .palicoArmor, entryID: try row.int("Equipment_ID"))]
+        case .decoration: [0: Destination(module: .decoration, entryID: try row.int("Jew_ID"))]
+        case .kinsect: [0: Destination(module: .kinsect, entryID: try row.int("ISKinsect_ID"))]
         }
     }
 

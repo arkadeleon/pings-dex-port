@@ -35,12 +35,18 @@ nonisolated enum DetailValue: Hashable, Sendable {
     }
 }
 
-/// A row of a detail table: one value per column, and where the row leads, if anywhere.
+/// A row of a detail table: one value per column, and where its cells lead.
 nonisolated struct DetailRow: Hashable, Sendable {
     /// The row's position in the query's order, which keeps the selection through a sort.
     let index: Int
     let values: [DetailValue]
-    var link: Destination?
+    /// Where each linked cell leads, by column index. A combination row links both items.
+    var links: [Int: Destination] = [:]
+
+    /// The row's main link, its first linked cell's, for Return and the context menu.
+    var link: Destination? {
+        links.keys.min().flatMap { links[$0] }
+    }
 }
 
 /// One column of a detail table.
@@ -66,11 +72,16 @@ nonisolated struct DetailColumn: Sendable {
 }
 
 /// A non-scrolling table in a detail pane, sized to its rows. It sorts, copies and drags like
-/// a list. Rows with a link open on a double-click or Return (⌘ for a new tab), and offer
-/// Open in New Tab and Open in New Window in their context menu.
+/// a list.
+///
+/// Linked cells show an arrow while the pointer is over them. A double-click opens the clicked
+/// cell's link, or else the row's main link; Return opens the main link. ⌘ opens it in a new
+/// tab. The context menu offers Open in New Tab and Open in New Window.
 final class DetailTable {
     private let table: ListTable<DetailRow>
     private let navigator: Navigator
+    private let columnIDs: [String]
+    private weak var selectionGroup: DetailSelectionGroup?
 
     var view: NSView { table.scrollView }
     var isEmpty: Bool { table.sourceRows.isEmpty }
@@ -78,8 +89,11 @@ final class DetailTable {
     /// - Parameters:
     ///   - title: The section's title, which also names the table for VoiceOver.
     ///   - autosaveName: Names the autosaved column layout and sort; unique per table.
-    init(title: String, autosaveName: String, columns: [DetailColumn], navigator: Navigator) {
+    ///   - selectionGroup: The pane's tables, of which only one keeps a selection.
+    init(title: String, autosaveName: String, columns: [DetailColumn], navigator: Navigator, selectionGroup: DetailSelectionGroup? = nil) {
         self.navigator = navigator
+        self.selectionGroup = selectionGroup
+        columnIDs = columns.map(\.id)
         table = ListTable(
             autosaveName: autosaveName,
             columns: columns.enumerated().map { index, column in
@@ -105,16 +119,67 @@ final class DetailTable {
 
         let tableView = table.tableView
         tableView.setAccessibilityLabel(title)
+        table.linkAction = { [unowned self, unowned tableView] row, columnID in
+            guard let index = columnIDs.firstIndex(of: columnID), let link = row.links[index] else { return nil }
+            return { [navigator] in open(link, from: tableView, navigator: navigator) }
+        }
         tableView.onOpen = { [unowned self, unowned tableView] row in
-            guard let link = table.rows[row].link else { return }
-            open(link, from: tableView, navigator: self.navigator)
+            guard let link = link(at: row) else { return }
+            open(link, from: tableView, navigator: navigator)
         }
         tableView.menuForRow = { [unowned self, unowned tableView] row in
-            makeRowMenu(opening: table.rows[row].link, copyingFrom: tableView)
+            makeRowMenu(opening: link(at: row), copyingFrom: tableView)
+        }
+        table.onSelectionChange = { [unowned self] _ in
+            if table.tableView.numberOfSelectedRows > 0 {
+                selectionGroup?.tableDidSelect(self)
+            }
+        }
+        selectionGroup?.add(self)
+    }
+
+    /// The clicked cell's link when it has one, otherwise the row's main link.
+    private func link(at row: Int) -> Destination? {
+        let tableView = table.tableView
+        let detailRow = table.rows[row]
+        if tableView.clickedRow == row, tableView.tableColumns.indices.contains(tableView.clickedColumn),
+           let index = columnIDs.firstIndex(of: tableView.tableColumns[tableView.clickedColumn].identifier.rawValue),
+           let link = detailRow.links[index] {
+            return link
+        }
+        return detailRow.link
+    }
+
+    /// Replaces the rows. The selection is kept only for the same entry, such as after a
+    /// language change.
+    func setRows(_ rows: [DetailRow], keepsSelection: Bool = false) {
+        if !keepsSelection {
+            table.clearSelection()
+        }
+        table.setRows(rows)
+    }
+
+    fileprivate func clearSelection() {
+        table.clearSelection()
+    }
+}
+
+/// The tables of one detail pane, of which only the last one clicked keeps its selection, so
+/// the pane shows one selected row and Copy copies what's seen.
+final class DetailSelectionGroup {
+    private var tables: [WeakTable] = []
+
+    fileprivate func add(_ table: DetailTable) {
+        tables.append(WeakTable(table: table))
+    }
+
+    fileprivate func tableDidSelect(_ selected: DetailTable) {
+        for case let table? in tables.map(\.table) where table !== selected {
+            table.clearSelection()
         }
     }
 
-    func setRows(_ rows: [DetailRow]) {
-        table.setRows(rows)
+    private struct WeakTable {
+        weak var table: DetailTable?
     }
 }

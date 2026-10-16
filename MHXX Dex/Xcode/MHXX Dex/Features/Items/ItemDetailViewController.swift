@@ -20,6 +20,7 @@ final class ItemDetailViewController: NSViewController {
     private let rarityBadge = BadgeView()
     private let statsView = StatsGridView()
     private var sections: [(section: ItemDetailSection, view: DetailSectionView, table: DetailTable)] = []
+    private let selectionGroup = DetailSelectionGroup()
 
     private var observationTasks: [Task<Void, Never>] = []
     private var loadTask: Task<Void, Never>?
@@ -55,7 +56,7 @@ final class ItemDetailViewController: NSViewController {
         stackView.addArrangedSubview(makeHeader())
         stackView.addArrangedSubview(statsView)
         for section in ItemDetailSection.allCases {
-            let table = DetailTable(title: section.title, autosaveName: section.autosaveName, columns: section.columns, navigator: navigator)
+            let table = DetailTable(title: section.title, autosaveName: section.autosaveName, columns: section.columns, navigator: navigator, selectionGroup: selectionGroup)
             let sectionView = DetailSectionView(title: section.title, content: table.view)
             stackView.addArrangedSubview(sectionView)
             sections.append((section, sectionView, table))
@@ -162,7 +163,7 @@ final class ItemDetailViewController: NSViewController {
             (String(localized: "BuyPx", table: "Dex"), NumberText.dashForZero(item.buyPrice)),
         ])
         for (section, _, table) in sections {
-            table.setRows(rows[section] ?? [])
+            table.setRows(rows[section] ?? [], keepsSelection: keepsScrollPosition)
         }
         view.needsLayout = true
 
