@@ -1,8 +1,8 @@
 # MHXX Dex
 
 - **Original:** `Windows/`, MHXX Dex v1.2 Build 5 (2018-11-15), a WinForms app on .NET 2.0.
-- **Port:** `Xcode/MHXX Dex.xcodeproj`, bundle ID `com.github.arkadeleon.MHXX-Dex`, iOS 17 / macOS 14 / visionOS 2.
-- **Status:** Phases 1–19 are done: extraction, the database layer and app shell, plus items, monsters, weapons, armor, skills, decorations, quests, locations, arena quests and Palico weapons and armor. See [PORT_PLAN.md](PORT_PLAN.md).
+- **Port:** `Xcode/MHXX Dex.xcodeproj`, bundle ID `com.github.arkadeleon.MHXX-Dex`, macOS 26, AppKit.
+- **Status:** restarted from scratch as a native AppKit app. Only the extraction tools and the extracted data are kept from the first (SwiftUI) port; Phases 1–27 are planned. See [PORT_PLAN.md](PORT_PLAN.md).
 
 ## Regenerating resources
 
