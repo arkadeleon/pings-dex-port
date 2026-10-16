@@ -68,8 +68,6 @@ final class FilterViewController: NSViewController {
                 checkboxes.append(buttons)
                 popUps.append(nil)
 
-                // A group that fits on one row gets only its own columns; an empty padding column
-                // would take the spare width and push the options apart.
                 let columnCount = min(buttons.count, Self.checkboxesPerRow)
                 let grid = NSGridView(numberOfColumns: columnCount, rows: 0)
                 grid.columnSpacing = 12
@@ -78,6 +76,10 @@ final class FilterViewController: NSViewController {
                     let slice = buttons[start..<min(start + columnCount, buttons.count)].map { $0.button as NSView }
                     grid.addRow(with: slice + Array(repeating: NSGridCell.emptyContentView, count: columnCount - slice.count))
                 }
+                // The popover's grid would stretch a short group to the widest group's width and
+                // give the spare width to its first option, pushing the rest apart, so each
+                // group keeps its own width.
+                grid.widthAnchor.constraint(equalToConstant: grid.fittingSize.width).isActive = true
                 rows.append([title, grid])
 
             case .popUp:

@@ -133,7 +133,7 @@ extension TableColumnSpec {
 }
 
 /// Number formats shared by tables and detail panes.
-enum NumberText {
+nonisolated enum NumberText {
     /// `1,000`, with 0 shown as an en dash, as the exe's `#,##0;-#,##0;-` grids blank zeros.
     static func dashForZero(_ value: Int) -> String {
         value == 0 ? "–" : value.formatted()

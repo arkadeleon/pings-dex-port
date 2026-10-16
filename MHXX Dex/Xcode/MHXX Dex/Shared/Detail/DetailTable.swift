@@ -19,6 +19,8 @@ nonisolated enum DetailValue: Hashable, Sendable {
     /// A number, right-aligned, with 0 and below shown as "–" like the exe's `0;-;-` and
     /// `#,##0;--;--` formats, which blank a hitzone of 0 or a duration of −1.
     case dashedNumber(Int)
+    /// A number with its sign, such as `+3` or `-2`, and 0 as "–", like the exe's `+0;-0;-`.
+    case signedNumber(Int)
 
     var text: String {
         switch self {
@@ -26,13 +28,14 @@ nonisolated enum DetailValue: Hashable, Sendable {
         case .number(let value): value.formatted()
         case .percent(let fraction): fraction.formatted(.percent.precision(.fractionLength(0...1)))
         case .dashedNumber(let value): value > 0 ? value.formatted() : "–"
+        case .signedNumber(let value): NumberText.signedOrDash(value)
         }
     }
 
     /// Numbers sort by value, and text the way Finder sorts names.
     static func areInIncreasingOrder(_ a: DetailValue, _ b: DetailValue) -> Bool {
         switch (a, b) {
-        case (.number(let a), .number(let b)), (.dashedNumber(let a), .dashedNumber(let b)): a < b
+        case (.number(let a), .number(let b)), (.dashedNumber(let a), .dashedNumber(let b)), (.signedNumber(let a), .signedNumber(let b)): a < b
         case (.percent(let a), .percent(let b)): a < b
         default: a.text.localizedStandardCompare(b.text) == .orderedAscending
         }

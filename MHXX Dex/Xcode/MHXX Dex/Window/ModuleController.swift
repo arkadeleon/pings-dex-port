@@ -60,6 +60,7 @@ func makeModuleController(for module: Module, navigator: Navigator) -> ModuleCon
     case .item: ItemModuleController(navigator: navigator)
     case .monster: MonsterModuleController(navigator: navigator)
     case .weapon: WeaponModuleController(navigator: navigator)
+    case .armor: ArmorModuleController(navigator: navigator)
     default: PlaceholderModuleController(module: module)
     }
 }

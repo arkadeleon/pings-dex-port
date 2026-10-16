@@ -502,9 +502,50 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
     - The light bowgun popover showed Ammo, Second Ammo and Rapid Fire.
     - Changing Handicraft in the detail redrew the list's gauges.
 
-#### Phase 11: Armor [2 d]
-- A table with a group row per set; part, class, gender, rarity, slot and skill-tree filters. Detail: stats, resistances, skills, materials.
-- **Done when:** Appendix A's 10 pieces match (67 rows), and the skill-tree filter matches the exe's SQL for 3 trees.
+#### Phase 11: Armor [2 d] ✅ done 2026-10-16
+- **Exe facts** (form `q`, query builder `ᜀ`, cell formatting `ᜁ`):
+  - **List query:** `… FROM DB_Amr WHERE Amr_ID > 0` + filters, joined with the names and ordered by `Amr_ID`. It is a flat grid.
+  - **Class and gender boxes:** with only the blademaster box on, the query adds `BorG <> 2`; only gunner adds `BorG <> 1`; neither adds `BorG = null`, which lists nothing. Gender (`MorF`) works the same way. A piece for both (0) shows while either box is on.
+  - **Part boxes:** an unchecked part adds `Part <> n`.
+  - **Name `LIKE`.**
+  - **Skill trees A and B:** a `DB_SklTreetoAmr` subquery `HAVING COUNT(Amr_ID) = 1`, or `= 2` for two different trees. So a piece must have points, positive or negative, in each tree picked. The options are `ID_SklTree_Name` without its "---" row (205 trees), sorted by name under the exe's sort setting.
+  - **No rarity or slot filter.**
+  - **Columns:**
+    - #, icon (`Amr_<part><rarity>`), name;
+    - a class icon (`Wpn_0101` blademaster, `Wpn_1401` gunner) and a gender icon (`Gender_1`/`_2`);
+    - Rare, Slot (`0;-0;-`), Def., Max Def.;
+    - five resistances (`0;-0;-`, element icon headers);
+    - price (`#,##0`, so 0 shows "0");
+    - skill points (`+0;-0;-`).
+  - **Resistance colors:** a ramp indexed by value + 7, running from −7 through yellow and orange to red, and from +7 through seven greens. 0 and anything outside ±7 are white. The data's range is −5…+6.
+  - **No set names:** the data has none. A set is the run of consecutive IDs sharing `Amr_ImgFile`: 1,260 sets cover all 5,726 pieces.
+- `Features/Armor/`:
+  - `Armor` (with each piece's skill trees for the filter), `ArmorPart`, `ArmorWearer` (class and gender titles and icons), and `Armor.set(of:)`.
+  - `ResistanceShade`: the exe's ramp. The port leaves 0 unshaded so it reads in dark mode too.
+  - `ArmorDetailSection`: skill points and materials (u1704.sql lines 64 and 61, as JOINs), plus Same Set. Skill rows link to the Skills module (Phase 12) by `SklTree_ID`.
+  - `ArmorFilters`:
+    - Part, Blade/Gun and Gender as icon-only checkboxes, as in the exe;
+    - Rare and Slot, which the exe doesn't have;
+    - Skill Tree A and B, with names in the game language.
+  - `ArmorModuleController`: `EntryListViewController` with form `q`'s columns. The class and gender columns are icon-only with blank headers, and the resistance columns use the ramp.
+  - `ArmorDetailViewController`:
+    - The header has badges for rarity, part, class and gender.
+    - The stats include a resistance row of element icons with values on the ramp.
+    - Skill points and materials follow.
+    - **Same Set**, decided by the user over set group rows: every piece of the set, with the shown one bold and the others linked, then a "Total: Def. min–max · Fire … " line. Synthesizing set names from a common prefix worked in Chinese, Japanese, English and German, but failed for French, Italian and Spanish, whose names put the piece before the monster.
+- Shared:
+  - `DetailValue.signedNumber`.
+  - `nonisolated enum NumberText`.
+  - The filter popover pins each option grid to its fitting width. The popover's grid stretched short groups and pushed their options apart, a deeper fix than Phase 8's padding change.
+- **Done when:** ✅ the macOS build is clean.
+  - A driver checked the list against `ᜀ`'s literal SQL, assembled from the IL's own strings: all 5,726 pieces in English and Japanese, 11,452 rows. It compared ID, name, class, gender, rarity, part, slots, defense, max defense, the five resistances and price.
+  - It checked skill points and materials for every piece against lines 64 and 61: 35,936 rows. This covers Appendix A's 10 pieces (67 rows).
+  - It ran 48 filter cases: class, gender and part combinations, including all-off boxes, and skill trees A only, B only, A + B, and A = B, plus 40 random combinations. All matched, with 0 mismatches.
+  - The sets tile the list: 1,260 sets, every piece in exactly one.
+  - In the running app (game data in Simplified Chinese):
+    - 爆锤龙帽 showed resistances +4 (green), −4 (orange), –, −1 and −2 (yellows) and its skill and materials.
+    - Its set showed 5 pieces with the total "Def. 65–190 · Fire +20 · Water −20 · … ".
+    - The filter popover showed the icon checkboxes and the skill tree pop-ups.
 
 #### Phase 12: Skills and decorations [1–2 d]
 - Skill trees (search over tree, skill names and descriptions) with skills, decorations and armor. Decorations with all 275 recipes, slot filter and materials.
