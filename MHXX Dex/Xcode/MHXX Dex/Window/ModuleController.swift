@@ -43,6 +43,7 @@ final class ListState {
 func makeModuleController(for module: Module, navigator: Navigator) -> ModuleController {
     switch module {
     case .item: ItemModuleController(navigator: navigator)
+    case .monster: MonsterModuleController(navigator: navigator)
     default: PlaceholderModuleController(module: module)
     }
 }

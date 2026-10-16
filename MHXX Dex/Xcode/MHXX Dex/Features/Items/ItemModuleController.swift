@@ -13,8 +13,28 @@ final class ItemModuleController: ModuleController {
     private let rarity: FilterGroup
     private let navigator: Navigator
 
-    private(set) lazy var listViewController: NSViewController = ItemListViewController(
-        navigator: navigator, state: listState!, rarity: rarity
+    /// Form `d`'s grid of icon, name, rarity, carry limit and prices.
+    private(set) lazy var listViewController: NSViewController = EntryListViewController(
+        .init(
+            module: .item,
+            table: ListTable<Item>(
+                autosaveName: "ItemList",
+                columns: [
+                    .text("Name", title: String(localized: "Name", table: "Dex"), width: 180, isHideable: false, icon: \.iconName, \.name),
+                    .number("Rare", title: String(localized: "Rare", table: "Dex"), width: 44, \.rarity),
+                    .number("Carry", title: String(localized: "Carry"), width: 50, \.carryLimit),
+                    .number("Sell", title: String(localized: "SellPx", table: "Dex"), width: 64, \.sellPrice),
+                    .number("Buy", title: String(localized: "BuyPx", table: "Dex"), width: 64, \.buyPrice),
+                ],
+                id: \.id
+            ),
+            load: { database, language throws(DatabaseError) in try await Item.all(in: database, language: language) },
+            matches: { [rarity] item, state in rarity.matches(item.rarity) && state.matchesSearch(item.name) },
+            loadErrorTitle: String(localized: "Can’t Load Items"),
+            noMatchesTitle: String(localized: "No Matching Items")
+        ),
+        navigator: navigator,
+        state: listState!
     )
     private(set) lazy var detailViewController: NSViewController = ItemDetailViewController(navigator: navigator)
 

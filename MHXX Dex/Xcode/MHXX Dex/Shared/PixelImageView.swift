@@ -22,3 +22,16 @@ final class PixelImageView: NSImageView {
         fatalError("init(coder:) has not been implemented")
     }
 }
+
+extension NSImage {
+    /// The named game image, drawn with nearest-neighbor sampling wherever it's drawn, such
+    /// as in text where no image view can sharpen it.
+    static func pixelArt(named name: String) -> NSImage? {
+        guard let source = NSImage(named: name) else { return nil }
+        return NSImage(size: source.size, flipped: false) { rect in
+            NSGraphicsContext.current?.imageInterpolation = .none
+            source.draw(in: rect)
+            return true
+        }
+    }
+}

@@ -14,10 +14,13 @@ final class ColumnMenu: NSObject, NSMenuDelegate {
     private weak var tableView: NSTableView?
     /// Columns that must stay visible, such as the name column.
     private let fixedColumns: Set<NSUserInterfaceItemIdentifier>
+    /// The columns' names, for headers that show an icon instead.
+    private let titles: [NSUserInterfaceItemIdentifier: String]
 
-    init(tableView: NSTableView, fixedColumns: Set<NSUserInterfaceItemIdentifier>) {
+    init(tableView: NSTableView, fixedColumns: Set<NSUserInterfaceItemIdentifier>, titles: [NSUserInterfaceItemIdentifier: String] = [:]) {
         self.tableView = tableView
         self.fixedColumns = fixedColumns
+        self.titles = titles
         super.init()
         let menu = NSMenu()
         menu.delegate = self
@@ -28,7 +31,7 @@ final class ColumnMenu: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         guard let tableView else { return }
         for column in tableView.tableColumns where !fixedColumns.contains(column.identifier) {
-            let item = NSMenuItem(title: column.title, action: #selector(toggleColumn(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: titles[column.identifier] ?? column.title, action: #selector(toggleColumn(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = column
             item.state = column.isHidden ? .off : .on
@@ -53,7 +56,7 @@ final class ColumnMenu: NSObject, NSMenuDelegate {
     @objc private func toggleColumn(_ sender: NSMenuItem) {
         guard let column = sender.representedObject as? NSTableColumn else { return }
         column.isHidden.toggle()
-        // Lets a fitted table give the freed width to its first column.
+        // Lets a fitted table give the freed width to its name column.
         tableView?.enclosingScrollView?.tile()
     }
 }

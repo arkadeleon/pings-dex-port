@@ -37,7 +37,12 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
     private(set) var sourceRows: [Row] = []
 
     private let columns: [TableColumnSpec<Row>]
-    private let id: (Row) -> Int
+    /// A row's database ID.
+    let id: (Row) -> Int
+    /// The name column: the one that can't be hidden, or else the first. Type-select matches
+    /// it, and in a fitted table it takes the spare width, wherever it sits, such as after a
+    /// leading # column.
+    private let nameColumn: TableColumnSpec<Row>?
     private var columnMenu: ColumnMenu?
     /// True while the table's selection is being set in code, so it isn't reported back.
     private var isSelectingInCode = false
@@ -49,13 +54,21 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
     init(autosaveName: String, columns: [TableColumnSpec<Row>], id: @escaping (Row) -> Int, fitsRows: Bool = false) {
         self.columns = columns
         self.id = id
-        scrollView = fitsRows ? FittedScrollView() : NSScrollView()
+        nameColumn = columns.first { !$0.isHideable } ?? columns.first
+        let fittedScrollView = fitsRows ? FittedScrollView() : nil
+        fittedScrollView?.flexibleColumn = nameColumn.map { NSUserInterfaceItemIdentifier($0.id) }
+        scrollView = fittedScrollView ?? NSScrollView()
         super.init()
 
         for spec in columns {
             let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(spec.id))
             column.title = spec.title
             column.headerCell.alignment = spec.alignment
+            if let headerIcon = spec.headerIcon, let image = NSImage.pixelArt(named: headerIcon) {
+                column.headerCell.attributedStringValue = Self.headerTitle(image, alignment: spec.alignment)
+                column.headerCell.setAccessibilityLabel(spec.title)
+                column.headerToolTip = spec.title
+            }
             column.width = spec.width
             column.minWidth = spec.minWidth
             if spec.areInIncreasingOrder != nil {
@@ -67,7 +80,7 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         tableView.usesAlternatingRowBackgroundColors = true
         tableView.allowsMultipleSelection = true
         tableView.allowsColumnReordering = true
-        // A fitted table sizes its first column itself (see `FittedScrollView`).
+        // A fitted table sizes its name column itself (see `FittedScrollView`).
         tableView.columnAutoresizingStyle = fitsRows ? .noColumnAutoresizing : .lastColumnOnlyAutoresizingStyle
         tableView.dataSource = self
         tableView.delegate = self
@@ -79,7 +92,8 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         tableView.autosaveTableColumns = true
 
         let fixed = Set(columns.filter { !$0.isHideable }.map { NSUserInterfaceItemIdentifier($0.id) })
-        columnMenu = ColumnMenu(tableView: tableView, fixedColumns: fixed)
+        let titles = Dictionary(uniqueKeysWithValues: columns.map { (NSUserInterfaceItemIdentifier($0.id), $0.title) })
+        columnMenu = ColumnMenu(tableView: tableView, fixedColumns: fixed, titles: titles)
 
         scrollView.documentView = tableView
         if fitsRows {
@@ -89,6 +103,19 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
             scrollView.hasHorizontalScroller = true
             scrollView.autohidesScrollers = true
         }
+    }
+
+    /// A header showing `image` in place of text.
+    private static func headerTitle(_ image: NSImage, alignment: NSTextAlignment) -> NSAttributedString {
+        let attachment = NSTextAttachment()
+        attachment.image = image
+        // Centered on the header's text line.
+        attachment.bounds = NSRect(x: 0, y: -3, width: image.size.width, height: image.size.height)
+        let title = NSMutableAttributedString(attachment: attachment)
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = alignment
+        title.addAttribute(.paragraphStyle, value: paragraphStyle, range: NSRange(location: 0, length: title.length))
+        return title
     }
 
     /// Replaces the rows, keeping the selected row when it's still there.
@@ -192,23 +219,24 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
             cell.textField?.stringValue = text
         case .icon(let name, let text):
             cell = tableView.makeView(withIdentifier: TableCellView.iconIdentifier, owner: nil) as? TableCellView ?? TableCellView(hasIcon: true)
-            cell.imageView?.image = NSImage(named: name)
+            cell.icon = NSImage(named: name)
             cell.textField?.stringValue = text
         }
         cell.textField?.alignment = spec.alignment
-        cell.textField?.font = spec.isMonospacedDigits ? TableCellView.digitsFont : TableCellView.textFont
+        cell.isMonospacedDigits = spec.isMonospacedDigits
+        cell.style = spec.style?(rows[row])
         cell.followLink = linkAction?(rows[row], spec.id)
         return cell
     }
 
     func tableView(_ tableView: NSTableView, typeSelectStringFor tableColumn: NSTableColumn?, row: Int) -> String? {
-        // Type-select matches the first column (the name), whatever column was clicked.
-        guard tableColumn?.identifier.rawValue == columns.first?.id else { return nil }
-        return columns.first?.cell(rows[row]).text
+        // Type-select matches the name column, whatever column was clicked.
+        guard let nameColumn, tableColumn?.identifier.rawValue == nameColumn.id else { return nil }
+        return nameColumn.cell(rows[row]).text
     }
 
     func tableViewColumnDidResize(_ notification: Notification) {
-        // A fitted table's first column absorbs the change, so the table keeps its width.
+        // A fitted table's name column absorbs the change, so the table keeps its width.
         if scrollView is FittedScrollView {
             scrollView.tile()
         }
@@ -223,6 +251,9 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
 /// The scroll view of a fitted table: exactly as tall as the header and rows, with no
 /// scrollers, so the detail pane around it does the scrolling.
 private final class FittedScrollView: NSScrollView {
+    /// The column that takes up the spare width; the first visible one when `nil` or hidden.
+    var flexibleColumn: NSUserInterfaceItemIdentifier?
+
     override var intrinsicContentSize: NSSize {
         guard let tableView = documentView as? NSTableView else { return super.intrinsicContentSize }
         let rowCount = tableView.numberOfRows
@@ -232,7 +263,7 @@ private final class FittedScrollView: NSScrollView {
         return NSSize(width: NSView.noIntrinsicMetric, height: headerHeight + rowsHeight + borderHeight)
     }
 
-    /// It can't scroll sideways, so the first (name) column takes up the spare width, or gives
+    /// It can't scroll sideways, so the name column takes up the spare width, or gives
     /// it back when the pane narrows.
     override func tile() {
         super.tile()
@@ -240,12 +271,13 @@ private final class FittedScrollView: NSScrollView {
         // Measured from where the last column really ends, so the columns fill the table
         // exactly and the header draws no divider after the last one.
         let columns = tableView.tableColumns
-        guard let first = columns.first(where: { !$0.isHidden }),
+        guard let flexible = columns.first(where: { $0.identifier == flexibleColumn && !$0.isHidden })
+                ?? columns.first(where: { !$0.isHidden }),
               let lastIndex = columns.lastIndex(where: { !$0.isHidden }) else { return }
         let slack = contentView.bounds.width - tableView.rect(ofColumn: lastIndex).maxX
-        let width = max(first.minWidth, first.width + slack)
-        if abs(first.width - width) >= 0.5 {
-            first.width = width
+        let width = max(flexible.minWidth, flexible.width + slack)
+        if abs(flexible.width - width) >= 0.5 {
+            flexible.width = width
         }
     }
 
@@ -259,8 +291,10 @@ private final class FittedScrollView: NSScrollView {
 final class TableCellView: NSTableCellView {
     static let textIdentifier = NSUserInterfaceItemIdentifier("TextCell")
     static let iconIdentifier = NSUserInterfaceItemIdentifier("IconCell")
-    static let textFont = NSFont.systemFont(ofSize: NSFont.systemFontSize)
-    static let digitsFont = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+    private static let textFont = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+    private static let boldTextFont = NSFont.boldSystemFont(ofSize: NSFont.systemFontSize)
+    private static let digitsFont = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+    private static let boldDigitsFont = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .bold)
 
     init(hasIcon: Bool) {
         super.init(frame: .zero)
@@ -299,17 +333,66 @@ final class TableCellView: NSTableCellView {
             imageView.translatesAutoresizingMaskIntoConstraints = false
             addSubview(imageView)
             self.imageView = imageView
+            iconWidth = imageView.widthAnchor.constraint(equalToConstant: 16)
+            iconHeight = imageView.heightAnchor.constraint(equalToConstant: 16)
             constraints += [
                 imageView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
                 imageView.centerYAnchor.constraint(equalTo: centerYAnchor),
-                imageView.widthAnchor.constraint(equalToConstant: 16),
-                imageView.heightAnchor.constraint(equalToConstant: 16),
+                iconWidth!,
+                iconHeight!,
                 textField.leadingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: 5),
             ]
         } else {
             constraints.append(textField.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2))
         }
         NSLayoutConstraint.activate(constraints)
+    }
+
+    /// The pixel-art icon, shown at its own size (16 pt, or 20 pt for monsters) so its pixels
+    /// scale evenly.
+    var icon: NSImage? {
+        get { imageView?.image }
+        set {
+            imageView?.image = newValue
+            let size = newValue?.size ?? NSSize(width: 16, height: 16)
+            iconWidth?.constant = size.width
+            iconHeight?.constant = size.height
+        }
+    }
+
+    var isMonospacedDigits = false {
+        didSet { updateText() }
+    }
+
+    /// The cell's fill, text color and weight; `nil` for a plain cell.
+    var style: TableCellStyle? {
+        didSet {
+            updateText()
+            // Text inside a fill keeps clear of its rounded edge.
+            textFieldTrailing.constant = style?.background == nil ? -2 : -5
+            needsDisplay = true
+        }
+    }
+
+    private var iconWidth: NSLayoutConstraint?
+    private var iconHeight: NSLayoutConstraint?
+
+    private func updateText() {
+        let isBold = style?.isBold ?? false
+        textField?.font = switch (isMonospacedDigits, isBold) {
+        case (false, false): Self.textFont
+        case (false, true): Self.boldTextFont
+        case (true, false): Self.digitsFont
+        case (true, true): Self.boldDigitsFont
+        }
+        textField?.textColor = style?.textColor?.nsColor ?? .labelColor
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard let background = style?.background else { return }
+        background.nsColor.setFill()
+        NSBezierPath(roundedRect: bounds.insetBy(dx: 0, dy: 1), xRadius: 4, yRadius: 4).fill()
     }
 
     /// Follows the cell's link; `nil` for a cell without one.

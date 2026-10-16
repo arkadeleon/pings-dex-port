@@ -16,19 +16,23 @@ nonisolated enum DetailValue: Hashable, Sendable {
     case number(Int)
     /// A 0–1 fraction shown as a percentage, right-aligned.
     case percent(Double)
+    /// A number, right-aligned, with 0 and below shown as "–" like the exe's `0;-;-` and
+    /// `#,##0;--;--` formats, which blank a hitzone of 0 or a duration of −1.
+    case dashedNumber(Int)
 
     var text: String {
         switch self {
         case .text(let text), .icon(_, let text): text
         case .number(let value): value.formatted()
         case .percent(let fraction): fraction.formatted(.percent.precision(.fractionLength(0...1)))
+        case .dashedNumber(let value): value > 0 ? value.formatted() : "–"
         }
     }
 
     /// Numbers sort by value, and text the way Finder sorts names.
     static func areInIncreasingOrder(_ a: DetailValue, _ b: DetailValue) -> Bool {
         switch (a, b) {
-        case (.number(let a), .number(let b)): a < b
+        case (.number(let a), .number(let b)), (.dashedNumber(let a), .dashedNumber(let b)): a < b
         case (.percent(let a), .percent(let b)): a < b
         default: a.text.localizedStandardCompare(b.text) == .orderedAscending
         }
@@ -42,6 +46,8 @@ nonisolated struct DetailRow: Hashable, Sendable {
     let values: [DetailValue]
     /// Where each linked cell leads, by column index. A combination row links both items.
     var links: [Int: Destination] = [:]
+    /// How cells stand out, by column index, such as a hitzone's element shading.
+    var styles: [Int: TableCellStyle] = [:]
 
     /// The row's main link, its first linked cell's, for Return and the context menu.
     var link: Destination? {
@@ -55,10 +61,14 @@ nonisolated struct DetailColumn: Sendable {
     let title: String
     var width: CGFloat = 70
     var alignment: NSTextAlignment = .left
+    /// The name column can't be hidden and takes the table's spare width.
+    var isName = false
+    /// A game icon the header shows in place of the title.
+    var headerIcon: String?
 
-    /// The first column, usually an icon and name; it takes the table's spare width.
+    /// The name column, usually an icon and name; it takes the table's spare width.
     static func name(_ id: String, title: String, width: CGFloat = 200) -> DetailColumn {
-        DetailColumn(id: id, title: title, width: width)
+        DetailColumn(id: id, title: title, width: width, isName: true)
     }
 
     static func text(_ id: String, title: String, width: CGFloat = 110) -> DetailColumn {
@@ -66,8 +76,8 @@ nonisolated struct DetailColumn: Sendable {
     }
 
     /// Numbers, percentages and short quantities such as `2 ~ 4`.
-    static func number(_ id: String, title: String, width: CGFloat = 44) -> DetailColumn {
-        DetailColumn(id: id, title: title, width: width, alignment: .right)
+    static func number(_ id: String, title: String, width: CGFloat = 44, headerIcon: String? = nil) -> DetailColumn {
+        DetailColumn(id: id, title: title, width: width, alignment: .right, headerIcon: headerIcon)
     }
 }
 
@@ -90,7 +100,9 @@ final class DetailTable {
     ///   - title: The section's title, which also names the table for VoiceOver.
     ///   - autosaveName: Names the autosaved column layout and sort; unique per table.
     ///   - selectionGroup: The pane's tables, of which only one keeps a selection.
-    init(title: String, autosaveName: String, columns: [DetailColumn], navigator: Navigator, selectionGroup: DetailSelectionGroup? = nil) {
+    ///   - columnSpacing: The space between columns, narrower than usual for a table of many
+    ///     small numbers such as a hitzone grid.
+    init(title: String, autosaveName: String, columns: [DetailColumn], navigator: Navigator, selectionGroup: DetailSelectionGroup? = nil, columnSpacing: CGFloat? = nil) {
         self.navigator = navigator
         self.selectionGroup = selectionGroup
         columnIDs = columns.map(\.id)
@@ -101,16 +113,19 @@ final class DetailTable {
                     id: column.id,
                     title: column.title,
                     width: column.width,
+                    minWidth: min(36, column.width),
                     alignment: column.alignment,
-                    isHideable: index > 0,
+                    isHideable: !column.isName,
                     isMonospacedDigits: column.alignment == .right,
+                    headerIcon: column.headerIcon,
                     cell: { row in
                         switch row.values[index] {
                         case .icon(let name, let text): .icon(name, text: text)
                         case let value: .text(value.text)
                         }
                     },
-                    areInIncreasingOrder: { DetailValue.areInIncreasingOrder($0.values[index], $1.values[index]) }
+                    areInIncreasingOrder: { DetailValue.areInIncreasingOrder($0.values[index], $1.values[index]) },
+                    style: { $0.styles[index] }
                 )
             },
             id: \.index,
@@ -119,6 +134,9 @@ final class DetailTable {
 
         let tableView = table.tableView
         tableView.setAccessibilityLabel(title)
+        if let columnSpacing {
+            tableView.intercellSpacing.width = columnSpacing
+        }
         table.linkAction = { [unowned self, unowned tableView] row, columnID in
             guard let index = columnIDs.firstIndex(of: columnID), let link = row.links[index] else { return nil }
             return { [navigator] in open(link, from: tableView, navigator: navigator) }

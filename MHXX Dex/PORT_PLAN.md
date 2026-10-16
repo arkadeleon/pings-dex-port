@@ -321,9 +321,36 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
     - Double-clicking a Hunters for Hire row opened that module. ⌘-double-click opened it in a new tab.
   - The test settings were reset afterwards.
 
-#### Phase 6: Monsters, hitzones, ailments and traps [1–2 d]
-- List and detail: a hitzone table (one column per damage type, icon headers, element shading on the exe's thresholds from Appendix A's Review), ailments and traps.
-- **Done when:** all 129 monsters load and match the exe's literal queries, and shading at 4/5/9/10/24/25 is right.
+#### Phase 6: Monsters, hitzones, ailments and traps [1–2 d] ✅ done 2026-10-16
+- **Exe facts** (form `w`, disassembled from `rea`'s member dump with a scratchpad CIL reader):
+  - The `CellFormatting` handler bolds Cut, Impact and Shot of 45 and up (not Stun). It shades each element on a ladder: below 5 nothing, then a darker shade at ≥ 5/10/15/20/25/30, with white text from 25. The 30 colors come from the constructor's `Color.FromArgb` calls and equal the first port's.
+  - The hitzone headers are empty; `CellPainting` draws icons on columns 3–11: `Wpn_0101` (cut), `Wpn_0501` (impact), `Itm_0099` (shot), `Stat_01`…`05` (fire, water, thunder, ice, dragon) and `Stat_10` (stun).
+  - Formats: hitzones `0;-;-;@`; ailment and trap numbers `#,##0;--;--;@`, so 0 and −1 show as dashes and durations round to whole seconds (7.73 → 8).
+  - `_PictureBox_MonPart` shows `MonPart_<Mon_ID>`, the hitzone map whose numbers are `MonPart_Num`. 89 large monsters (37–126, except 124) have one.
+  - Ailment and trap rows are icon-only (`Stat_nn`, `Trap_n`). The trap effect column is `ID_Star.Star_White` (☆, or "---").
+  - **Traps named:** pixel distance to the item icons gives 2 = Shock Trap (84) and 3 = Pitfall Trap (83), and 5 is nearest the meats. 1 and 4 are the Flash Bomb (71) and Sonic Bomb (72): Gypceros resists 1, and Cephadrome and Diablos fall to 4.
+  - **Status 13 is inferred as Mount:** 91 monsters have it, with tolerances of 40–60 rising to 600–1,000. Status 12 has no icon and the exe hides it. This closes Appendix A Phase 7's open point except for 13's confirmation.
+- `Features/Monsters/`:
+  - `Monster`: IDs 1–129. Icons are `Mon_S` (20 px), `Mon_B` (72 px) and `MonPart_nnn`.
+  - `MonsterDetailSection`: hitzone, ailment and trap tables, each with a title, columns, a JOIN query mirroring u1704.sql lines 70–72, and styles. `HitzoneElement` holds the exe's shade ladder.
+  - Trap rows name traps 1–4 with the item's name in the game language and link to the item. Trap 5 is "Bait Meat". Status names are app strings.
+  - `MonsterModuleController`: a search, no filters (form `w` has none), and # and Name (icon) columns. As in the exe, # comes first here and in the hitzone table.
+  - `MonsterDetailViewController`: 72 pt icon and name; Weakness with the part map (scaled down to fit, never past its own size) above the hitzone table; then Ailment and Trap. It hides empty sections from the setting, and loading follows the item detail's pattern.
+- Shared:
+  - `Window/EntryListViewController<Row>`: the list controller, taken out of the Items list (which now uses it). It covers loading, reloading on a language change, search and filter through `ListState`, keeping the navigator's entry selected, the row menu and the empty states. A module supplies its table, loader, match rule and two titles.
+  - `TableColumnSpec.headerIcon`: a pixel-art header (`NSImage.pixelArt(named:)`, drawn nearest-neighbor) with the title as tooltip, in the header menu (`ColumnMenu` titles) and for VoiceOver.
+  - `TableColumnSpec.style` / `TableCellStyle`: a rounded fill, text color and bold. `DetailRow.styles` sets it by column.
+  - `DetailValue.dashedNumber`: "–" for 0 and below. `DetailTable(columnSpacing:)` sets tight spacing (4 pt for hitzones). Detail columns may be narrower than 36 pt.
+  - Table icons show at their own size, so monster icons are 20 pt in lists and in item detail.
+  - The **name column** (the non-hideable one: `isHideable: false`, or `DetailColumn.name`) is the type-select column, and in a fitted table it takes the spare width. It used to be whichever column came first, so a leading # column now works.
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver compiled with the port's own `Data/`, `Monster.swift` and `MonsterDetail.swift`. All 129 monsters load in all 9 languages. For all 129 in English, Japanese, German and Simplified Chinese, the hitzone, ailment and trap tables equal the exe's literal SQL under its formats (3,096 queries, 9,980 rows, 0 mismatches).
+  - Shading matched an independent copy of the IL ladder for every element and value 0–100: unshaded at 4, first shade at 5, same shade at 9, next at 10, black text at 24, white at 25. Bold cells: 894, as expected.
+  - In the running app:
+    - Search "Rathalos" listed 3 monsters.
+    - Rathalos showed the part map, head 65/65/55 with dragon 20 shaded, wing dragon 35 dark with white text, the ailments with Mount, and the traps with the Sonic Bomb ineffective.
+    - Double-clicking Rathalos in Rathalos Scale's Monster Drops opened it, with Back enabled.
+    - The Items list works as before on the shared controller.
 
 #### Phase 7: Monsters, drops [1 d]
 - Rank `NSSegmentedControl` (only the ranks a monster has), a drop table with a method column, item links.
@@ -557,7 +584,7 @@ Kept for its findings about the exe, the decoded codes and the verification resu
     - The 5-point shade cut-offs and bolding physical values ≥ 45 are this port's choice. The exe's thresholds were traced later and the cut-offs differ (see "Review of Phases 5–18").
   - **Ailments** (tolerance initial/+increase/max, duration, damage) and **traps** (effective, duration, enraged, fatigued).
   - The weapon special-attack names (`ID_Wpn_SpAtk`) label statuses 1–9 for VoiceOver; 10 is stun and 11 exhaust.
-- **Open:** status 13 and the five trap icons have only generic VoiceOver labels ("Status 13", "Trap n"). Confirm their names before Phase 30.
+- **Open:** status 13 and the five trap icons have only generic VoiceOver labels ("Status 13", "Trap n"). Confirm their names before Phase 30. *(The AppKit port's Phase 6 named the traps and inferred 13 as Mount.)*
 - **Done when:** ✅ the macOS build is clean.
   - A driver confirmed all 129 monsters have hitzones, ailments and traps.
   - Rathalos, Kantaros and Zamtrios spot-checked against raw rows (e.g. Rathalos head 65/65/55, dragon 20).

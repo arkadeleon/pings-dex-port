@@ -31,9 +31,42 @@ struct TableColumnSpec<Row> {
     /// Name columns can't be hidden from the header's menu.
     var isHideable = true
     var isMonospacedDigits = false
+    /// A game icon the header shows instead of the title, as the exe's hitzone grid does. The
+    /// title still names the column in its tooltip, the header's menu and VoiceOver.
+    var headerIcon: String?
     let cell: (Row) -> TableCell
     /// Clicking the header sorts by this order; `nil` makes the column unsortable.
     var areInIncreasingOrder: ((Row, Row) -> Bool)?
+    /// A cell's colors and weight, such as a monster's shaded element hitzones.
+    var style: ((Row) -> TableCellStyle?)?
+}
+
+/// How a cell stands out from the others: a fill behind it, its text color and weight.
+nonisolated struct TableCellStyle: Hashable, Sendable {
+    var background: RGBColor?
+    /// The text color on `background`; the cell's usual color when `nil`.
+    var textColor: RGBColor?
+    var isBold = false
+}
+
+/// A fixed sRGB color, as the exe's `Color.FromArgb` gives them.
+nonisolated struct RGBColor: Hashable, Sendable {
+    let red: UInt8
+    let green: UInt8
+    let blue: UInt8
+
+    init(_ red: UInt8, _ green: UInt8, _ blue: UInt8) {
+        self.red = red
+        self.green = green
+        self.blue = blue
+    }
+
+    static let white = RGBColor(255, 255, 255)
+    static let black = RGBColor(0, 0, 0)
+
+    var nsColor: NSColor {
+        NSColor(srgbRed: CGFloat(red) / 255, green: CGFloat(green) / 255, blue: CGFloat(blue) / 255, alpha: 1)
+    }
 }
 
 extension TableColumnSpec {

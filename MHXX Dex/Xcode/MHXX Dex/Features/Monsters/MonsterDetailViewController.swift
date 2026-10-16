@@ -1,0 +1,213 @@
+//
+//  MonsterDetailViewController.swift
+//  MHXX Dex
+//
+//  Created by Leon Li on 2026/10/16.
+//
+
+import AppKit
+
+/// The selected monster: a header with its icon and name, then its hitzones under the part
+/// map, its status tolerances and how traps work on it, as in form `w`.
+final class MonsterDetailViewController: NSViewController {
+    private let navigator: Navigator
+    private let settings: AppSettings
+
+    private let stackView = DetailStackView()
+    private let emptyState = EmptyStateView(title: String(localized: "No Selection"))
+    private let iconView = PixelImageView()
+    private let nameField = NSTextField(labelWithString: "")
+    private let partMapView = NSImageView()
+    /// The map's proportions and greatest width, which change with the map.
+    private var partMapConstraints: [NSLayoutConstraint] = []
+    private var sections: [(section: MonsterDetailSection, view: DetailSectionView, table: DetailTable)] = []
+    private let selectionGroup = DetailSelectionGroup()
+
+    private var observationTasks: [Task<Void, Never>] = []
+    private var loadTask: Task<Void, Never>?
+    /// The monster and language the pane shows, once loaded.
+    private var shownRequest: MonsterDetailRequest?
+
+    init(navigator: Navigator, settings: AppSettings = .shared) {
+        self.navigator = navigator
+        self.settings = settings
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func loadView() {
+        let view = NSView()
+        for subview in [stackView, emptyState] {
+            subview.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(subview)
+            NSLayoutConstraint.activate([
+                subview.topAnchor.constraint(equalTo: view.topAnchor),
+                subview.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                subview.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                subview.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            ])
+        }
+        stackView.isHidden = true
+        self.view = view
+
+        stackView.addArrangedSubview(makeHeader())
+        for section in MonsterDetailSection.allCases {
+            let table = DetailTable(title: section.title, autosaveName: section.autosaveName, columns: section.columns, navigator: navigator, selectionGroup: selectionGroup, columnSpacing: section.columnSpacing)
+            let content = section == .hitzone ? makeHitzoneContent(table: table.view) : table.view
+            let sectionView = DetailSectionView(title: section.title, content: content)
+            stackView.addArrangedSubview(sectionView)
+            sections.append((section, sectionView, table))
+        }
+    }
+
+    private func makeHeader() -> NSView {
+        nameField.font = .preferredFont(forTextStyle: .title2)
+        nameField.isSelectable = true
+        nameField.lineBreakMode = .byTruncatingTail
+        nameField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        let header = NSStackView(views: [iconView, nameField])
+        header.orientation = .horizontal
+        header.alignment = .centerY
+        header.spacing = 12
+        NSLayoutConstraint.activate([
+            iconView.widthAnchor.constraint(equalToConstant: 72),
+            iconView.heightAnchor.constraint(equalToConstant: 72),
+        ])
+        return header
+    }
+
+    /// The part map above the hitzone table, as in the exe's Weakness panel. The map's numbers
+    /// are the table's # column.
+    private func makeHitzoneContent(table: NSView) -> NSView {
+        partMapView.imageScaling = .scaleProportionallyDown
+        partMapView.imageAlignment = .alignTopLeft
+        partMapView.setAccessibilityLabel(String(localized: "Part Map"))
+        partMapView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        partMapView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+
+        let stack = NSStackView(views: [partMapView, table])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 10
+        // The map fills the section up to its own width. A constraint toward its natural width
+        // would outrank the split view's holding priority and widen the pane instead.
+        let fillsSection = partMapView.widthAnchor.constraint(equalTo: stack.widthAnchor)
+        fillsSection.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            table.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            partMapView.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor),
+            fillsSection,
+        ])
+        return stack
+    }
+
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        observationTasks = [
+            observeChanges({ [navigator, settings] in
+                MonsterDetailRequest(destination: navigator.destination, language: settings.gameLanguage)
+            }) { [weak self] request in
+                // Leaving the module keeps the monster, so coming back doesn't reload it.
+                guard request.destination.module == .monster else { return }
+                self?.load(request)
+            },
+        ]
+    }
+
+    override func viewDidDisappear() {
+        super.viewDidDisappear()
+        observationTasks.forEach { $0.cancel() }
+        observationTasks = []
+    }
+
+    override func viewWillLayout() {
+        super.viewWillLayout()
+        // Hide Empty Panels applies as soon as it's switched in Settings.
+        let hidesEmptySections = settings.hidesEmptySections
+        for (_, view, table) in sections {
+            view.isHidden = hidesEmptySections && table.isEmpty
+        }
+    }
+
+    // MARK: Loading
+
+    private func load(_ request: MonsterDetailRequest) {
+        guard request != shownRequest else { return }
+        loadTask?.cancel()
+        guard let monsterID = request.destination.entryID else {
+            shownRequest = request
+            show(nil)
+            return
+        }
+        let sections = sections.map(\.section)
+        loadTask = Task { [weak self] in
+            do {
+                let database = try Database.game.get()
+                let monster = try await Monster.find(monsterID, in: database, language: request.language)
+                var rows: [MonsterDetailSection: [DetailRow]] = [:]
+                if monster != nil {
+                    for section in sections {
+                        rows[section] = try await section.rows(monsterID: monsterID, in: database, language: request.language)
+                    }
+                }
+                guard let self, !Task.isCancelled else { return }
+                let isSameMonster = shownRequest?.destination.entryID == monsterID
+                shownRequest = request
+                show(monster.map { ($0, rows) }, keepsScrollPosition: isSameMonster)
+            } catch {
+                guard let self, !Task.isCancelled else { return }
+                shownRequest = request
+                show(nil, error: error)
+            }
+        }
+    }
+
+    private func show(_ content: (monster: Monster, rows: [MonsterDetailSection: [DetailRow]])?, keepsScrollPosition: Bool = false, error: (any Error)? = nil) {
+        guard let (monster, rows) = content else {
+            stackView.isHidden = true
+            emptyState.isHidden = false
+            emptyState.title = error == nil ? String(localized: "No Selection") : String(localized: "Can’t Load Monster")
+            emptyState.message = error?.localizedDescription ?? ""
+            return
+        }
+        iconView.image = NSImage(named: monster.largeIconName)
+        nameField.stringValue = monster.name
+        showPartMap(NSImage(named: monster.partMapName))
+        for (section, _, table) in sections {
+            table.setRows(rows[section] ?? [], keepsSelection: keepsScrollPosition)
+        }
+        view.needsLayout = true
+
+        stackView.isHidden = false
+        emptyState.isHidden = true
+        if !keepsScrollPosition {
+            stackView.scrollToTop()
+        }
+    }
+
+    /// Shows the map at its own size or narrower, keeping its proportions; small monsters have
+    /// none.
+    private func showPartMap(_ image: NSImage?) {
+        partMapView.image = image
+        partMapView.isHidden = image == nil
+        NSLayoutConstraint.deactivate(partMapConstraints)
+        partMapConstraints = []
+        guard let image, image.size.width > 0 else { return }
+        partMapConstraints = [
+            partMapView.heightAnchor.constraint(equalTo: partMapView.widthAnchor, multiplier: image.size.height / image.size.width),
+            partMapView.widthAnchor.constraint(lessThanOrEqualToConstant: image.size.width),
+        ]
+        NSLayoutConstraint.activate(partMapConstraints)
+    }
+}
+
+/// What the monster detail shows, compared to skip reloading when nothing changed.
+private nonisolated struct MonsterDetailRequest: Equatable, Sendable {
+    let destination: Destination
+    let language: GameLanguage
+}
