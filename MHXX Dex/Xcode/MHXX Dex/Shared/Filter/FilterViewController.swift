@@ -1,0 +1,136 @@
+//
+//  FilterViewController.swift
+//  MHXX Dex
+//
+//  Created by Leon Li on 2026/10/16.
+//
+
+import AppKit
+
+/// The filter popover's content: one titled row of checkboxes or a pop-up per group, then Reset.
+final class FilterViewController: NSViewController {
+    private let groups: [FilterGroup]
+    private let settings: AppSettings
+    /// Each group's controls, with the option value each one stands for.
+    private var checkboxes: [[(button: NSButton, value: Int)]] = []
+    private var popUps: [NSPopUpButton?] = []
+
+    private static let checkboxesPerRow = 5
+
+    init(groups: [FilterGroup], settings: AppSettings = .shared) {
+        self.groups = groups
+        self.settings = settings
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func loadView() {
+        var rows: [[NSView]] = []
+        for (groupIndex, group) in groups.enumerated() {
+            let title = NSTextField(labelWithString: group.title + ":")
+            var options = group.options
+            if group.sortsByName, settings.sortsFilterOptionsByName {
+                options.sort { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+            }
+
+            switch group.kind {
+            case .checkboxes:
+                let buttons = options.map { option in
+                    let button = NSButton(checkboxWithTitle: option.title, target: self, action: #selector(toggleOption(_:)))
+                    button.tag = groupIndex
+                    if let iconName = option.iconName {
+                        button.image = NSImage(named: iconName)
+                        button.imagePosition = .imageLeading
+                    }
+                    return (button: button, value: option.value)
+                }
+                checkboxes.append(buttons)
+                popUps.append(nil)
+
+                let grid = NSGridView(numberOfColumns: Self.checkboxesPerRow, rows: 0)
+                grid.columnSpacing = 12
+                grid.rowSpacing = 6
+                for start in stride(from: 0, to: buttons.count, by: Self.checkboxesPerRow) {
+                    let slice = buttons[start..<min(start + Self.checkboxesPerRow, buttons.count)].map { $0.button as NSView }
+                    grid.addRow(with: slice + Array(repeating: NSGridCell.emptyContentView, count: Self.checkboxesPerRow - slice.count))
+                }
+                rows.append([title, grid])
+
+            case .popUp:
+                let popUp = NSPopUpButton()
+                popUp.addItem(withTitle: String(localized: "All"))
+                popUp.lastItem?.tag = Int.min
+                popUp.menu?.addItem(.separator())
+                for option in options {
+                    popUp.addItem(withTitle: option.title)
+                    popUp.lastItem?.tag = option.value
+                    popUp.lastItem?.image = option.iconName.flatMap(NSImage.init(named:))
+                }
+                popUp.tag = groupIndex
+                popUp.target = self
+                popUp.action = #selector(choosePopUpOption(_:))
+                checkboxes.append([])
+                popUps.append(popUp)
+                rows.append([title, popUp])
+            }
+        }
+
+        let reset = NSButton(title: String(localized: "Reset", table: "Dex"), target: self, action: #selector(reset(_:)))
+        rows.append([NSGridCell.emptyContentView, reset])
+
+        let grid = NSGridView(views: rows)
+        grid.column(at: 0).xPlacement = .trailing
+        grid.rowAlignment = .firstBaseline
+        grid.columnSpacing = 8
+        grid.rowSpacing = 12
+        grid.row(at: rows.count - 1).topPadding = 4
+        grid.translatesAutoresizingMaskIntoConstraints = false
+
+        let view = NSView()
+        view.addSubview(grid)
+        NSLayoutConstraint.activate([
+            grid.topAnchor.constraint(equalTo: view.topAnchor, constant: 16),
+            grid.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -16),
+            grid.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            grid.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+        ])
+        self.view = view
+    }
+
+    /// Shows each group's selection. AppKit runs this again when a selection changes, such as
+    /// after Reset.
+    override func viewWillLayout() {
+        super.viewWillLayout()
+        for (index, group) in groups.enumerated() {
+            for (button, value) in checkboxes[index] {
+                button.state = group.selection.contains(value) ? .on : .off
+            }
+            if let popUp = popUps[index] {
+                popUp.selectItem(withTag: group.selection.first ?? Int.min)
+            }
+        }
+    }
+
+    @objc private func toggleOption(_ sender: NSButton) {
+        guard let value = checkboxes[sender.tag].first(where: { $0.button === sender })?.value else { return }
+        let group = groups[sender.tag]
+        if sender.state == .on {
+            group.selection.insert(value)
+        } else {
+            group.selection.remove(value)
+        }
+    }
+
+    @objc private func choosePopUpOption(_ sender: NSPopUpButton) {
+        let tag = sender.selectedTag()
+        groups[sender.tag].selection = tag == Int.min ? [] : [tag]
+    }
+
+    @objc private func reset(_ sender: Any?) {
+        groups.forEach { $0.reset() }
+    }
+}

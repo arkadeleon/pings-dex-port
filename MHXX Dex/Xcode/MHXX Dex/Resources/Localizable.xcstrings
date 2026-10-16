@@ -4,10 +4,19 @@
     "About %@" : {
 
     },
+    "All" : {
+
+    },
     "Back" : {
 
     },
     "Bring All to Front" : {
+
+    },
+    "Can’t Load Items" : {
+
+    },
+    "Carry" : {
 
     },
     "Close" : {
@@ -40,7 +49,7 @@
     "File" : {
 
     },
-    "Filter" : {
+    "Filter…" : {
 
     },
     "Find" : {
@@ -91,10 +100,19 @@
     "New Window" : {
 
     },
+    "No Matching Items" : {
+
+    },
     "No Selection" : {
 
     },
     "Not available yet." : {
+
+    },
+    "Open in New Tab" : {
+
+    },
+    "Open in New Window" : {
 
     },
     "Palico" : {

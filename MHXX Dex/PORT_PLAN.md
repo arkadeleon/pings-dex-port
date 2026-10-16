@@ -247,14 +247,48 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - A ⌘T tab opened on Weapon with no history and switched to Quest on its own. A ⌘N window opened on Monster, and the Window menu listed all three.
   - A temporary log in the placeholder's `viewWillLayout()` showed one run per module change and per new window, and none for three game language changes, which it doesn't read.
 
-#### Phase 4: Shared components and the Items list [2 d]
-- Table helper (column specs, sort descriptors, column chooser, autosave, copy, drag, context menu), detail stack, fitted tables, `GameIconView`, rarity and slot badges, filter popover, empty and error states.
-- Items list: icon, name, rarity, carry, sell and buy; search; rarity filter.
-- **Done when:** the list sorts by every column, hides and restores columns across relaunch, searches, filters, copies rows with ⌘C, and reloads on a language change. It lists 2,880 items, like the exe.
+#### Phase 4: Shared components and the Items list [2 d] ✅ done 2026-10-16
+- `Shared/Table/`:
+  - `TableColumnSpec`: a column's id, header, width, alignment and cell content, plus its sort order. `.text` columns sort like Finder; `.number` columns are right-aligned with monospaced digits and grouping, showing 0 as "–" (`NumberText.dashForZero`).
+  - `ListTable<Row>`: data source and delegate for a view-based `NSTableView` (full-width style, alternating rows, multiple selection).
+    - Header clicks sort, with ties kept in game order.
+    - `isIncluded` filters, and the selection is kept by database ID.
+    - Type-select matches the name column. Copy and drag give the visible columns as tab-separated lines.
+    - `autosaveTableColumns` saves widths, order, visibility and the sort; the sort needs no code of its own.
+  - `DexTableView`: Copy (`copy:`, validated), double-click/Return to open, and a per-row context menu.
+    - Commands apply to the right-clicked row when it isn't selected, as in Finder.
+  - `ColumnMenu`: the header's menu of checkmarked columns. Name columns are fixed.
+- `Shared/Filter/`: `FilterGroup` (`@Observable`; checkboxes with all on by default, or a pop-up with "All") and `FilterViewController`, the popover. It reads the selections in `viewWillLayout()`, has a Reset button (the `Dex` string), and honors Sort Filter Lists Alphabetically for named options.
+- `Window/ModuleController.swift`:
+  - `ModuleController`: a module's list and detail controllers and its `ListState` (search text and filter groups). The window creates one per module on first visit and keeps it, so search, filter, sort and scroll survive module switches.
+  - `ContainerViewController` swaps children in the split view's list and detail items.
+  - `makeModuleController(for:navigator:)` gives unbuilt modules a placeholder.
+- `MainWindowController`:
+  - The toolbar search field writes the current module's search, and is disabled where there is none. ⌘F (`performTextFinderAction:`) focuses it.
+  - The filter button and View ▸ Filter… open the popover from the toolbar item. Its symbol is filled while a filter is active, followed through an observable `CurrentList` so it tracks module switches.
+  - Row menus' Open in New Tab / Open in New Window (`DestinationBox`) open a destination.
+  - With no saved split layout, the list starts about 460 pt wide.
+- `Navigator.select(entryID:)` ignores repeats.
+- `Features/Items/`:
+  - `Item` (`Itm_ID <= 2880`, as form `d`).
+  - `ItemModuleController` with a rarity filter. Form `d` has no filters and `DB_Itm` no item type.
+  - `ItemCatalog` (loaded items by ID).
+  - `ItemListViewController` holds the Name (icon), Rare, Carry, Sell Px and Buy Px columns. It loads off the main thread, reloads on a game language change, and shows No Matching Items / Can't Load Items states. It reselects the navigator's item after filtering.
+  - `ItemDetailPlaceholderViewController` shows the selected item's name until Phase 5.
+- **Moved to Phase 5:** the detail stack, fitted tables and badges, which item detail is the first to use.
+- **Done when:** ✅ the macOS build is clean, and the app query returns 2,880 items, each named in English and Japanese. In the running app:
+  - Clicking Rare twice sorted by rarity, descending, with ties in ID order.
+  - ⌘F then "potion" left 5 items. Turning off rarity 1 in the popover removed Potion and filled the filter button.
+  - ⌘C on Mega Potion copied `Mega Potion⇥2⇥10⇥16⇥165`, including the scrolled-off Buy Px column.
+  - Switching to 日本語 reloaded the names, and the selection came back after clearing the search.
+  - Carry was hidden from the header menu. After relaunch, Carry stayed hidden and the Rare sort came back.
+  - Open in New Tab opened a tab with the right-clicked item selected.
+  - The test settings were reset afterwards.
 
 ### Group B: Core modules
 
 #### Phase 5: Items, detail [2 d]
+- From Phase 4: the detail stack, fitted (non-scrolling) tables and rarity/slot badges.
 - Header, stats and the 16 sections as column tables. Combination `Qty` is text (Appendix A, Review bug 1).
 - Rows link to monsters, quests and locations here. The other links land with their modules.
 - **Done when:** the Appendix A Phase 6 driver output matches for its 9 items, and Hide Empty Panels works live.

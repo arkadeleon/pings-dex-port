@@ -9,14 +9,27 @@ import AppKit
 
 /// A main window: modules in the sidebar, then the module's list and the selected entry.
 /// Every window and tab has its own controller and `Navigator`.
-final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate, NSMenuItemValidation, NSToolbarItemValidation {
+final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate, NSSearchFieldDelegate, NSMenuItemValidation, NSToolbarItemValidation {
     let navigator: Navigator
 
     /// Called when the window closes, so the app delegate can release this controller.
     var onClose: (() -> Void)?
 
     private let splitViewController = NSSplitViewController()
-    private var titleTask: Task<Void, Never>?
+    private let listContainer = ContainerViewController()
+    private let detailContainer = ContainerViewController()
+
+    /// Each visited module's screens, kept so their state survives switching modules.
+    private var moduleControllers: [Module: ModuleController] = [:]
+    private var currentController: ModuleController? {
+        didSet { current.listState = currentController?.listState }
+    }
+    /// The current module's list state, observable so the filter button follows module switches.
+    private let current = CurrentList()
+
+    private weak var searchItem: NSSearchToolbarItem?
+    private weak var filterItem: NSToolbarItem?
+    private var observationTasks: [Task<Void, Never>] = []
 
     init(destination: Destination = Destination(module: .monster)) {
         navigator = Navigator(destination: destination)
@@ -34,17 +47,23 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         let sidebar = NSSplitViewItem(sidebarWithViewController: SidebarViewController(navigator: navigator))
         sidebar.minimumThickness = 180
         sidebar.maximumThickness = 280
-        let list = NSSplitViewItem(contentListWithViewController: ModulePlaceholderViewController(navigator: navigator))
-        list.minimumThickness = 260
-        let detail = NSSplitViewItem(viewController: NoSelectionViewController())
+        let list = NSSplitViewItem(contentListWithViewController: listContainer)
+        list.minimumThickness = 300
+        let detail = NSSplitViewItem(viewController: detailContainer)
         detail.minimumThickness = 360
         for item in [sidebar, list, detail] {
             splitViewController.addSplitViewItem(item)
         }
+        // Without a saved layout, start with the list wide enough for its columns.
+        let isFirstLayout = UserDefaults.standard.object(forKey: "NSSplitView Subview Frames MainSplitView") == nil
         splitViewController.splitView.autosaveName = "MainSplitView"
 
         window.contentViewController = splitViewController
         window.setContentSize(NSSize(width: 1100, height: 700))
+        if isFirstLayout {
+            splitViewController.splitView.setPosition(200, ofDividerAt: 0)
+            splitViewController.splitView.setPosition(660, ofDividerAt: 1)
+        }
         window.center()
         window.delegate = self
         window.setFrameAutosaveName("MainWindow")
@@ -56,9 +75,17 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         toolbar.autosavesConfiguration = true
         window.toolbar = toolbar
 
-        titleTask = observeChanges({ [navigator] in navigator.destination.module }) { [weak window] module in
-            window?.title = module.title
-        }
+        observationTasks = [
+            observeChanges({ [navigator] in navigator.destination.module }) { [weak self] module in
+                self?.show(module)
+            },
+            observeChanges({ [current] in current.listState?.isFiltering ?? false }) { [weak self] isFiltering in
+                self?.filterItem?.image = NSImage(
+                    systemSymbolName: isFiltering ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease",
+                    accessibilityDescription: nil
+                )
+            },
+        ]
     }
 
     @available(*, unavailable)
@@ -67,16 +94,46 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     }
 
     func windowWillClose(_ notification: Notification) {
-        titleTask?.cancel()
+        observationTasks.forEach { $0.cancel() }
         onClose?()
+    }
+
+    // MARK: Modules
+
+    private func show(_ module: Module) {
+        let controller = moduleControllers[module] ?? makeModuleController(for: module, navigator: navigator)
+        moduleControllers[module] = controller
+        currentController = controller
+
+        listContainer.show(controller.listViewController)
+        detailContainer.show(controller.detailViewController)
+        window?.title = module.title
+
+        // The search field shows this module's search, and is off where there's nothing to search.
+        if let searchField = searchItem?.searchField {
+            searchField.stringValue = controller.listState?.searchText ?? ""
+            searchField.isEnabled = controller.listState != nil
+        }
     }
 
     // MARK: Actions
 
     /// File ▸ New Tab and the tab bar's + button. The tab opens where this window is, as in Finder.
     override func newWindowForTab(_ sender: Any?) {
-        guard let window, let delegate = NSApp.delegate as? AppDelegate else { return }
-        delegate.openWindow(at: Destination(module: navigator.destination.module, entryID: navigator.destination.entryID), tabbedWith: window)
+        guard let window else { return }
+        appDelegate?.openWindow(at: navigator.destination, tabbedWith: window)
+    }
+
+    /// A row's context menu ▸ Open in New Tab.
+    @objc func openInNewTab(_ sender: NSMenuItem) {
+        guard let window, let box = sender.representedObject as? DestinationBox else { return }
+        appDelegate?.openWindow(at: box.destination, tabbedWith: window)
+    }
+
+    /// A row's context menu ▸ Open in New Window.
+    @objc func openInNewWindow(_ sender: NSMenuItem) {
+        guard let box = sender.representedObject as? DestinationBox else { return }
+        appDelegate?.openWindow(at: box.destination)
     }
 
     /// Go ▸ Back (⌘[).
@@ -87,6 +144,20 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     /// Go ▸ Forward (⌘]).
     @objc func goForward(_ sender: Any?) {
         navigator.goForward()
+    }
+
+    /// Edit ▸ Find ▸ Find… (⌘F) moves to the toolbar's search field.
+    override func performTextFinderAction(_ sender: Any?) {
+        searchItem?.beginSearchInteraction()
+    }
+
+    /// View ▸ Filter… and the toolbar's filter button.
+    @objc func showFilter(_ sender: Any?) {
+        guard let groups = currentController?.listState?.filterGroups, !groups.isEmpty, let filterItem else { return }
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.contentViewController = FilterViewController(groups: groups)
+        popover.show(relativeTo: filterItem)
     }
 
     /// A three-finger swipe, when the trackpad is set to swipe between pages that way.
@@ -121,56 +192,77 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         switch action {
         case #selector(goBack(_:)): navigator.canGoBack
         case #selector(goForward(_:)): navigator.canGoForward
+        case #selector(performTextFinderAction(_:)): currentController?.listState != nil && searchItem != nil
+        case #selector(showFilter(_:)): !(currentController?.listState?.filterGroups.isEmpty ?? true) && filterItem != nil
         default: true
         }
+    }
+
+    private var appDelegate: AppDelegate? {
+        NSApp.delegate as? AppDelegate
+    }
+
+    // MARK: Search
+
+    func controlTextDidChange(_ notification: Notification) {
+        guard let searchField = notification.object as? NSSearchField else { return }
+        currentController?.listState?.searchText = searchField.stringValue
     }
 
     // MARK: NSToolbarDelegate
 
     private static let backItem = NSToolbarItem.Identifier("Back")
     private static let forwardItem = NSToolbarItem.Identifier("Forward")
-    private static let filterItem = NSToolbarItem.Identifier("Filter")
-    private static let searchItem = NSToolbarItem.Identifier("Search")
+    private static let filterItemIdentifier = NSToolbarItem.Identifier("Filter")
+    private static let searchItemIdentifier = NSToolbarItem.Identifier("Search")
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.toggleSidebar, .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, .flexibleSpace, Self.filterItem, Self.searchItem]
+        [.toggleSidebar, .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, .flexibleSpace, Self.filterItemIdentifier, Self.searchItemIdentifier]
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.toggleSidebar, .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, Self.filterItem, Self.searchItem, .space, .flexibleSpace]
+        [.toggleSidebar, .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, Self.filterItemIdentifier, Self.searchItemIdentifier, .space, .flexibleSpace]
     }
 
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
         switch itemIdentifier {
         case Self.backItem:
-            return navigationItem(itemIdentifier, label: String(localized: "Back"), symbol: "chevron.backward", action: #selector(goBack(_:)))
+            return button(itemIdentifier, label: String(localized: "Back"), symbol: "chevron.backward", action: #selector(goBack(_:)), isNavigational: true)
         case Self.forwardItem:
-            return navigationItem(itemIdentifier, label: String(localized: "Forward"), symbol: "chevron.forward", action: #selector(goForward(_:)))
-        case Self.filterItem:
-            // Enabled by modules with filters, from Phase 4.
-            let item = NSToolbarItem(itemIdentifier: itemIdentifier)
-            item.label = String(localized: "Filter")
-            item.image = NSImage(systemSymbolName: "line.3.horizontal.decrease", accessibilityDescription: nil)
-            item.autovalidates = false
-            item.isEnabled = false
+            return button(itemIdentifier, label: String(localized: "Forward"), symbol: "chevron.forward", action: #selector(goForward(_:)), isNavigational: true)
+        case Self.filterItemIdentifier:
+            let item = button(itemIdentifier, label: String(localized: "Filter", table: "Dex"), symbol: "line.3.horizontal.decrease", action: #selector(showFilter(_:)), isNavigational: false)
+            if flag {
+                filterItem = item
+            }
             return item
-        case Self.searchItem:
-            // Enabled by modules with lists, from Phase 4.
+        case Self.searchItemIdentifier:
             let item = NSSearchToolbarItem(itemIdentifier: itemIdentifier)
-            item.searchField.isEnabled = false
+            item.searchField.delegate = self
+            item.searchField.isEnabled = currentController?.listState != nil
+            item.searchField.stringValue = currentController?.listState?.searchText ?? ""
+            if flag {
+                searchItem = item
+            }
             return item
         default:
             return nil
         }
     }
 
-    private func navigationItem(_ identifier: NSToolbarItem.Identifier, label: String, symbol: String, action: Selector) -> NSToolbarItem {
+    private func button(_ identifier: NSToolbarItem.Identifier, label: String, symbol: String, action: Selector, isNavigational: Bool) -> NSToolbarItem {
         let item = NSToolbarItem(itemIdentifier: identifier)
         item.label = label
         item.toolTip = label
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
-        item.isNavigational = true
+        item.isNavigational = isNavigational
         item.action = action
         return item
     }
+}
+
+/// The window's current list state, observable so views can follow module switches.
+@Observable
+private final class CurrentList {
+    var listState: ListState?
 }

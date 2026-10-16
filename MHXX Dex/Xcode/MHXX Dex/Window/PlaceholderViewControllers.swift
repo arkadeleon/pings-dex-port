@@ -9,11 +9,10 @@ import AppKit
 
 /// The list pane of a module whose screen isn't built yet.
 final class ModulePlaceholderViewController: NSViewController {
-    private let navigator: Navigator
-    private let emptyState = EmptyStateView()
+    private let module: Module
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(module: Module) {
+        self.module = module
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -23,14 +22,7 @@ final class ModulePlaceholderViewController: NSViewController {
     }
 
     override func loadView() {
-        emptyState.message = String(localized: "Not available yet.")
-        view = emptyState
-    }
-
-    /// Reads the current module, so AppKit runs this again when the window switches modules.
-    override func viewWillLayout() {
-        super.viewWillLayout()
-        emptyState.title = navigator.destination.module.title
+        view = EmptyStateView(title: module.title, message: String(localized: "Not available yet."))
     }
 }
 

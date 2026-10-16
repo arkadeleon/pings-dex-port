@@ -16,6 +16,11 @@ import AppKit
     func selectGameLanguage(_ sender: NSMenuItem)
     func goBack(_ sender: Any?)
     func goForward(_ sender: Any?)
+    /// Shows the current list's filter popover.
+    func showFilter(_ sender: Any?)
+    /// Opens the sender's `DestinationBox` in a new tab or window.
+    func openInNewTab(_ sender: NSMenuItem)
+    func openInNewWindow(_ sender: NSMenuItem)
 }
 
 /// The main menu, built in code. Items send their actions to the first responder, so each
@@ -104,6 +109,7 @@ enum MainMenu {
         let languagesItem = NSMenuItem(title: languages.title, action: nil, keyEquivalent: "")
         languagesItem.submenu = languages
         menu.addItem(languagesItem)
+        menu.addItem(item(String(localized: "Filter…"), #selector(DexActions.showFilter(_:))))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Enter Full Screen"), #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]))
         return menu

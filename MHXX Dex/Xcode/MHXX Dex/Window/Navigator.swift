@@ -59,6 +59,7 @@ final class Navigator {
 
     /// Selects an entry in the current module without recording history.
     func select(entryID: Int?) {
+        guard entryID != destination.entryID else { return }
         destination.entryID = entryID
     }
 
