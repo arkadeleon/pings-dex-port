@@ -185,11 +185,22 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 
 ### Group A: Foundation
 
-#### Phase 1: Project reset and app skeleton [1 d]
-- Delete every Swift file, `Shared/`, `Features/` and `Localizable.xcstrings`.
-- Make the target a Mac app: `SUPPORTED_PLATFORMS = macosx`, `MACOSX_DEPLOYMENT_TARGET = 26.0`, `INFOPLIST_KEY_NSPrincipalClass = NSApplication`. Remove the iOS and visionOS settings (`IPHONEOS_*`, `XROS_*`, `INFOPLIST_KEY_UI*`, `TARGETED_DEVICE_FAMILY`). Keep App Sandbox and Hardened Runtime.
-- `AppDelegate` (`@main`) and the main menu in code: App, File, Edit, View, Go, Window and Help, with standard items and key equivalents. One empty window.
-- **Done when:** the macOS build is clean; the app launches with a full, validating menu bar; ⌘N, ⌘W and ⌘Q behave normally.
+#### Phase 1: Project reset and app skeleton [1 d] ✅ done 2026-10-16
+- Deleted `App/`, `Data/`, `Features/`, `Shared/` and the old `Localizable.xcstrings`. An empty `Localizable.xcstrings` replaces it, for the strings the new code adds.
+- Target settings:
+  - Added: `SDKROOT = macosx`, `SUPPORTED_PLATFORMS = macosx`, `MACOSX_DEPLOYMENT_TARGET = 26.0`, `INFOPLIST_KEY_NSPrincipalClass = NSApplication`, `LSApplicationCategoryType = public.app-category.reference`.
+  - Removed: the iOS and visionOS settings, `ENABLE_PREVIEWS` and `REGISTER_APP_GROUPS`.
+  - Kept: App Sandbox and Hardened Runtime.
+- The app icon set now has only its 10 Mac slots; the 3 iOS slots are gone. It still has no images.
+- `App/AppDelegate.swift`: `@main` with its own `static func main()`. The default one calls `NSApplicationMain`, which only creates the delegate from a main nib. It holds the open window controllers and opens a window at launch and on a Dock click with no windows. `File ▸ New Window` (`newWindow:`) cascades new windows from the main window.
+- `App/MainMenu.swift`: App, File, Edit, View, Go, Window and Help menus with standard actions, key equivalents and localized titles. `DexActions` (`@objc`) names the app's own selectors (`newWindow:`, `showSettingsWindow:`, `goBack:`, `goForward:`), so their items stay disabled until a responder implements them. AppKit adds the tab, Close All, Quit and Keep Windows, AutoFill, Dictation and Emoji items itself.
+- `Window/MainWindowController.swift`: a 1100×700 full-size-content window with an empty content controller and an autosaved frame. Tabs follow the system's tab preference. `newWindowForTab:` (File ▸ New Tab, ⌘T, and the tab bar's +) adds a tab.
+- **Done when:** ✅ the macOS build is clean. The launched app was checked through its accessibility tree:
+  - All 7 menus are present.
+  - ⌘N opens a cascaded second window.
+  - ⌘T adds a tab; the File menu switches to Close Tab / Close Window, and the Window menu lists 3 windows.
+  - ⌘W closes only the tab.
+  - ⌘Q quits with two windows open.
 
 #### Phase 2: Data layer and settings [1–2 d]
 - `Database` (decision 10), typed row decoding and `GameLanguage` (column suffixes `_0`…`_8`, system-language default).
