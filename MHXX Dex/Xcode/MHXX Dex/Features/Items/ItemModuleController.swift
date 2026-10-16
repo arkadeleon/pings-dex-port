@@ -13,13 +13,16 @@ final class ItemModuleController: ModuleController {
     private let rarity: FilterGroup
     private let navigator: Navigator
 
-    /// Form `d`'s grid of icon, name, rarity, carry limit and prices.
+    /// Form `d`'s grid of icon, name, rarity, carry limit and prices, after a # column as the
+    /// other lists have.
     private(set) lazy var listViewController: NSViewController = EntryListViewController(
         .init(
             module: .item,
+            // "ItemTable": the # column replaced the "ItemList" layout, which lacked it.
             table: ListTable<Item>(
-                autosaveName: "ItemList",
+                autosaveName: "ItemTable",
                 columns: [
+                    .identifier("Number", width: 50, \.id),
                     .text("Name", title: String(localized: "Name", table: "Dex"), width: 180, isHideable: false, icon: \.iconName, \.name),
                     .number("Rare", title: String(localized: "Rare", table: "Dex"), width: 44, \.rarity),
                     .number("Carry", title: String(localized: "Carry"), width: 50, \.carryLimit),
