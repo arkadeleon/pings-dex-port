@@ -287,11 +287,37 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 
 ### Group B: Core modules
 
-#### Phase 5: Items, detail [2 d]
-- From Phase 4: the detail stack, fitted (non-scrolling) tables and rarity/slot badges.
-- Header, stats and the 16 sections as column tables. Combination `Qty` is text (Appendix A, Review bug 1).
-- Rows link to monsters, quests and locations here. The other links land with their modules.
-- **Done when:** the Appendix A Phase 6 driver output matches for its 9 items, and Hide Empty Panels works live.
+#### Phase 5: Items, detail [2 d] ✅ done 2026-10-16
+- `Shared/Detail/`:
+  - `DetailStackView`: the detail pane's scroll view, a flipped column of views as wide as the pane. `scrollToTop()` allows for the toolbar's content inset.
+  - `DetailSectionView`: a headline title over its content.
+  - `DetailTable`: a fitted `ListTable` of `DetailRow`s, whose values (`text`, `icon`, `number`, `percent`) each sort by their kind. A row's optional `link` opens with a double-click or Return; with ⌘ held it opens in a new tab. The context menu adds Open in New Tab and Open in New Window. Columns and sort are autosaved per section.
+  - `StatsGridView`: Get Info–style `NSGridView` with right-aligned labels. Removing a grid row leaves its views behind, so they're removed first.
+- `ListTable(fitsRows:)`: a `FittedScrollView` as tall as the header and rows, with no scrollers, that passes scroll-wheel events on to the pane. Its first column takes the spare width in `tile()`, also after a column is resized or hidden. Autoresizing styles left it squeezed.
+- `ListTable.select(id:)` now clears the selection when the ID isn't listed, such as an item linked from a combination but hidden by the search.
+- `Shared/BadgeView.swift`: `BadgeView` (the header's "Rare 5") and `SlotsView` (◯◯–, for weapons and armor later).
+- `Shared/Table/RowMenu.swift`: `makeRowMenu(opening:copyingFrom:)`, `open(_:from:navigator:)` and `DestinationBox`, shared by lists and detail tables.
+- `Features/Items/ItemDetail.swift`: `ItemDetailSection`, 16 cases. Each case has a title, its columns, its query and its links.
+  - How to get the item: combination, gathering, monster drops, quest, arena quest, Hunters for Hire and Meownster Hunters rewards, and Veggie Elder trades for it.
+  - What it's used for: combinations, Veggie Elder trades of it, and weapons, armor, decorations, Palico weapons, Palico armor and kinsects.
+  - The queries are form `d`'s per-item SELECTs (`u1704.sql` lines 109–151) written as JOINs. Gathering adds the type name (`ID_Loc_GetType`), and monster drops add the monster name; the exe shows both as icons only. Kinsects have no exe grid.
+  - Combination `Qty` is read as text (`2 ~ 4`), fixing Review bug 1. `---` places show as "–".
+  - Meownster Hunters' `Icon` is a monster (`Mon_S_nnn`) or a zone picture (`PeliTeam_9nn`), and −1/−2 have none.
+  - Links: gathering → location, monster → monster, quest → quest, and arena quest, Hunters for Hire, weapon, armor, decoration, Palico gear and kinsect rows → their modules, using each module's own ID (`Wpn_ID`, `Jew_ID`, …). Modules not built yet show their placeholder. Veggie Elder rows and the result of a combination use → that item. Combination and Meownster Hunters rows link nowhere until their modules (Phases 21 and 18).
+- `Item.find(_:in:language:)` finds any item, including ammo above ID 2880, for links.
+- `ItemDetailViewController`: icon (32 pt), name and rarity badge, then the stats (Carry, Sell Px, Buy Px) and the 16 sections.
+  - It loads all sections in one task, which a new item or language cancels. It keeps its scroll position when only the language changes.
+  - `viewWillLayout()` hides empty sections from `hidesEmptySections`, so the setting applies live.
+- Removed `ItemCatalog` and the detail placeholder.
+- **Done when:** ✅ the macOS build is clean.
+  - A driver ran the 16 queries on the 9 Appendix A items. Its 2,137 rows were identical to the exe's literal SQL, including link IDs and formatted values. Kinsects were compared with a direct query.
+  - Needleberry's combination row shows `2 ~ 4`.
+  - In the running app:
+    - Potion showed its header, Rare 1 badge and stats, plus 3 non-empty sections.
+    - Double-clicking Mega Potion in Used in Combinations opened it and selected it in the list. Back returned to Potion, scrolled to the top.
+    - Turning Hide Empty Panels off in Settings showed the empty sections at once, header only.
+    - Double-clicking a Hunters for Hire row opened that module. ⌘-double-click opened it in a new tab.
+  - The test settings were reset afterwards.
 
 #### Phase 6: Monsters, hitzones, ailments and traps [1–2 d]
 - List and detail: a hitzone table (one column per damage type, icon headers, element shading on the exe's thresholds from Appendix A's Review), ailments and traps.
@@ -430,7 +456,7 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 | Milestone | Phases | Done when |
 |---|---|---|
 | M0 Groundwork | G1–G2 | ✅ Plain DB, strings, images and SQL |
-| M1 Foundation | 1–4 | Mac app shell with menus, settings, navigation, history, tabs and the Items list |
+| M1 Foundation | 1–4 | ✅ Mac app shell with menus, settings, navigation, history, tabs and the Items list |
 | M2 Core | 5–14 | Items, Monsters, Weapons, Armor, Skills, Decorations and Quests pass their Appendix A checks |
 | M3 Secondary | 15–21 | All 21 sidebar modules are reachable |
 | M4 Set tools | 22–25 | Talismans, set documents and the finder reproduce the exe's results |

@@ -39,11 +39,18 @@ nonisolated struct Item: RowDecodable, Hashable {
 
     /// Form `d`'s item list, in ID order.
     static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [Item] {
-        try await database.fetch(Item.self, """
-            SELECT A.Itm_ID AS Itm_ID, B.\(language.column("Itm_Name_")) AS Itm_Name, Rare, Max, Sell, Buy
-            FROM DB_Itm AS A JOIN ID_Itm_Name AS B ON A.Itm_ID = B.Itm_ID
-            WHERE A.Itm_ID <= ?
-            ORDER BY A.Itm_ID
-            """, [SQLValue(lastListedID)])
+        try await database.fetch(Item.self, select(language) + " WHERE A.Itm_ID <= ? ORDER BY A.Itm_ID", [SQLValue(lastListedID)])
+    }
+
+    /// The item with ID `id`, including the ammo and coatings that the list leaves out.
+    static func find(_ id: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> Item? {
+        try await database.fetchFirst(Item.self, select(language) + " WHERE A.Itm_ID = ?", [SQLValue(id)])
+    }
+
+    private static func select(_ language: GameLanguage) -> String {
+        """
+        SELECT A.Itm_ID AS Itm_ID, B.\(language.column("Itm_Name_")) AS Itm_Name, Rare, Max, Sell, Buy
+        FROM DB_Itm AS A JOIN ID_Itm_Name AS B ON A.Itm_ID = B.Itm_ID
+        """
     }
 }

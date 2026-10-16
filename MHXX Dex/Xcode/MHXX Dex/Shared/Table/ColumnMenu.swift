@@ -37,5 +37,7 @@ final class ColumnMenu: NSObject, NSMenuDelegate {
     @objc private func toggleColumn(_ sender: NSMenuItem) {
         guard let column = sender.representedObject as? NSTableColumn else { return }
         column.isHidden.toggle()
+        // Lets a fitted table give the freed width to its first column.
+        tableView?.enclosingScrollView?.tile()
     }
 }

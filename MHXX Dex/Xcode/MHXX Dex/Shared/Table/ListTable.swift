@@ -15,7 +15,9 @@ import AppKit
 /// - rows are filtered by `isIncluded` without losing the selection.
 final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     let tableView = DexTableView()
-    let scrollView = NSScrollView()
+    /// Encloses the table. A fitted table's scroll view is as tall as its rows and passes
+    /// scrolling on to the pane around it.
+    let scrollView: NSScrollView
 
     /// Called when the user selects a different row, with that row or `nil`.
     var onSelectionChange: ((Row?) -> Void)?
@@ -39,9 +41,11 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
     /// - Parameters:
     ///   - autosaveName: Names the autosaved column layout and sort; unique per table.
     ///   - id: The row's database ID, used to keep the selection while rows change.
-    init(autosaveName: String, columns: [TableColumnSpec<Row>], id: @escaping (Row) -> Int) {
+    ///   - fitsRows: Sizes the table to its rows instead of scrolling, for detail panes.
+    init(autosaveName: String, columns: [TableColumnSpec<Row>], id: @escaping (Row) -> Int, fitsRows: Bool = false) {
         self.columns = columns
         self.id = id
+        scrollView = fitsRows ? FittedScrollView() : NSScrollView()
         super.init()
 
         for spec in columns {
@@ -59,7 +63,8 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         tableView.usesAlternatingRowBackgroundColors = true
         tableView.allowsMultipleSelection = true
         tableView.allowsColumnReordering = true
-        tableView.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
+        // A fitted table sizes its first column itself (see `FittedScrollView`).
+        tableView.columnAutoresizingStyle = fitsRows ? .noColumnAutoresizing : .lastColumnOnlyAutoresizingStyle
         tableView.dataSource = self
         tableView.delegate = self
         tableView.setDraggingSourceOperationMask(.copy, forLocal: false)
@@ -73,9 +78,13 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         columnMenu = ColumnMenu(tableView: tableView, fixedColumns: fixed)
 
         scrollView.documentView = tableView
-        scrollView.hasVerticalScroller = true
-        scrollView.hasHorizontalScroller = true
-        scrollView.autohidesScrollers = true
+        if fitsRows {
+            scrollView.borderType = .lineBorder
+        } else {
+            scrollView.hasVerticalScroller = true
+            scrollView.hasHorizontalScroller = true
+            scrollView.autohidesScrollers = true
+        }
     }
 
     /// Replaces the rows, keeping the selected row when it's still there.
@@ -91,10 +100,11 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         return rows[index]
     }
 
-    /// Selects the row with database ID `id` and scrolls to it, or clears the selection.
+    /// Selects the row with database ID `id` and scrolls to it. Clears the selection when
+    /// `id` is `nil` or isn't listed, such as an item hidden by the search.
     func select(id rowID: Int?) {
         guard let rowID, let index = rows.firstIndex(where: { id($0) == rowID }) else {
-            if rowID == nil, tableView.numberOfSelectedRows > 0 {
+            if tableView.numberOfSelectedRows > 0 {
                 setSelection(IndexSet())
             }
             return
@@ -111,6 +121,7 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         let selectedIDs = Set(tableView.selectedRowIndexes.compactMap { rows.indices.contains($0) ? id(rows[$0]) : nil })
         rows = sorted(sourceRows.filter(isIncluded))
         tableView.reloadData()
+        scrollView.invalidateIntrinsicContentSize()
         setSelection(IndexSet(rows.indices.filter { selectedIDs.contains(id(rows[$0])) }))
     }
 
@@ -186,9 +197,48 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         return columns.first?.cell(rows[row]).text
     }
 
+    func tableViewColumnDidResize(_ notification: Notification) {
+        // A fitted table's first column absorbs the change, so the table keeps its width.
+        if scrollView is FittedScrollView {
+            scrollView.tile()
+        }
+    }
+
     func tableViewSelectionDidChange(_ notification: Notification) {
         guard !isSelectingInCode else { return }
         onSelectionChange?(selectedRow)
+    }
+}
+
+/// The scroll view of a fitted table: exactly as tall as the header and rows, with no
+/// scrollers, so the detail pane around it does the scrolling.
+private final class FittedScrollView: NSScrollView {
+    override var intrinsicContentSize: NSSize {
+        guard let tableView = documentView as? NSTableView else { return super.intrinsicContentSize }
+        let rowCount = tableView.numberOfRows
+        let rowsHeight = rowCount > 0 ? tableView.rect(ofRow: rowCount - 1).maxY : 0
+        let headerHeight = tableView.headerView?.frame.height ?? 0
+        let borderHeight: CGFloat = borderType == .noBorder ? 0 : 2
+        return NSSize(width: NSView.noIntrinsicMetric, height: headerHeight + rowsHeight + borderHeight)
+    }
+
+    /// It can't scroll sideways, so the first (name) column takes up the spare width, or gives
+    /// it back when the pane narrows.
+    override func tile() {
+        super.tile()
+        guard let tableView = documentView as? NSTableView else { return }
+        let visible = tableView.tableColumns.filter { !$0.isHidden }
+        guard let first = visible.first else { return }
+        let othersWidth = visible.dropFirst().reduce(0) { $0 + $1.width }
+        let spacing = tableView.intercellSpacing.width * CGFloat(visible.count)
+        let width = max(first.minWidth, contentView.bounds.width - othersWidth - spacing)
+        if abs(first.width - width) >= 1 {
+            first.width = width
+        }
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        nextResponder?.scrollWheel(with: event)
     }
 }
 

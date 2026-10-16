@@ -12,7 +12,6 @@ final class ItemListViewController: NSViewController {
     private let navigator: Navigator
     private let state: ListState
     private let rarity: FilterGroup
-    private let catalog: ItemCatalog
     private let settings: AppSettings
 
     private let table = ListTable<Item>(
@@ -32,11 +31,10 @@ final class ItemListViewController: NSViewController {
     private var loadTask: Task<Void, Never>?
     private var loadError: (any Error)?
 
-    init(navigator: Navigator, state: ListState, rarity: FilterGroup, catalog: ItemCatalog, settings: AppSettings = .shared) {
+    init(navigator: Navigator, state: ListState, rarity: FilterGroup, settings: AppSettings = .shared) {
         self.navigator = navigator
         self.state = state
         self.rarity = rarity
-        self.catalog = catalog
         self.settings = settings
         super.init(nibName: nil, bundle: nil)
     }
@@ -65,7 +63,9 @@ final class ItemListViewController: NSViewController {
         table.onSelectionChange = { [navigator] item in
             navigator.select(entryID: item?.id)
         }
-        table.tableView.menuForRow = { [unowned self] row in contextMenu(for: row) }
+        table.tableView.menuForRow = { [unowned self] row in
+            makeRowMenu(opening: Destination(module: .item, entryID: table.rows[row].id), copyingFrom: table.tableView)
+        }
     }
 
     override func viewWillAppear() {
@@ -100,7 +100,6 @@ final class ItemListViewController: NSViewController {
                 let items = try await Item.all(in: database, language: language)
                 guard let self, !Task.isCancelled else { return }
                 loadError = nil
-                catalog.items = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
                 table.setRows(items)
                 table.select(id: navigator.destination.module == .item ? navigator.destination.entryID : nil)
             } catch {
@@ -135,39 +134,10 @@ final class ItemListViewController: NSViewController {
         emptyState.isHidden = loadError == nil && (!table.rows.isEmpty || table.sourceRows.isEmpty)
         table.scrollView.isHidden = !emptyState.isHidden
     }
-
-    // MARK: Context menu
-
-    private func contextMenu(for row: Int) -> NSMenu {
-        let destination = Destination(module: .item, entryID: table.rows[row].id)
-        let menu = NSMenu()
-        for (title, action) in [
-            (String(localized: "Open in New Tab"), #selector(DexActions.openInNewTab(_:))),
-            (String(localized: "Open in New Window"), #selector(DexActions.openInNewWindow(_:))),
-        ] {
-            let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
-            item.representedObject = DestinationBox(destination)
-            menu.addItem(item)
-        }
-        menu.addItem(.separator())
-        let copy = NSMenuItem(title: String(localized: "Copy"), action: #selector(DexTableView.copy(_:)), keyEquivalent: "")
-        copy.target = table.tableView
-        menu.addItem(copy)
-        return menu
-    }
 }
 
 /// The list's search and rarity filter, compared to skip re-filtering when nothing changed.
 private nonisolated struct ItemQuery: Equatable, Sendable {
     let searchText: String
     let rarities: Set<Int>
-}
-
-/// A `Destination` carried by a menu item's `representedObject`.
-final class DestinationBox: NSObject {
-    let destination: Destination
-
-    init(_ destination: Destination) {
-        self.destination = destination
-    }
 }
