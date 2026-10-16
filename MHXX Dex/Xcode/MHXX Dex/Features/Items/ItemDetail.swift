@@ -257,7 +257,7 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
                 WHERE A.Itm_ID = ? ORDER BY A.ID
                 """
         case .decoration: return """
-            SELECT A.Jew_ID, B.Itm_ID, C.\(name("Itm_Name_")) AS Jew_Name, Qty
+            SELECT A.Jew_ID, B.Itm_ID, C.\(name("Itm_Name_")) AS Jew_Name, Qty, \(Decoration.recipeColumns("B"))
             FROM DB_ItmtoJew AS A
             JOIN DB_Jew AS B ON A.Jew_ID = B.Jew_ID
             JOIN ID_Itm_Name AS C ON B.Itm_ID = C.Itm_ID
@@ -346,7 +346,7 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
             .number(try row.int("Qty")),
         ]
         case .decoration: [
-            .icon(Self.itemIcon(try row.int("Itm_ID")), try row.string("Jew_Name")),
+            .icon(Self.itemIcon(try row.int("Itm_ID")), Decoration.displayName(try row.string("Jew_Name"), recipe: try Decoration.recipe(in: row))),
             .number(try row.int("Qty")),
         ]
         case .kinsect: [

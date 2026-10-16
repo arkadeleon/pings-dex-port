@@ -547,9 +547,39 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
     - Its set showed 5 pieces with the total "Def. 65–190 · Fire +20 · Water −20 · … ".
     - The filter popover showed the icon checkboxes and the skill tree pop-ups.
 
-#### Phase 12: Skills and decorations [1–2 d]
-- Skill trees (search over tree, skill names and descriptions) with skills, decorations and armor. Decorations with all 275 recipes, slot filter and materials.
-- **Done when:** Appendix A's Phase 13 and 14 checks pass, and the links between armor, skill trees, decorations and items resolve both ways.
+#### Phase 12: Skills and decorations [1–2 d] ✅ done 2026-10-16
+- **Exe facts:**
+  - **Form `e`:**
+    - **List:** a grid of every skill (`DB_Skl` with skill, tree and description names), with no `ORDER BY`, so in `Skl_ID` order. Columns: #, Skill, Skill Tree, Pt. (`+0;-0;-`), Description.
+    - **Search:** `LIKE` over the skill name, tree name and description.
+    - **On selection:** the tree's armor and decorations fill two grids (u1704.sql lines 46 and 49): Pt., icon, name, Slot (`0;-0;-`), and Def. for armor.
+  - **Form `j`:**
+    - **List:** all 275 `DB_Jew` rows, ordered by `Jew_ID`. Columns: #, decoration, Slot, Buy Px (`#,##0;--;--`), and Skill Tree A/B with points (`+0;-0;-`).
+    - **Search:** `LIKE` over the name and both tree names.
+    - **No filter.**
+    - **Clicks:** the name opens the item, and the trees open form `e`.
+  - **Recipes:** 33 decorations have two recipes (two `Jew_ID`s with one `Itm_ID`), which the exe lists with the same name.
+- `Window/EntryDetailViewController`: the detail pane every module repeated, as a reusable controller. It shows a header (icon, title, badges), stats and titled `DetailTable`s from `DetailSectionSpec`s; a module supplies a `load` closure that returns an `EntryDetail`. It loads, reloads on a language change, hides empty sections, and keeps the scroll position for the same entry. Skills and Decorations use it; later modules can too.
+- `Features/Skills/`:
+  - `SkillTree`: a tree with its skills, from form `e`'s query.
+  - **List:** the port lists the 205 **trees**, since armor and decorations link to trees, with a column of each tree's skills. Its search keeps form `e`'s scope: the tree name, or any skill's name or description.
+  - **Detail:** the tree's skills (name, Pt., description), then decorations (→ Decorations) and armor (→ Armor), as lines 49 and 46.
+- `Features/Decorations/`:
+  - `Decoration`: form `j`'s list. A decoration with two recipes is marked "(Recipe n)" in the list, in the skill tree's decorations, and in the item detail's Used for Decorations (`Decoration.recipeColumns`).
+  - **Filters:** a Slot filter, which the exe lacks, and form `j`'s search scope.
+  - **Detail:** Slot and Buy Px, a Recipe n badge, the decoration item (→ Item), skill trees (→ Skills) and materials (line 55, → Item).
+- **Done when:** ✅ the macOS build is clean.
+  - A driver checked English and Japanese, with 0 mismatches:
+    - All 205 trees' skills matched form `e`'s query in its own order: 654 skill rows.
+    - Every tree's decorations and armor matched lines 49 and 46: 30,440 detail rows.
+    - 9 search terms found the same trees as form `e`'s `LIKE`.
+    - All 275 decorations matched form `j`'s query (550 rows), and their materials matched line 55 (1,450 rows).
+  - **Links both ways:** each of 14,893 armor → tree and decoration → tree links resolves, and the tree lists that armor or decoration back. Every item detail decoration row resolves to a decoration.
+  - **Appendix A's samples:** Poison, Stun, Hearing, Blunt and Lasting Pwr give 768 rows, and decorations 1, 2, 3, 100 and 275 give 18 rows, as before.
+  - In the running app (game data in Simplified Chinese):
+    - 毒 listed its two skills, 9 decorations with recipe numbers, and its armor.
+    - 耐毒珠【2】 (Recipe 2) showed its item, skills and materials.
+    - Double-clicking its 毒 row opened the tree, with Back enabled.
 
 #### Phase 13: Quests, list and filters [2 d]
 - Columns for board icon, name, level, location and Key/Urgent; filter popover with the exe's 7 icon checkboxes, Talk, Key and the 4 checkbox + pop-up pairs; search over names and goals.
