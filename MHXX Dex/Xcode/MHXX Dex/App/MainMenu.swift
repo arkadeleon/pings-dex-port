@@ -12,6 +12,8 @@ import AppKit
 @objc protocol DexActions {
     func newWindow(_ sender: Any?)
     func showSettingsWindow(_ sender: Any?)
+    /// Sets the game data language to the sender's tag, a `GameLanguage` raw value.
+    func selectGameLanguage(_ sender: NSMenuItem)
     func goBack(_ sender: Any?)
     func goForward(_ sender: Any?)
 }
@@ -93,6 +95,15 @@ enum MainMenu {
         menu.addItem(item(String(localized: "Customize Toolbar…"), #selector(NSWindow.runToolbarCustomizationPalette(_:))))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Show Sidebar"), #selector(NSSplitViewController.toggleSidebar(_:)), "s", [.command, .control]))
+        menu.addItem(.separator())
+
+        let languages = NSMenu(title: String(localized: "Game Data Language"))
+        for language in GameLanguage.allCases {
+            languages.addItem(item(language.nativeName, #selector(DexActions.selectGameLanguage(_:)), tag: language.rawValue))
+        }
+        let languagesItem = NSMenuItem(title: languages.title, action: nil, keyEquivalent: "")
+        languagesItem.submenu = languages
+        menu.addItem(languagesItem)
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Enter Full Screen"), #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]))
         return menu

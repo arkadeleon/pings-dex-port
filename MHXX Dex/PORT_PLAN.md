@@ -202,11 +202,24 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - ⌘W closes only the tab.
   - ⌘Q quits with two windows open.
 
-#### Phase 2: Data layer and settings [1–2 d]
-- `Database` (decision 10), typed row decoding and `GameLanguage` (column suffixes `_0`…`_8`, system-language default).
-- `AppSettings` (`@Observable`, `UserDefaults`): game language, Hide Empty Panels, Sort Filter Lists Alphabetically.
-- Settings window and the View ▸ Game Data Language submenu with a checkmark.
-- **Done when:** a driver repeats the checks of Appendix A's Phase 3 (84 tables, item 1 in all 9 languages, errors for bad SQL), and a language picked in the menu shows in Settings and survives relaunch.
+#### Phase 2: Data layer and settings [1–2 d] ✅ done 2026-10-16
+- `Data/Database.swift`: an `actor` over the system `SQLite3`, so queries run off the main thread on one serial connection.
+  - Opens the file read-only and immutable (`?immutable=1`, no locking) and caches prepared statements by SQL text (`SQLITE_PREPARE_PERSISTENT`).
+  - API: `rows(_:_:)`, `fetch(_:_:_:)` and `fetchFirst(_:_:_:)`, all `throws(DatabaseError)`.
+  - `Database.game` opens the bundled `mhxx.sqlite` once, for every window, as a `Result`.
+  - `DatabaseError` is a `LocalizedError`, so the standard error alert can present it.
+- `Data/Row.swift`: `Row` reads columns by name and converts storage classes only when nothing is lost (REAL `Affinity`, TEXT `Qty` such as `"2 ~ 4"`). `Row.Columns` is shared by a result's rows, and models adopt `RowDecodable`. `Data/SQLValue.swift` holds the five storage classes.
+- `Data/GameLanguage.swift`: 9 cases whose raw values are the column suffixes, `column(_:)`, `nativeName`, and `preferred(from:)`. Chinese is decided by script, else by region (TW/HK/MO → Traditional).
+- `App/AppSettings.swift` (`@Observable`, shared): `gameLanguage` (defaults to the system language), `hidesEmptySections` (default on) and `sortsFilterOptionsByName`, each saved to `UserDefaults` when set.
+- `App/SettingsWindowController.swift`: a toolbar-style `NSTabViewController` with one General pane.
+  - The pane is an `NSGridView`: a game data language pop-up with a note that the interface follows the system language, then the two display checkboxes.
+  - The checkboxes use the exe's own strings (`HideEmptyPanels`, `SortFilterListsAlphabetically`), so they're translated in all 9 languages.
+  - The pane reads the settings in `viewWillLayout()`, so it follows changes made elsewhere.
+  - The pane sets its `title` (the tab view controller shows it as the window title) and its size to its fitting size (otherwise the grid stretches to fill the window).
+- Menus: View ▸ Game Data Language lists the 9 languages by native name (`selectGameLanguage:`, tag = raw value). `AppDelegate` handles it and Settings… (`showSettingsWindow:`), and sets the checkmark in `validateMenuItem(_:)`.
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver compiled in strict Swift 6 mode passed 15 checks: 84 tables; 42/42 localized columns with all 9 languages; item 1 named in all 9 languages; 2,921 items decode; a cached statement repeats its rows; REAL and TEXT conversions; `.prepare`, `.bind`, `.missingColumn`, `.typeMismatch` and `.open` errors; 12 locale identifiers; and the English fallback.
+  - In the running app, choosing 日本語 from the View menu while Settings was open updated its pop-up at once. This confirms AppKit's observation tracking re-ran `viewWillLayout()`. The language and an unchecked Hide Empty Panels were saved and came back after relaunch.
 
 #### Phase 3: Main window and navigation [1–2 d]
 - `MainWindowController`: three-item split view, sidebar (21 modules, 3 groups, `Module_*` icons), placeholder list and detail.

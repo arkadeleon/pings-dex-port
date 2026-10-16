@@ -25,6 +25,9 @@
     "Delete" : {
 
     },
+    "Display:" : {
+
+    },
     "Edit" : {
 
     },
@@ -41,6 +44,15 @@
 
     },
     "Forward" : {
+
+    },
+    "Game Data Language" : {
+
+    },
+    "Game Data Language:" : {
+
+    },
+    "General" : {
 
     },
     "Go" : {
@@ -91,7 +103,13 @@
     "Show Toolbar" : {
 
     },
+    "The game data couldn’t be read." : {
+
+    },
     "Undo" : {
+
+    },
+    "Used for the names of items, monsters, quests and other game data. The interface follows the system language." : {
 
     },
     "View" : {

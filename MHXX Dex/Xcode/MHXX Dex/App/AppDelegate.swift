@@ -8,9 +8,13 @@
 import AppKit
 
 @main
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
+    private let settings = AppSettings.shared
+
     /// The open main windows. A window controller is released when its window closes.
     private var windowControllers: [MainWindowController] = []
+
+    private lazy var settingsWindowController = SettingsWindowController(settings: settings)
 
     /// Starts the app without a main nib: the menu and windows are built in code.
     static func main() {
@@ -69,5 +73,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// File ▸ New Window.
     @objc func newWindow(_ sender: Any?) {
         openWindow(tabbedWith: nil)
+    }
+
+    // MARK: Settings
+
+    /// MHXX Dex ▸ Settings… (⌘,).
+    @objc func showSettingsWindow(_ sender: Any?) {
+        settingsWindowController.showWindow(sender)
+    }
+
+    /// View ▸ Game Data Language ▸ a language.
+    @objc func selectGameLanguage(_ sender: NSMenuItem) {
+        if let language = GameLanguage(rawValue: sender.tag) {
+            settings.gameLanguage = language
+        }
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(selectGameLanguage(_:)) {
+            menuItem.state = menuItem.tag == settings.gameLanguage.rawValue ? .on : .off
+        }
+        return true
     }
 }
