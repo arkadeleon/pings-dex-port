@@ -20,7 +20,7 @@ final class MonsterModuleController: ModuleController {
             table: ListTable<Monster>(
                 autosaveName: "MonsterList",
                 columns: [
-                    .number("Number", title: "#", width: 40, \.id),
+                    .identifier("Number", \.id),
                     .text("Name", title: String(localized: "Monster", table: "Dex"), width: 200, isHideable: false, icon: \.iconName, \.name),
                 ],
                 id: \.id

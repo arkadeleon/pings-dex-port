@@ -9,7 +9,7 @@ import AppKit
 
 /// A row's context menu: Open in New Tab and Open in New Window when the row leads somewhere,
 /// then Copy.
-func makeRowMenu(opening destination: Destination?, copyingFrom tableView: DexTableView) -> NSMenu {
+func makeRowMenu(opening destination: Destination?, copyingFrom tableView: some RowCommands) -> NSMenu {
     let menu = NSMenu()
     if let destination {
         for (title, action) in [
@@ -22,7 +22,7 @@ func makeRowMenu(opening destination: Destination?, copyingFrom tableView: DexTa
         }
         menu.addItem(.separator())
     }
-    let copy = NSMenuItem(title: String(localized: "Copy"), action: #selector(DexTableView.copy(_:)), keyEquivalent: "")
+    let copy = NSMenuItem(title: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "")
     copy.target = tableView
     menu.addItem(copy)
     return menu

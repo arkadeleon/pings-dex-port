@@ -29,6 +29,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
 
     private weak var searchItem: NSSearchToolbarItem?
     private weak var filterItem: NSToolbarItem?
+    private weak var accessoryItem: NSToolbarItem?
     private var observationTasks: [Task<Void, Never>] = []
 
     init(destination: Destination = Destination(module: .monster)) {
@@ -115,6 +116,20 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             searchField.stringValue = controller.listState?.searchText ?? ""
             searchField.isEnabled = controller.listState != nil
         }
+        if let accessoryItem {
+            showAccessory(controller.toolbarAccessory, in: accessoryItem)
+        }
+    }
+
+    /// Puts the module's own control in the toolbar, or hides the item when it has none.
+    private func showAccessory(_ accessory: ToolbarAccessory?, in item: NSToolbarItem) {
+        item.view = accessory?.view
+        item.label = accessory?.label ?? ""
+        item.toolTip = accessory?.label
+        let menuItem = NSMenuItem(title: accessory?.label ?? "", action: nil, keyEquivalent: "")
+        menuItem.submenu = accessory?.menu
+        item.menuFormRepresentation = menuItem
+        item.isHidden = accessory == nil
     }
 
     // MARK: Actions
@@ -215,14 +230,15 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     private static let backItem = NSToolbarItem.Identifier("Back")
     private static let forwardItem = NSToolbarItem.Identifier("Forward")
     private static let filterItemIdentifier = NSToolbarItem.Identifier("Filter")
+    private static let accessoryItemIdentifier = NSToolbarItem.Identifier("ModuleAccessory")
     private static let searchItemIdentifier = NSToolbarItem.Identifier("Search")
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.toggleSidebar, .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, .flexibleSpace, Self.filterItemIdentifier, Self.searchItemIdentifier]
+        [.toggleSidebar, .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, .flexibleSpace, Self.accessoryItemIdentifier, Self.filterItemIdentifier, Self.searchItemIdentifier]
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.toggleSidebar, .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, Self.filterItemIdentifier, Self.searchItemIdentifier, .space, .flexibleSpace]
+        [.toggleSidebar, .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, Self.accessoryItemIdentifier, Self.filterItemIdentifier, Self.searchItemIdentifier, .space, .flexibleSpace]
     }
 
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
@@ -235,6 +251,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             let item = button(itemIdentifier, label: String(localized: "Filter", table: "Dex"), symbol: "line.3.horizontal.decrease", action: #selector(showFilter(_:)), isNavigational: false)
             if flag {
                 filterItem = item
+            }
+            return item
+        case Self.accessoryItemIdentifier:
+            let item = NSToolbarItem(itemIdentifier: itemIdentifier)
+            item.paletteLabel = String(localized: "Module Options")
+            showAccessory(flag ? currentController?.toolbarAccessory : nil, in: item)
+            if flag {
+                accessoryItem = item
             }
             return item
         case Self.searchItemIdentifier:

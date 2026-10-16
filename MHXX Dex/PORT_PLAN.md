@@ -374,10 +374,53 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
     - Double-clicking 火龙的厚鳞 opened the item and selected it in the list, with Back enabled. The item's Monster Drops agreed (G级, body carve, 38%).
 - **Open:** six deviant segments take about 520 pt. A detail pane narrower than that clips the control; revisit it with the layout work in Phase 26.
 
-#### Phase 8: Weapons, tree and list [2 d]
-- Weapon class as an icon segmented control in the toolbar; multi-column `NSOutlineView` from `WeaponTree.json`; name search; flat table while filtering.
-- Common filters: rarity, Sp.Atk, slots, fully upgraded.
-- **Done when:** every weapon of all 14 classes appears exactly once, with child counts equal to `DB_Wpn.Child`.
+#### Phase 8: Weapons, tree and list [2 d] ✅ done 2026-10-16
+- **Exe facts** (form `t`, disassembled with the scratchpad CIL reader):
+  - **Layout:** the form shows the upgrade `TreeView` and a grid side by side, and keeps their selections in sync (`ᜀ`/`ᜇ`). The grid title is "Weapon (shown / total)".
+  - **List query** (`ᜃ`): `… FROM (SELECT * FROM DB_Wpn WHERE Wpn_Type_ID = n` + filter clauses + `) AS A`, then 12 lookup joins and `ORDER BY A.Wpn_ID`. Its filters are:
+    - Sp.Atk boxes: `AND (Wpn_Type_ID = 0 [OR SpAtk1_ID = 0] OR (SpAtk1_ID = n OR SpAtk2_ID = n)… [OR (SpAtk1_ID = -1)])`. "No Sp.Atk" matches only `SpAtk1_ID = -1`.
+    - Fully Upgraded: `AND Child = 0`.
+    - Horn notes, plus the class combo (shell type, phial, ammo, arc shot) as a joined `M` subquery. Both are Phase 10.
+    - The name `LIKE`.
+    - **There are no rarity or slot filters.**
+  - **Grid columns** (`ᜄ`): #, icon (`Wpn_<class><Rare>`), Weapon, Rare, Attack (`#,##0;----`), Sp.Atk, Affinity (`0%;-0%;-`), Def. (`+0;-0;-`), Slot (`0;-0;-`), the class columns (shown per class by `ᜂ`), Prod. Px, Upgr. Px (`#,##0;----`) and Sharpness.
+  - **Sp.Atk text:** the data layer fills it as `ID_Wpn_SpAtk` name + " " + points, adding "; " and the second element when there is one.
+  - **Root order:** `ᜀ(int)` adds each class's roots in **`Wpn_ID` order**, for all 14 classes. This closes Appendix A Phase 9's open point.
+- Shared:
+  - `TableColumnSet<Row>`: the column setup, cells, type-select, copy text and stable sort, taken out of `ListTable` and shared with `OutlineTable`.
+  - `OutlineTable<Row>`: a multi-column `NSOutlineView`.
+    - Sorting orders each row's children. `setFilter(isFlat:isIncluded:)` lists matching rows flat while searching or filtering.
+    - Expanded rows are kept by ID across reloads, language changes and flat listing. `select(id:)` expands the rows above.
+    - The disclosure triangles sit in the name column, and Option-click expands everything below.
+    - The indent per level is 12 pt.
+  - `RowCommands`: Copy, Return and double-click to open, and the row menu, shared by `DexTableView` and the new `DexOutlineView`.
+  - `ModuleController.toolbarAccessory`: a module's own toolbar control, with a menu for when the toolbar overflows. It is hidden for other modules.
+  - `FilterGroup.Kind.toggle`: a single checkbox, off by default.
+  - Filter popover fixes:
+    - Option icons go in the checkbox title, because an image replaced the box.
+    - A one-row group no longer gets a padding column that spread it apart.
+  - `TableColumnSpec.identifier` (# columns without grouping separators, used by Monsters too) and `.formattedNumber`. `NumberText.percentOrDash` and `signedOrDash` implement the exe's affinity and defense formats.
+- `Features/Weapons/`:
+  - `WeaponType`: the 14 classes, with app-string names and `Wpn_tt01` icons.
+  - `Weapon`: list stats from one query over all 10,911 weapons. `WeaponTree.upgrades` comes from `WeaponTree.json`.
+  - `WeaponFilters`: Sp.Atk (9 elements and statuses, plus No Sp.Atk), Rare and Slot (both beyond the exe, as this plan asked), and Fully Upgraded.
+  - `WeaponListViewController`:
+    - The class picker is an icon `NSSegmentedControl` in the toolbar, with a class menu for overflow.
+    - Each class has its own outline, made on first visit, with its own autosaved column layout; Phase 10 adds the class columns.
+    - Picking a class clears the selection. A link to a weapon switches to its class and reveals it.
+  - `WeaponDetailViewController`: a basic pane (icon, name, rarity and class badges, list stats) until Phase 9.
+- **Done when:** ✅ the macOS build is clean.
+  - A driver built real `OutlineTable`s from the port's code:
+    - All 10,911 weapons appear exactly once across the 14 class trees.
+    - Every weapon's child count equals `DB_Wpn.Child`.
+    - The roots are in the exe's order.
+  - Against the exe's literal list query, in English and Japanese: 21,822 rows matched on ID, name, Child, Rare, Attack, Sp.Atk text, Affinity, Def., Slot and both prices.
+  - 420 Sp.Atk × Fully Upgraded combinations (7 fixed and 8 random Sp.Atk sets per class) returned the same weapons, in the same order, as the exe's SQL. 448 queries, 0 mismatches.
+  - In the running app (game data in Simplified Chinese):
+    - The Great Sword roots appeared in ID order. Option-→ expanded a line down to Lv.11, and the detail followed the selection.
+    - Double-clicking 骨号角 - Lv.6 under item 216 (青菇)'s Used for Weapons switched the picker to Hunting Horn, expanded the line and selected it.
+    - Fully Upgraded listed the fully upgraded great swords flat (11, 19, 27 …) and tinted the filter button.
+- **Open:** the 14-segment picker takes room from the toolbar, so the search field collapses to its button at the default window width. ⌘F still opens it. Revisit in Phase 26.
 
 #### Phase 9: Weapons, detail [2 d]
 - Stats, sharpness with a Handicraft segment, upgrade from/to, produce and upgrade materials, class specifics, ammo and coatings, melodies.
@@ -630,7 +673,7 @@ Kept for its findings about the exe, the decoded codes and the verification resu
   - Selection is stored in `AppModel.selectedWeaponID`; the detail view comes in Phase 10.
 - **Open:**
   - Element values are shown raw from the DB (e.g. 20), not ×10 the way the game displays them. Check against the exe's grid format in Phase 10.
-  - The order in which the exe adds root nodes wasn't traced; this port uses `Wpn_ID` order.
+  - The order in which the exe adds root nodes wasn't traced; this port uses `Wpn_ID` order. *(Traced in the AppKit port's Phase 8: the exe uses `Wpn_ID` order too.)*
   - Each "Lv.n" is its own tree level, as in the exe, so long lines nest deeply. Consider flattening in Phase 29 (iPhone layout).
 - **Done when:** ✅ the macOS build is clean.
   - A driver walked all 14 classes. Every weapon was reached exactly once with child counts matching `Child`.

@@ -31,32 +31,47 @@ final class FilterViewController: NSViewController {
     override func loadView() {
         var rows: [[NSView]] = []
         for (groupIndex, group) in groups.enumerated() {
-            let title = NSTextField(labelWithString: group.title + ":")
+            let title: NSView = group.kind == .toggle ? NSGridCell.emptyContentView : NSTextField(labelWithString: group.title + ":")
             var options = group.options
             if group.sortsByName, settings.sortsFilterOptionsByName {
                 options.sort { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
             }
 
             switch group.kind {
+            case .toggle:
+                let button = NSButton(checkboxWithTitle: group.title, target: self, action: #selector(toggleOption(_:)))
+                button.tag = groupIndex
+                checkboxes.append(options.prefix(1).map { (button: button, value: $0.value) })
+                popUps.append(nil)
+                rows.append([title, button])
+
             case .checkboxes:
                 let buttons = options.map { option in
                     let button = NSButton(checkboxWithTitle: option.title, target: self, action: #selector(toggleOption(_:)))
                     button.tag = groupIndex
-                    if let iconName = option.iconName {
-                        button.image = NSImage(named: iconName)
-                        button.imagePosition = .imageLeading
+                    // An image would replace the checkbox, so the icon goes in the title.
+                    if let image = option.iconName.flatMap(NSImage.pixelArt(named:)) {
+                        let attachment = NSTextAttachment()
+                        attachment.image = image
+                        attachment.bounds = NSRect(x: 0, y: -3, width: image.size.width, height: image.size.height)
+                        let title = NSMutableAttributedString(attachment: attachment)
+                        title.append(NSAttributedString(string: " " + option.title, attributes: [.font: button.font ?? .systemFont(ofSize: NSFont.systemFontSize)]))
+                        button.attributedTitle = title
                     }
                     return (button: button, value: option.value)
                 }
                 checkboxes.append(buttons)
                 popUps.append(nil)
 
-                let grid = NSGridView(numberOfColumns: Self.checkboxesPerRow, rows: 0)
+                // A group that fits on one row gets only its own columns; an empty padding column
+                // would take the spare width and push the options apart.
+                let columnCount = min(buttons.count, Self.checkboxesPerRow)
+                let grid = NSGridView(numberOfColumns: columnCount, rows: 0)
                 grid.columnSpacing = 12
                 grid.rowSpacing = 6
-                for start in stride(from: 0, to: buttons.count, by: Self.checkboxesPerRow) {
-                    let slice = buttons[start..<min(start + Self.checkboxesPerRow, buttons.count)].map { $0.button as NSView }
-                    grid.addRow(with: slice + Array(repeating: NSGridCell.emptyContentView, count: Self.checkboxesPerRow - slice.count))
+                for start in stride(from: 0, to: buttons.count, by: columnCount) {
+                    let slice = buttons[start..<min(start + columnCount, buttons.count)].map { $0.button as NSView }
+                    grid.addRow(with: slice + Array(repeating: NSGridCell.emptyContentView, count: columnCount - slice.count))
                 }
                 rows.append([title, grid])
 
@@ -68,7 +83,7 @@ final class FilterViewController: NSViewController {
                 for option in options {
                     popUp.addItem(withTitle: option.title)
                     popUp.lastItem?.tag = option.value
-                    popUp.lastItem?.image = option.iconName.flatMap(NSImage.init(named:))
+                    popUp.lastItem?.image = option.iconName.flatMap(NSImage.pixelArt(named:))
                 }
                 popUp.tag = groupIndex
                 popUp.target = self

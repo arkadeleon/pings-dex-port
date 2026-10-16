@@ -23,6 +23,9 @@ final class FilterGroup {
         case checkboxes
         /// One option or "All" (the default), like the exe's checkbox + combo box pairs.
         case popUp
+        /// A single checkbox, off by default, such as the exe's Fully Upgraded. While it's on,
+        /// a row must match its one option.
+        case toggle
     }
 
     let title: String
@@ -46,14 +49,14 @@ final class FilterGroup {
     var isActive: Bool {
         switch kind {
         case .checkboxes: selection.count != options.count
-        case .popUp: !selection.isEmpty
+        case .popUp, .toggle: !selection.isEmpty
         }
     }
 
     func matches(_ value: Int) -> Bool {
         switch kind {
         case .checkboxes: selection.contains(value)
-        case .popUp: selection.isEmpty || selection.contains(value)
+        case .popUp, .toggle: selection.isEmpty || selection.contains(value)
         }
     }
 

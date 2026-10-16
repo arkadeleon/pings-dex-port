@@ -36,14 +36,9 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
     /// The rows in source order, as loaded.
     private(set) var sourceRows: [Row] = []
 
-    private let columns: [TableColumnSpec<Row>]
+    private let columns: TableColumnSet<Row>
     /// A row's database ID.
     let id: (Row) -> Int
-    /// The name column: the one that can't be hidden, or else the first. Type-select matches
-    /// it, and in a fitted table it takes the spare width, wherever it sits, such as after a
-    /// leading # column.
-    private let nameColumn: TableColumnSpec<Row>?
-    private var columnMenu: ColumnMenu?
     /// True while the table's selection is being set in code, so it isn't reported back.
     private var isSelectingInCode = false
 
@@ -52,30 +47,13 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
     ///   - id: The row's database ID, used to keep the selection while rows change.
     ///   - fitsRows: Sizes the table to its rows instead of scrolling, for detail panes.
     init(autosaveName: String, columns: [TableColumnSpec<Row>], id: @escaping (Row) -> Int, fitsRows: Bool = false) {
-        self.columns = columns
+        self.columns = TableColumnSet(columns)
         self.id = id
-        nameColumn = columns.first { !$0.isHideable } ?? columns.first
         let fittedScrollView = fitsRows ? FittedScrollView() : nil
-        fittedScrollView?.flexibleColumn = nameColumn.map { NSUserInterfaceItemIdentifier($0.id) }
+        fittedScrollView?.flexibleColumn = self.columns.nameColumn.map { NSUserInterfaceItemIdentifier($0.id) }
         scrollView = fittedScrollView ?? NSScrollView()
         super.init()
 
-        for spec in columns {
-            let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(spec.id))
-            column.title = spec.title
-            column.headerCell.alignment = spec.alignment
-            if let headerIcon = spec.headerIcon, let image = NSImage.pixelArt(named: headerIcon) {
-                column.headerCell.attributedStringValue = Self.headerTitle(image, alignment: spec.alignment)
-                column.headerCell.setAccessibilityLabel(spec.title)
-                column.headerToolTip = spec.title
-            }
-            column.width = spec.width
-            column.minWidth = spec.minWidth
-            if spec.areInIncreasingOrder != nil {
-                column.sortDescriptorPrototype = NSSortDescriptor(key: spec.id, ascending: true)
-            }
-            tableView.addTableColumn(column)
-        }
         tableView.style = .fullWidth
         tableView.usesAlternatingRowBackgroundColors = true
         tableView.allowsMultipleSelection = true
@@ -86,14 +64,7 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         tableView.delegate = self
         tableView.setDraggingSourceOperationMask(.copy, forLocal: false)
         tableView.textForRows = { [unowned self] indexes in text(for: indexes) }
-
-        // Restoring the autosaved layout and sort needs the columns in place first.
-        tableView.autosaveName = autosaveName
-        tableView.autosaveTableColumns = true
-
-        let fixed = Set(columns.filter { !$0.isHideable }.map { NSUserInterfaceItemIdentifier($0.id) })
-        let titles = Dictionary(uniqueKeysWithValues: columns.map { (NSUserInterfaceItemIdentifier($0.id), $0.title) })
-        columnMenu = ColumnMenu(tableView: tableView, fixedColumns: fixed, titles: titles)
+        self.columns.install(in: tableView, autosaveName: autosaveName)
 
         scrollView.documentView = tableView
         if fitsRows {
@@ -103,19 +74,6 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
             scrollView.hasHorizontalScroller = true
             scrollView.autohidesScrollers = true
         }
-    }
-
-    /// A header showing `image` in place of text.
-    private static func headerTitle(_ image: NSImage, alignment: NSTextAlignment) -> NSAttributedString {
-        let attachment = NSTextAttachment()
-        attachment.image = image
-        // Centered on the header's text line.
-        attachment.bounds = NSRect(x: 0, y: -3, width: image.size.width, height: image.size.height)
-        let title = NSMutableAttributedString(attachment: attachment)
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = alignment
-        title.addAttribute(.paragraphStyle, value: paragraphStyle, range: NSRange(location: 0, length: title.length))
-        return title
     }
 
     /// Replaces the rows, keeping the selected row when it's still there.
@@ -155,22 +113,10 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
 
     private func refresh() {
         let selectedIDs = Set(tableView.selectedRowIndexes.compactMap { rows.indices.contains($0) ? id(rows[$0]) : nil })
-        rows = sorted(sourceRows.filter(isIncluded))
+        rows = columns.sorted(sourceRows.filter(isIncluded), by: tableView.sortDescriptors) { $0 }
         tableView.reloadData()
         scrollView.invalidateIntrinsicContentSize()
         setSelection(IndexSet(rows.indices.filter { selectedIDs.contains(id(rows[$0])) }))
-    }
-
-    private func sorted(_ rows: [Row]) -> [Row] {
-        guard let descriptor = tableView.sortDescriptors.first,
-              let spec = columns.first(where: { $0.id == descriptor.key }),
-              let areInIncreasingOrder = spec.areInIncreasingOrder else { return rows }
-        // Ties keep source order, so equal values stay in game order.
-        return rows.enumerated().sorted { a, b in
-            if areInIncreasingOrder(a.element, b.element) { return descriptor.ascending }
-            if areInIncreasingOrder(b.element, a.element) { return !descriptor.ascending }
-            return a.offset < b.offset
-        }.map(\.element)
     }
 
     private func setSelection(_ indexes: IndexSet) {
@@ -183,12 +129,7 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
 
     /// The visible columns' text for the given rows, tab-separated, one line per row.
     private func text(for indexes: IndexSet) -> String {
-        let visible = tableView.tableColumns.filter { !$0.isHidden }.compactMap { column in
-            columns.first { $0.id == column.identifier.rawValue }
-        }
-        return indexes.filter { rows.indices.contains($0) }.map { index in
-            visible.map { $0.cell(rows[index]).text }.joined(separator: "\t")
-        }.joined(separator: "\n")
+        columns.text(for: indexes.filter { rows.indices.contains($0) }.map { rows[$0] }, in: tableView)
     }
 
     // MARK: NSTableViewDataSource
@@ -211,28 +152,11 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
     // MARK: NSTableViewDelegate
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        guard let tableColumn, let spec = columns.first(where: { $0.id == tableColumn.identifier.rawValue }) else { return nil }
-        let cell: TableCellView
-        switch spec.cell(rows[row]) {
-        case .text(let text):
-            cell = tableView.makeView(withIdentifier: TableCellView.textIdentifier, owner: nil) as? TableCellView ?? TableCellView(hasIcon: false)
-            cell.textField?.stringValue = text
-        case .icon(let name, let text):
-            cell = tableView.makeView(withIdentifier: TableCellView.iconIdentifier, owner: nil) as? TableCellView ?? TableCellView(hasIcon: true)
-            cell.icon = NSImage(named: name)
-            cell.textField?.stringValue = text
-        }
-        cell.textField?.alignment = spec.alignment
-        cell.isMonospacedDigits = spec.isMonospacedDigits
-        cell.style = spec.style?(rows[row])
-        cell.followLink = linkAction?(rows[row], spec.id)
-        return cell
+        columns.makeView(for: rows[row], in: tableColumn, of: tableView, followLink: linkAction)
     }
 
     func tableView(_ tableView: NSTableView, typeSelectStringFor tableColumn: NSTableColumn?, row: Int) -> String? {
-        // Type-select matches the name column, whatever column was clicked.
-        guard let nameColumn, tableColumn?.identifier.rawValue == nameColumn.id else { return nil }
-        return nameColumn.cell(rows[row]).text
+        columns.typeSelectString(for: rows[row], in: tableColumn)
     }
 
     func tableViewColumnDidResize(_ notification: Notification) {

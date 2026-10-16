@@ -15,6 +15,20 @@ protocol ModuleController: AnyObject {
     var detailViewController: NSViewController { get }
     /// The list's search and filter, or `nil` when the module has neither.
     var listState: ListState? { get }
+    /// A control the window's toolbar shows for this module, such as the weapon class.
+    var toolbarAccessory: ToolbarAccessory? { get }
+}
+
+extension ModuleController {
+    var toolbarAccessory: ToolbarAccessory? { nil }
+}
+
+/// A module's own toolbar control, with a menu that stands in for it when the toolbar is too
+/// narrow to show it.
+struct ToolbarAccessory {
+    let view: NSView
+    let label: String
+    let menu: NSMenu
 }
 
 /// A list's search text and filter groups, driven by the window's toolbar.
@@ -44,6 +58,7 @@ func makeModuleController(for module: Module, navigator: Navigator) -> ModuleCon
     switch module {
     case .item: ItemModuleController(navigator: navigator)
     case .monster: MonsterModuleController(navigator: navigator)
+    case .weapon: WeaponModuleController(navigator: navigator)
     default: PlaceholderModuleController(module: module)
     }
 }

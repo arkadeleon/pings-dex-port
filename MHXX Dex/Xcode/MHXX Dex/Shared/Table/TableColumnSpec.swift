@@ -104,10 +104,44 @@ extension TableColumnSpec {
     }
 }
 
+extension TableColumnSpec {
+    /// A right-aligned database ID, such as the exe's # column, without grouping separators.
+    static func identifier(_ id: String, title: String = "#", width: CGFloat = 40, _ value: @escaping (Row) -> Int) -> TableColumnSpec {
+        formattedNumber(id, title: title, width: width, value: { Double(value($0)) }, text: { String(value($0)) })
+    }
+
+    /// A right-aligned number column whose text is formatted, such as a percentage, and which
+    /// sorts by value.
+    static func formattedNumber(_ id: String, title: String, width: CGFloat = 70, value: @escaping (Row) -> Double, text: @escaping (Row) -> String) -> TableColumnSpec {
+        TableColumnSpec(
+            id: id,
+            title: title,
+            width: width,
+            alignment: .right,
+            isMonospacedDigits: true,
+            cell: { .text(text($0)) },
+            areInIncreasingOrder: { value($0) < value($1) }
+        )
+    }
+}
+
 /// Number formats shared by tables and detail panes.
 enum NumberText {
     /// `1,000`, with 0 shown as an en dash, as the exe's `#,##0;-#,##0;-` grids blank zeros.
     static func dashForZero(_ value: Int) -> String {
         value == 0 ? "–" : value.formatted()
+    }
+
+    /// A 0–1 fraction as a whole percentage with its sign, such as `15%` or `-30%`, and 0 as
+    /// an en dash, as the exe's `0%;-0%;-` format shows affinity.
+    static func percentOrDash(_ fraction: Double) -> String {
+        let percent = Int((fraction * 100).rounded())
+        return percent == 0 ? "–" : "\(percent)%"
+    }
+
+    /// A number with its sign, such as `+5` or `-5`, and 0 as an en dash, as the exe's
+    /// `+0;-0;-` format shows defense.
+    static func signedOrDash(_ value: Int) -> String {
+        value == 0 ? "–" : value.formatted(.number.sign(strategy: .always()))
     }
 }
