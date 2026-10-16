@@ -459,9 +459,48 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
     - A light bowgun showed reload, recoil and deviation, no gauge, and Load Info with Rapid Fire 3 and Wait 小 for 碎石弹.
     - A bow showed its arc shot, shot types 1–4 and coatings.
 
-#### Phase 10: Weapons, class filters [1–2 d]
-- Horn notes, gunlance shell type, switch axe and charge blade phials, bowgun ammo (1–2 types, optional special fire) and bow arc shot, from Appendix A's Review.
-- **Done when:** each filter's results equal the exe's literal SQL for 3 choices.
+#### Phase 10: Weapons, class filters [1–2 d] ✅ done 2026-10-16
+- **Exe facts** (form `t`'s query builder `ᜃ` and class setup `ᜂ`):
+  - **Horn notes:** a note box adds `AND (HHNote1_ID = n OR HHNote2_ID = n OR HHNote3_ID = n)`, so every checked note must be among the horn's three.
+  - **Class combo:** the combo and its checkbox join an `M` subquery and add `AND A.Wpn_ID = M.Wpn_ID`. Its options come from u1704.sql lines 29–32:
+    - **Gunlance:** `ID_Wpn_ShotType` 36–38 (Normal, Wide, Long), matched as `GLShotType_ID BETWEEN 1 AND 5` / `6 AND 10` / `11 AND 15`.
+    - **Switch axe and charge blade:** `AxePhial_ID = n`, with all 7 phials offered to both.
+    - **Bow:** `BowShot_ID = n`, over `ID_Wpn_BowShot` 1–3 (Wide, Focus, Blast; not Power).
+    - **Bowguns:** two ammo combos over items 99–130, and a special-fire box (Rapid Fire for light, Crouching Fire for heavy).
+      - The weapon must load the first ammo (`LoadQty > 0`), with `SpFireQty > 0` if that box is on.
+      - With a second, different ammo, it must also load that one (`GROUP BY Wpn_ID HAVING COUNT(Wpn_ID) = 2` over distinct item rows).
+      - About 4,155 loadable bowgun rows are other items, which the combos can't pick.
+  - Switching class unchecks the class filters.
+- Shared:
+  - `ListState.filterGroups` is now settable, so Weapons shows each class's groups.
+  - `FilterGroup.Kind.allOf` (all off by default, `matchesAll(_:)`) and settable option names (renamed when the language changes). `Option` is `Sendable`.
+  - `TableCell.sharpness` and `SharpnessCellView`: the gauge at 1 pt per unit in a list. `SharpnessView` takes a unit width. `Sharpness` moved beside it in `Shared/`.
+  - `OutlineTable.reloadColumn(withID:)`.
+  - `AppSettings.weaponHandicraftLevel`: the Handicraft level, shared by every list and detail. The detail reads it in `viewWillLayout()`; the list reloads its sharpness column when it changes.
+- `Features/Weapons/`:
+  - `WeaponDetail.all` loads the list, and the list's rows are `WeaponDetail`. It also gains `shellTypeID`, `phialID` and `arcShotID`.
+  - `HornNote`: the eight notes are shown only as their icons, as in the exe. "Note 1"…"Note 8" name them for VoiceOver and tooltips only. `FilterGroup.Option.isTitleHidden` gives a checkbox just the icon.
+  - `WeaponFilters`:
+    - Each class keeps its own group: Notes (`allOf`), Shot Type, Phial (switch axe and charge blade separately), Ammo + Second Ammo + Rapid / Crouching Fire (light and heavy separately), and Arc Shot.
+    - `WeaponFilterOptionNames` loads the options in the game language, plus an index of each bowgun's loadable ammo.
+    - A class's filter is kept when switching away and back. The exe clears it instead.
+  - `WeaponListViewController`:
+    - Columns per class, as `ᜂ` shows them: no Sp.Atk for bowguns; three blank-header note icon columns for horns; Shot Type, Phial or Kinsect; Reload Spd, Recoil and Deviation; Arc Shot and Shot Type 1–4; a sharpness column for blades.
+    - Autosave names changed to `WeaponTable.<class>`, because Phase 8's saved layouts lacked the new columns.
+  - `nonisolated extension` on `WeaponTree` and `Weapon`. Their helpers were main-actor isolated and called from nonisolated code: a warning in the app's Swift 5 mode, and an error in the strict driver.
+- **Done when:** ✅ the macOS build is clean.
+  - A driver ran 43 class filter cases, each with and without Fully Upgraded, against `ᜃ`'s literal SQL, assembled from the IL's own strings. That was 86 queries and 9,778 weapons, with 0 mismatches. The cases:
+    - 7 note sets.
+    - The 3 shell types.
+    - The 7 phials for both switch axes and charge blades.
+    - 8 ammo cases for each bowgun class: one ammo, one with special fire, two ammo, two with special fire, and the same ammo twice.
+    - The 3 arc shots.
+  - The Phase 9 driver still passed after `WeaponDetail`'s query changed: 24,807 queries, 0 mismatches.
+  - In the running app (game data in Simplified Chinese):
+    - Gunlance showed Shot Type (通常 1, 扩散 2 …) and sharpness columns, and Shot Type 扩散 listed only Wide shells.
+    - The horn filter showed the eight notes as icons only; red + blue listed only horns with both.
+    - The light bowgun popover showed Ammo, Second Ammo and Rapid Fire.
+    - Changing Handicraft in the detail redrew the list's gauges.
 
 #### Phase 11: Armor [2 d]
 - A table with a group row per set; part, class, gender, rarity, slot and skill-tree filters. Detail: stats, resistances, skills, materials.

@@ -23,6 +23,6 @@ final class WeaponModuleController: ModuleController {
 
     init(navigator: Navigator) {
         self.navigator = navigator
-        listState = ListState(filterGroups: filters.groups)
+        listState = ListState(filterGroups: filters.groups(for: .greatSword))
     }
 }

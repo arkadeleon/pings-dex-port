@@ -7,49 +7,6 @@
 
 import Foundation
 
-/// A melee weapon's sharpness gauge.
-nonisolated struct Sharpness: Hashable, Sendable {
-    /// Lengths of red, orange, yellow, green, blue, white and purple, in game units.
-    let segments: [Int]
-
-    var isEmpty: Bool {
-        segments.allSatisfy { $0 == 0 }
-    }
-
-    var length: Int {
-        segments.reduce(0, +)
-    }
-
-    init(segments: [Int]) {
-        self.segments = segments
-    }
-
-    /// Decodes `DB_Wpn.Sharp`: seven two-digit lengths, purple first and red last.
-    init?(code: String) {
-        let digits = Array(code)
-        guard digits.count == 14 else { return nil }
-        var segments: [Int] = []
-        for start in stride(from: 12, through: 0, by: -2) {
-            guard let value = Int(String(digits[start..<start + 2])) else { return nil }
-            segments.append(value)
-        }
-        self.segments = segments
-    }
-
-    /// The gauge without `units` from its sharp end, as the data layer derives the lower
-    /// Handicraft levels: from purple down, each color loses what's left to remove.
-    func trimmed(by units: Int) -> Sharpness {
-        var remaining = units
-        var segments = segments
-        for index in segments.indices.reversed() {
-            let kept = max(0, segments[index] - remaining)
-            remaining = max(0, remaining - segments[index])
-            segments[index] = kept
-        }
-        return Sharpness(segments: segments)
-    }
-}
-
 /// A weapon's detail beyond its list row: sharpness and the class-specific fields.
 nonisolated struct WeaponDetail: RowDecodable, Hashable {
     let weapon: Weapon
@@ -59,10 +16,13 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
     /// Whether Handicraft lengthens the gauge (`SharpP1` = 1).
     let handicraftExtends: Bool
 
-    /// Gunlance shell type and level, such as "Wide Lv2".
+    /// Gunlance shell type and level, such as "Wide Lv2", and its ID (1–5 Normal, 6–10 Wide,
+    /// 11–15 Long).
     let shellType: String?
-    /// Switch axe or charge blade phial.
+    let shellTypeID: Int
+    /// Switch axe or charge blade phial, and its `ID_Wpn_AxePhial` ID.
     let phial: String?
+    let phialID: Int
     /// Insect glaive kinsect type.
     let kinsectType: String?
     /// Hunting horn notes (`HHNote_n`), three for a horn.
@@ -70,7 +30,9 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
     let reloadSpeed: String?
     let recoil: String?
     let deviation: String?
+    /// Bow arc shot, and its `ID_Wpn_BowShot` ID.
     let arcShot: String?
+    let arcShotID: Int
     /// Bow shot types for charge levels 1–4, as "Rapid Lv1"; `nil` where a level has none.
     let chargeShots: [String?]
 
@@ -86,7 +48,9 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
             return value == "---" || value.isEmpty ? nil : value
         }
         shellType = try name("GLShotType_Name")
+        shellTypeID = try row.int("GLShotType_ID")
         phial = try name("AxePhial_Name")
+        phialID = try row.int("AxePhial_ID")
         kinsectType = try name("ISKinsectType_Name")
         var notes: [Int] = []
         for n in 1...3 {
@@ -100,6 +64,7 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
         recoil = try name("GunRecoil_Name")
         deviation = try name("GunSteadiness_Name")
         arcShot = try name("BowShot_Name")
+        arcShotID = try row.int("BowShot_ID")
         var chargeShots: [String?] = []
         for n in 1...4 {
             chargeShots.append(try name("BowShotType\(n)_Name"))
@@ -115,9 +80,19 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
         return sharpness.trimmed(by: (2 - min(max(level, 0), 2)) * 5)
     }
 
-    /// The weapon with ID `id`, with form `t`'s lookup names, joined as its list query joins
-    /// them (every lookup table has a −1 "---" row).
+    /// Every weapon, in ID order, as form `t`'s list query loads one class with its lookup names.
+    static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [WeaponDetail] {
+        try await database.fetch(WeaponDetail.self, select(language) + " ORDER BY A.Wpn_ID")
+    }
+
+    /// The weapon with ID `id`.
     static func find(_ id: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> WeaponDetail? {
+        try await database.fetchFirst(WeaponDetail.self, select(language) + " WHERE A.Wpn_ID = ?", [SQLValue(id)])
+    }
+
+    /// The weapon columns with form `t`'s lookup names, joined as its list query joins them
+    /// (every lookup table has a −1 "---" row).
+    private static func select(_ language: GameLanguage) -> String {
         func lookup(_ table: String, _ alias: String, on column: String) -> String {
             "JOIN ID_Wpn_\(table) AS \(alias) ON A.\(column) = \(alias).Wpn_\(table)_ID"
         }
@@ -125,10 +100,10 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
             "\(alias).\(language.column("Wpn_\(table)_")) AS \(label)"
         }
         let spAtk = language.column("Wpn_SpAtk_")
-        return try await database.fetchFirst(WeaponDetail.self, """
+        return """
             SELECT A.Wpn_ID, Wpn_Type_ID, B.\(language.column("Wpn_Name_")) AS Wpn_Name, Child, Rare, Atk,
                    SpAtk1_ID, SpAtk1_Pt, S1.\(spAtk) AS SpAtk1_Name, SpAtk2_ID, SpAtk2_Pt, S2.\(spAtk) AS SpAtk2_Name,
-                   Affinity, Def, Slot, ProPx, LvUpPx, Sharp, SharpP1,
+                   Affinity, Def, Slot, ProPx, LvUpPx, Sharp, SharpP1, A.GLShotType_ID, A.AxePhial_ID, A.BowShot_ID,
                    \(name("ShotType", "C", as: "GLShotType_Name")), \(name("AxePhial", "D", as: "AxePhial_Name")),
                    \(name("ISKinsectType", "M", as: "ISKinsectType_Name")), HHNote1_ID, HHNote2_ID, HHNote3_ID,
                    \(name("GunReloadSpd", "E", as: "GunReloadSpd_Name")), \(name("GunRecoil", "F", as: "GunRecoil_Name")),
@@ -150,8 +125,7 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
             \(lookup("ShotType", "J", on: "BowShotType2_ID"))
             \(lookup("ShotType", "K", on: "BowShotType3_ID"))
             \(lookup("ShotType", "L", on: "BowShotType4_ID"))
-            WHERE A.Wpn_ID = ?
-            """, [SQLValue(id)])
+            """
     }
 }
 
@@ -309,7 +283,7 @@ nonisolated enum WeaponDetailSection: CaseIterable, Sendable {
     }
 }
 
-extension WeaponTree {
+nonisolated extension WeaponTree {
     /// The weapon that upgrades into `id`, if any.
     static func parent(of id: Int) -> Int? {
         parents[id]
@@ -326,7 +300,7 @@ extension WeaponTree {
     }()
 }
 
-extension Weapon {
+nonisolated extension Weapon {
     /// The weapons with the given IDs, in that order.
     static func find(_ ids: [Int], in database: Database, language: GameLanguage) async throws(DatabaseError) -> [Weapon] {
         var weapons: [Weapon] = []
@@ -336,5 +310,19 @@ extension Weapon {
             }
         }
         return weapons
+    }
+}
+
+/// A hunting horn note (`HHNote_1`…`HHNote_8`). The exe shows notes only as icons, and so
+/// does the port; `name` is for VoiceOver and tooltips.
+nonisolated enum HornNote {
+    static let ids = 1...8
+
+    static func iconName(_ id: Int) -> String {
+        "HHNote_\(id)"
+    }
+
+    static func name(_ id: Int) -> String {
+        String(localized: "Note \(id)")
     }
 }

@@ -118,6 +118,13 @@ final class OutlineTable<Row>: NSObject, NSOutlineViewDataSource, NSOutlineViewD
         return (outlineView.item(atRow: outlineView.selectedRow) as? Node)?.row
     }
 
+    /// Redraws one column's cells, such as sharpness after the Handicraft level changes.
+    func reloadColumn(withID columnID: String) {
+        let index = outlineView.column(withIdentifier: NSUserInterfaceItemIdentifier(columnID))
+        guard index >= 0, outlineView.numberOfRows > 0 else { return }
+        outlineView.reloadData(forRowIndexes: IndexSet(0..<outlineView.numberOfRows), columnIndexes: IndexSet(integer: index))
+    }
+
     /// The row with database ID `id`, whether shown or not.
     func row(withID rowID: Int) -> Row? {
         nodesByID[rowID]?.row

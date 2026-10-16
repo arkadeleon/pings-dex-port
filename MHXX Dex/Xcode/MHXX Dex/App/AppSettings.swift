@@ -29,6 +29,12 @@ final class AppSettings {
         didSet { defaults.set(sortsFilterOptionsByName, forKey: Keys.sortsFilterOptionsByName) }
     }
 
+    /// The Handicraft level (0–2) weapon sharpness is shown at, in the list and the detail,
+    /// as the exe's +0 / +1 / +2 radios pick it.
+    var weaponHandicraftLevel: Int {
+        didSet { defaults.set(weaponHandicraftLevel, forKey: Keys.weaponHandicraftLevel) }
+    }
+
     @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -39,11 +45,13 @@ final class AppSettings {
             ?? .preferred()
         hidesEmptySections = defaults.object(forKey: Keys.hidesEmptySections) as? Bool ?? true
         sortsFilterOptionsByName = defaults.bool(forKey: Keys.sortsFilterOptionsByName)
+        weaponHandicraftLevel = min(max(defaults.integer(forKey: Keys.weaponHandicraftLevel), 0), 2)
     }
 
     private enum Keys {
         static let gameLanguage = "GameLanguage"
         static let hidesEmptySections = "HidesEmptySections"
         static let sortsFilterOptionsByName = "SortsFilterOptionsByName"
+        static let weaponHandicraftLevel = "WeaponHandicraftLevel"
     }
 }

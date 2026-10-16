@@ -36,12 +36,6 @@ final class WeaponDetailViewController: NSViewController {
     private var shownRequest: WeaponDetailRequest?
     private var shownDetail: WeaponDetail?
 
-    /// The Handicraft level the gauge shows, remembered between weapons and launches.
-    private var handicraftLevel: Int {
-        get { min(max(UserDefaults.standard.integer(forKey: "WeaponHandicraftLevel"), 0), 2) }
-        set { UserDefaults.standard.set(newValue, forKey: "WeaponHandicraftLevel") }
-    }
-
     init(navigator: Navigator, settings: AppSettings = .shared) {
         self.navigator = navigator
         self.settings = settings
@@ -103,7 +97,6 @@ final class WeaponDetailViewController: NSViewController {
     private func makeSharpnessSection() -> NSView {
         handicraftControl.target = self
         handicraftControl.action = #selector(handicraftChanged(_:))
-        handicraftControl.selectedSegment = handicraftLevel
         handicraftControl.setAccessibilityLabel(String(localized: "Handicraft"))
         let label = NSTextField(labelWithString: String(localized: "Handicraft") + ":")
         label.textColor = .secondaryLabelColor
@@ -118,9 +111,9 @@ final class WeaponDetailViewController: NSViewController {
         return sharpnessSection
     }
 
+    /// Every window's list and detail follow the level, as they follow the exe's radios.
     @objc private func handicraftChanged(_ sender: NSSegmentedControl) {
-        handicraftLevel = sender.selectedSegment
-        sharpnessView.sharpness = shownDetail?.sharpness(handicraft: handicraftLevel)
+        settings.weaponHandicraftLevel = sender.selectedSegment
     }
 
     override func viewWillAppear() {
@@ -151,6 +144,9 @@ final class WeaponDetailViewController: NSViewController {
         for (section, view, table) in sections {
             view.isHidden = type.map { !section.applies(to: $0) } ?? true || (hidesEmptySections && table.isEmpty)
         }
+        let handicraftLevel = settings.weaponHandicraftLevel
+        handicraftControl.selectedSegment = handicraftLevel
+        sharpnessView.sharpness = shownDetail?.sharpness(handicraft: handicraftLevel)
     }
 
     // MARK: Loading
@@ -205,7 +201,6 @@ final class WeaponDetailViewController: NSViewController {
         statsView.setRows(views: statsRows(detail))
 
         sharpnessSection.isHidden = detail.sharpness == nil
-        sharpnessView.sharpness = detail.sharpness(handicraft: handicraftLevel)
         handicraftRow.isHidden = !detail.handicraftExtends
 
         for (section, _, table) in sections {
@@ -273,8 +268,8 @@ final class WeaponDetailViewController: NSViewController {
     private func noteIcons(_ notes: [Int]) -> NSView {
         let icons = notes.map { note in
             let icon = PixelImageView()
-            icon.image = NSImage(named: "HHNote_\(note)")
-            icon.setAccessibilityLabel(String(localized: "Note \(note)"))
+            icon.image = NSImage(named: HornNote.iconName(note))
+            icon.setAccessibilityLabel(HornNote.name(note))
             NSLayoutConstraint.activate([
                 icon.widthAnchor.constraint(equalToConstant: 16),
                 icon.heightAnchor.constraint(equalToConstant: 16),

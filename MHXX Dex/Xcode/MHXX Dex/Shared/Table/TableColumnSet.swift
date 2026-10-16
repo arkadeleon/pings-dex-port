@@ -77,6 +77,10 @@ final class TableColumnSet<Row> {
         guard let spec = spec(for: column) else { return nil }
         let cell: TableCellView
         switch spec.cell(row) {
+        case .sharpness(let sharpness):
+            let cell = tableView.makeView(withIdentifier: SharpnessCellView.identifier, owner: nil) as? SharpnessCellView ?? SharpnessCellView()
+            cell.sharpnessView.sharpness = sharpness
+            return cell
         case .text(let text):
             cell = tableView.makeView(withIdentifier: TableCellView.textIdentifier, owner: nil) as? TableCellView ?? TableCellView(hasIcon: false)
             cell.textField?.stringValue = text

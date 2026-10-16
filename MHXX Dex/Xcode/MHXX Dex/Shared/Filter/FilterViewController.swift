@@ -45,7 +45,7 @@ final class FilterViewController: NSViewController {
                 popUps.append(nil)
                 rows.append([title, button])
 
-            case .checkboxes:
+            case .checkboxes, .allOf:
                 let buttons = options.map { option in
                     let button = NSButton(checkboxWithTitle: option.title, target: self, action: #selector(toggleOption(_:)))
                     button.tag = groupIndex
@@ -55,7 +55,12 @@ final class FilterViewController: NSViewController {
                         attachment.image = image
                         attachment.bounds = NSRect(x: 0, y: -3, width: image.size.width, height: image.size.height)
                         let title = NSMutableAttributedString(attachment: attachment)
-                        title.append(NSAttributedString(string: " " + option.title, attributes: [.font: button.font ?? .systemFont(ofSize: NSFont.systemFontSize)]))
+                        if option.isTitleHidden {
+                            button.setAccessibilityLabel(option.title)
+                            button.toolTip = option.title
+                        } else {
+                            title.append(NSAttributedString(string: " " + option.title, attributes: [.font: button.font ?? .systemFont(ofSize: NSFont.systemFontSize)]))
+                        }
                         button.attributedTitle = title
                     }
                     return (button: button, value: option.value)

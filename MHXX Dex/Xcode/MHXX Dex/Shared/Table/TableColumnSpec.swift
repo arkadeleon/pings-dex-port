@@ -12,11 +12,14 @@ enum TableCell {
     case text(String)
     /// A 16 px game icon followed by text, for name columns.
     case icon(String, text: String)
+    /// A sharpness gauge, or nothing for a weapon without one.
+    case sharpness(Sharpness?)
 
     /// The text the cell shows, also used for copying and type-select.
     var text: String {
         switch self {
         case .text(let text), .icon(_, let text): text
+        case .sharpness(let sharpness): sharpness.map(SharpnessView.description(of:)) ?? ""
         }
     }
 }

@@ -25,13 +25,14 @@ final class WeaponListViewController: NSViewController {
 
     private var weaponType = WeaponType.greatSword
     /// One outline per class, made on the first visit, each with its own column layout.
-    private var tables: [WeaponType: OutlineTable<Weapon>] = [:]
+    private var tables: [WeaponType: OutlineTable<WeaponDetail>] = [:]
     private let tableContainer = NSView()
     private let emptyState = EmptyStateView()
 
-    /// The loaded weapons by class, and each weapon's class.
-    private var weaponsByType: [WeaponType: [Weapon]] = [:]
+    /// The loaded weapons by class, each weapon's class, and the bowguns' ammo for the filter.
+    private var weaponsByType: [WeaponType: [WeaponDetail]] = [:]
     private var typeByID: [Int: WeaponType] = [:]
+    private var ammoIndex: WeaponAmmoIndex = [:]
 
     private var observationTasks: [Task<Void, Never>] = []
     private var loadTask: Task<Void, Never>?
@@ -105,10 +106,14 @@ final class WeaponListViewController: NSViewController {
             observeChanges({ [settings] in settings.gameLanguage }) { [weak self] language in
                 self?.load(language)
             },
-            observeChanges({ [state, filters] in
-                WeaponQuery(searchText: state.searchText, selections: filters.groups.map(\.selection))
+            observeChanges({ [state] in
+                WeaponQuery(searchText: state.searchText, selections: state.filterGroups.map(\.selection))
             }) { [weak self] _ in
                 self?.applyQuery()
+            },
+            // The sharpness column follows the Handicraft level picked in any detail pane.
+            observeChanges({ [settings] in settings.weaponHandicraftLevel }) { [weak self] _ in
+                self?.tables.values.forEach { $0.reloadColumn(withID: "Sharpness") }
             },
             observeChanges({ [navigator] in navigator.destination }) { [weak self] destination in
                 self?.reveal(destination)
@@ -144,6 +149,8 @@ final class WeaponListViewController: NSViewController {
     private func showTable(for type: WeaponType) {
         weaponType = type
         updateClassPicker()
+        // The filter popover shows this class's groups, as form `t` shows its class's boxes.
+        state.filterGroups = filters.groups(for: type)
         let table = table(for: type)
         tableContainer.subviews.forEach { $0.removeFromSuperview() }
         table.scrollView.frame = tableContainer.bounds
@@ -153,39 +160,84 @@ final class WeaponListViewController: NSViewController {
         updateEmptyState()
     }
 
-    private func table(for type: WeaponType) -> OutlineTable<Weapon> {
+    private func table(for type: WeaponType) -> OutlineTable<WeaponDetail> {
         if let table = tables[type] {
             return table
         }
-        let table = OutlineTable<Weapon>(autosaveName: "WeaponList.\(type.rawValue)", columns: Self.columns, id: \.id)
+        // "WeaponTable": the class columns of Phase 10 replaced Phase 8's "WeaponList" layout.
+        let table = OutlineTable<WeaponDetail>(autosaveName: "WeaponTable.\(type.rawValue)", columns: columns(for: type), id: \.weapon.id)
         table.outlineView.setAccessibilityLabel(type.title)
-        table.onSelectionChange = { [navigator] weapon in
-            navigator.select(entryID: weapon?.id)
+        table.onSelectionChange = { [navigator] detail in
+            navigator.select(entryID: detail?.weapon.id)
         }
         table.outlineView.menuForRow = { [unowned table] row in
-            let weapon = (table.outlineView.item(atRow: row) as? OutlineTable<Weapon>.Node)?.row
-            return makeRowMenu(opening: weapon.map { Destination(module: .weapon, entryID: $0.id) }, copyingFrom: table.outlineView)
+            let detail = (table.outlineView.item(atRow: row) as? OutlineTable<WeaponDetail>.Node)?.row
+            return makeRowMenu(opening: detail.map { Destination(module: .weapon, entryID: $0.weapon.id) }, copyingFrom: table.outlineView)
         }
-        table.setRows(weaponsByType[type] ?? [], children: { WeaponTree.upgrades[$0.id] ?? [] })
+        table.setRows(weaponsByType[type] ?? [], children: { WeaponTree.upgrades[$0.weapon.id] ?? [] })
         tables[type] = table
         return table
     }
 
-    /// Form `t`'s grid columns, but for the class-specific ones and sharpness, which Phase 10
-    /// adds per class.
-    private static var columns: [TableColumnSpec<Weapon>] {
-        [
-            .identifier("Number", width: 50, \.id),
-            .text("Name", title: String(localized: "Weapon", table: "Dex"), width: 220, isHideable: false, icon: \.iconName, \.name),
-            .number("Rare", title: String(localized: "Rare", table: "Dex"), width: 44, \.rarity),
-            .number("Atk", title: String(localized: "Attack", table: "Dex"), width: 54, \.attack),
-            .text("SpAtk", title: String(localized: "SpAtk", table: "Dex"), width: 110, icon: { $0.specialAttacks.first.map { String(format: "Stat_%02d", $0.id) } ?? "" }, \.specialAttackText),
-            .formattedNumber("Affinity", title: String(localized: "Affinity", table: "Dex"), width: 60, value: \.affinity, text: { NumberText.percentOrDash($0.affinity) }),
-            .formattedNumber("Def", title: String(localized: "Defense", table: "Dex"), width: 44, value: { Double($0.defense) }, text: { NumberText.signedOrDash($0.defense) }),
-            .number("Slot", title: String(localized: "Slot", table: "Dex"), width: 40, \.slots),
-            .number("ProPx", title: String(localized: "ProducePx", table: "Dex"), width: 70, \.producePrice),
-            .number("LvUpPx", title: String(localized: "UpgradePx", table: "Dex"), width: 70, \.upgradePrice),
+    /// Form `t`'s grid columns for `type`, as its method `ᜂ` shows them per class: Sp.Atk but
+    /// for bowguns, the class's own fields, and sharpness for blades.
+    private func columns(for type: WeaponType) -> [TableColumnSpec<WeaponDetail>] {
+        let settings = settings
+        func name(_ id: String, _ title: String, width: CGFloat = 90, _ value: @escaping (WeaponDetail) -> String?) -> TableColumnSpec<WeaponDetail> {
+            .text(id, title: title, width: width) { value($0) ?? "–" }
+        }
+        var columns: [TableColumnSpec<WeaponDetail>] = [
+            .identifier("Number", width: 50, \.weapon.id),
+            .text("Name", title: String(localized: "Weapon", table: "Dex"), width: 220, isHideable: false, icon: \.weapon.iconName, \.weapon.name),
+            .number("Rare", title: String(localized: "Rare", table: "Dex"), width: 44, \.weapon.rarity),
+            .number("Atk", title: String(localized: "Attack", table: "Dex"), width: 54, \.weapon.attack),
         ]
+        if type != .lightBowgun, type != .heavyBowgun {
+            columns.append(.text("SpAtk", title: String(localized: "SpAtk", table: "Dex"), width: 110, icon: { $0.weapon.specialAttacks.first.map { String(format: "Stat_%02d", $0.id) } ?? "" }, \.weapon.specialAttackText))
+        }
+        columns += [
+            .formattedNumber("Affinity", title: String(localized: "Affinity", table: "Dex"), width: 60, value: \.weapon.affinity, text: { NumberText.percentOrDash($0.weapon.affinity) }),
+            .formattedNumber("Def", title: String(localized: "Defense", table: "Dex"), width: 44, value: { Double($0.weapon.defense) }, text: { NumberText.signedOrDash($0.weapon.defense) }),
+            .number("Slot", title: String(localized: "Slot", table: "Dex"), width: 40, \.weapon.slots),
+        ]
+        switch type {
+        case .huntingHorn:
+            // Three icon columns with blank headers, as the exe's note image columns.
+            for n in 0..<3 {
+                columns.append(TableColumnSpec(
+                    id: "Note\(n + 1)", title: String(localized: "Note \(n + 1)"), width: 24, isHideable: true, showsTitle: false,
+                    cell: { detail in detail.notes.indices.contains(n) ? .icon(HornNote.iconName(detail.notes[n]), text: "") : .text("") },
+                    areInIncreasingOrder: nil
+                ))
+            }
+        case .gunlance: columns.append(name("ShotType", String(localized: "ShotType", table: "Dex"), \.shellType))
+        case .switchAxe, .chargeBlade: columns.append(name("Phial", String(localized: "Phial", table: "Dex"), \.phial))
+        case .insectGlaive: columns.append(name("Kinsect", String(localized: "Kinsect", table: "Dex"), \.kinsectType))
+        case .lightBowgun, .heavyBowgun:
+            columns += [
+                name("ReloadSpd", String(localized: "ReloadSpd", table: "Dex"), \.reloadSpeed),
+                name("Recoil", String(localized: "Recoil", table: "Dex"), \.recoil),
+                name("Steadiness", String(localized: "Steadiness", table: "Dex"), \.deviation),
+            ]
+        case .bow:
+            columns.append(name("ArcShot", String(localized: "ArcShot", table: "Dex"), \.arcShot))
+            for n in 0..<4 {
+                columns.append(name("ShotType\(n + 1)", String(localized: "ShotType", table: "Dex") + " \(n + 1)", width: 80) { $0.chargeShots[n] })
+            }
+        default: break
+        }
+        columns += [
+            .number("ProPx", title: String(localized: "ProducePx", table: "Dex"), width: 70, \.weapon.producePrice),
+            .number("LvUpPx", title: String(localized: "UpgradePx", table: "Dex"), width: 70, \.weapon.upgradePrice),
+        ]
+        if type.rawValue <= WeaponType.insectGlaive.rawValue {
+            columns.append(TableColumnSpec(
+                id: "Sharpness", title: String(localized: "Sharpness", table: "Dex"), width: 96,
+                cell: { .sharpness($0.sharpness(handicraft: settings.weaponHandicraftLevel)) },
+                areInIncreasingOrder: nil
+            ))
+        }
+        return columns
     }
 
     // MARK: Loading and filtering
@@ -195,14 +247,19 @@ final class WeaponListViewController: NSViewController {
         loadTask = Task { [weak self] in
             do {
                 let database = try Database.game.get()
-                let weapons = try await Weapon.all(in: database, language: language)
+                let weapons = try await WeaponDetail.all(in: database, language: language)
+                let ammoIndex = try await WeaponFilterOptionNames.loadAmmoIndex(in: database)
+                let optionNames = try await WeaponFilterOptionNames.load(in: database, language: language)
                 guard let self, !Task.isCancelled else { return }
                 loadError = nil
-                weaponsByType = Dictionary(grouping: weapons, by: \.type)
-                typeByID = Dictionary(uniqueKeysWithValues: weapons.map { ($0.id, $0.type) })
+                weaponsByType = Dictionary(grouping: weapons, by: \.weapon.type)
+                typeByID = Dictionary(uniqueKeysWithValues: weapons.map { ($0.weapon.id, $0.weapon.type) })
+                self.ammoIndex = ammoIndex
+                filters.setOptionNames(optionNames)
                 for (type, table) in tables {
-                    table.setRows(weaponsByType[type] ?? [], children: { WeaponTree.upgrades[$0.id] ?? [] })
+                    table.setRows(weaponsByType[type] ?? [], children: { WeaponTree.upgrades[$0.weapon.id] ?? [] })
                 }
+                applyQuery()
                 reveal(navigator.destination)
             } catch {
                 guard let self, !Task.isCancelled else { return }
@@ -221,12 +278,13 @@ final class WeaponListViewController: NSViewController {
         updateEmptyState()
     }
 
-    private func applyQuery(to table: OutlineTable<Weapon>) {
+    private func applyQuery(to table: OutlineTable<WeaponDetail>) {
         let state = state
         let filters = filters
+        let ammoIndex = ammoIndex
         let isSearching = !state.searchText.trimmingCharacters(in: .whitespaces).isEmpty
-        table.setFilter(isFlat: isSearching || state.isFiltering) { weapon in
-            filters.matches(weapon) && state.matchesSearch(weapon.name)
+        table.setFilter(isFlat: isSearching || state.isFiltering) { detail in
+            filters.matches(detail, ammo: ammoIndex) && state.matchesSearch(detail.weapon.name)
         }
     }
 

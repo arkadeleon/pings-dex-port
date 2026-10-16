@@ -35,7 +35,8 @@ struct ToolbarAccessory {
 @Observable
 final class ListState {
     var searchText = ""
-    let filterGroups: [FilterGroup]
+    /// The filter's groups. A module may change them, as Weapons does for each class.
+    var filterGroups: [FilterGroup]
 
     init(filterGroups: [FilterGroup] = []) {
         self.filterGroups = filterGroups

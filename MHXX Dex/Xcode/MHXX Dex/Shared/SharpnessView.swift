@@ -7,6 +7,49 @@
 
 import AppKit
 
+/// A melee weapon's sharpness gauge.
+nonisolated struct Sharpness: Hashable, Sendable {
+    /// Lengths of red, orange, yellow, green, blue, white and purple, in game units.
+    let segments: [Int]
+
+    var isEmpty: Bool {
+        segments.allSatisfy { $0 == 0 }
+    }
+
+    var length: Int {
+        segments.reduce(0, +)
+    }
+
+    init(segments: [Int]) {
+        self.segments = segments
+    }
+
+    /// Decodes `DB_Wpn.Sharp`: seven two-digit lengths, purple first and red last.
+    init?(code: String) {
+        let digits = Array(code)
+        guard digits.count == 14 else { return nil }
+        var segments: [Int] = []
+        for start in stride(from: 12, through: 0, by: -2) {
+            guard let value = Int(String(digits[start..<start + 2])) else { return nil }
+            segments.append(value)
+        }
+        self.segments = segments
+    }
+
+    /// The gauge without `units` from its sharp end, as the data layer derives the lower
+    /// Handicraft levels: from purple down, each color loses what's left to remove.
+    func trimmed(by units: Int) -> Sharpness {
+        var remaining = units
+        var segments = segments
+        for index in segments.indices.reversed() {
+            let kept = max(0, segments[index] - remaining)
+            remaining = max(0, remaining - segments[index])
+            segments[index] = kept
+        }
+        return Sharpness(segments: segments)
+    }
+}
+
 /// A sharpness gauge drawn as form `t` draws it: 2 points per unit, red to purple, in the
 /// exe's colors, on a dark frame so white and the empty end stay visible.
 final class SharpnessView: NSView {
@@ -23,7 +66,10 @@ final class SharpnessView: NSView {
         didSet { invalidateIntrinsicContentSize() }
     }
 
-    private static let unitWidth: CGFloat = 2
+    /// Points per unit: 2 as the exe draws it, 1 in a list.
+    var unitWidth: CGFloat = 2 {
+        didSet { invalidateIntrinsicContentSize() }
+    }
     private static let barHeight: CGFloat = 10
     private static let inset: CGFloat = 2
 
@@ -58,28 +104,51 @@ final class SharpnessView: NSView {
     }
 
     override var intrinsicContentSize: NSSize {
-        NSSize(width: CGFloat(maximumLength) * Self.unitWidth + Self.inset * 2, height: Self.barHeight + Self.inset * 2)
+        NSSize(width: CGFloat(maximumLength) * unitWidth + Self.inset * 2, height: Self.barHeight + Self.inset * 2)
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        let frame = NSRect(x: 0, y: 0, width: intrinsicContentSize.width, height: bounds.height)
+        let frame = NSRect(x: 0, y: 0, width: intrinsicContentSize.width, height: Self.barHeight + Self.inset * 2)
         NSColor.black.withAlphaComponent(0.75).setFill()
         NSBezierPath(roundedRect: frame, xRadius: 3, yRadius: 3).fill()
         guard let sharpness else { return }
         var x = Self.inset
         for (length, color) in zip(sharpness.segments, Self.colors) where length > 0 {
             color.setFill()
-            NSRect(x: x, y: Self.inset, width: CGFloat(length) * Self.unitWidth, height: bounds.height - Self.inset * 2).fill()
-            x += CGFloat(length) * Self.unitWidth
+            NSRect(x: x, y: Self.inset, width: CGFloat(length) * unitWidth, height: Self.barHeight).fill()
+            x += CGFloat(length) * unitWidth
         }
     }
 
     private func updateAccessibility() {
-        guard let sharpness else {
-            setAccessibilityLabel(nil)
-            return
-        }
-        let parts = zip(Self.colorNames, sharpness.segments).filter { $0.1 > 0 }.map { "\($0.0) \($0.1)" }
-        setAccessibilityLabel(String(localized: "Sharpness", table: "Dex") + ": " + parts.joined(separator: ", "))
+        setAccessibilityLabel(sharpness.map { String(localized: "Sharpness", table: "Dex") + ": " + Self.description(of: $0) })
+    }
+
+    /// The colors' lengths in words, such as "Red 12, Orange 6", for VoiceOver and copying.
+    static func description(of sharpness: Sharpness) -> String {
+        zip(colorNames, sharpness.segments).filter { $0.1 > 0 }.map { "\($0.0) \($0.1)" }.joined(separator: ", ")
+    }
+}
+
+/// A table cell showing a sharpness gauge at 1 point per unit.
+final class SharpnessCellView: NSTableCellView {
+    static let identifier = NSUserInterfaceItemIdentifier("SharpnessCell")
+    let sharpnessView = SharpnessView()
+
+    init() {
+        super.init(frame: .zero)
+        identifier = Self.identifier
+        sharpnessView.unitWidth = 1
+        sharpnessView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(sharpnessView)
+        NSLayoutConstraint.activate([
+            sharpnessView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+            sharpnessView.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
