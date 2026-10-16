@@ -80,10 +80,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
                 self?.show(module)
             },
             observeChanges({ [current] in current.listState?.isFiltering ?? false }) { [weak self] isFiltering in
-                self?.filterItem?.image = NSImage(
-                    systemSymbolName: isFiltering ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease",
-                    accessibilityDescription: nil
-                )
+                // An active filter tints the same symbol with the accent color.
+                let image = NSImage(systemSymbolName: "line.3.horizontal.decrease", accessibilityDescription: nil)
+                self?.filterItem?.image = isFiltering
+                    ? image?.withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [.controlAccentColor]))
+                    : image
             },
         ]
     }

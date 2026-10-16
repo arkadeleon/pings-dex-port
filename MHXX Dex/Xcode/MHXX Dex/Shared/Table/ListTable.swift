@@ -227,12 +227,14 @@ private final class FittedScrollView: NSScrollView {
     override func tile() {
         super.tile()
         guard let tableView = documentView as? NSTableView else { return }
-        let visible = tableView.tableColumns.filter { !$0.isHidden }
-        guard let first = visible.first else { return }
-        let othersWidth = visible.dropFirst().reduce(0) { $0 + $1.width }
-        let spacing = tableView.intercellSpacing.width * CGFloat(visible.count)
-        let width = max(first.minWidth, contentView.bounds.width - othersWidth - spacing)
-        if abs(first.width - width) >= 1 {
+        // Measured from where the last column really ends, so the columns fill the table
+        // exactly and the header draws no divider after the last one.
+        let columns = tableView.tableColumns
+        guard let first = columns.first(where: { !$0.isHidden }),
+              let lastIndex = columns.lastIndex(where: { !$0.isHidden }) else { return }
+        let slack = contentView.bounds.width - tableView.rect(ofColumn: lastIndex).maxX
+        let width = max(first.minWidth, first.width + slack)
+        if abs(first.width - width) >= 0.5 {
             first.width = width
         }
     }

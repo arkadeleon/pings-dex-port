@@ -140,7 +140,7 @@ Xcode/MHXX Dex/
    Trees (weapons, kinsects, finder results) are `NSOutlineView`s; ⌥-click expands all.
 7. **Detail pane.** A scrolling, flipped stack of sections. Stats use `NSGridView` with right-aligned labels like a Get Info panel, and sub-grids are non-scrolling `NSTableView`s sized to their rows.
 8. **Cross-links.** Double-click or Return opens the linked entry in the same window and records history. Like a browser, history records where the user went (another module, a cross-link); selecting a row in the list replaces the current entry instead. ⌘-double-click opens it in a new tab. The context menu has Open in New Tab, Open in New Window and Copy.
-9. **Filters.** A toolbar button opens an `NSPopover` holding the exe's groups (checkboxes, radios, pop-ups with "All", Reset). The button's symbol is filled while a filter is active. Big matrices such as the 189-checkbox ammo finder use an `NSGridView` of checkboxes.
+9. **Filters.** A toolbar button opens an `NSPopover` holding the exe's groups (checkboxes, radios, pop-ups with "All", Reset). The button's symbol is tinted with the accent color while a filter is active. Big matrices such as the 189-checkbox ammo finder use an `NSGridView` of checkboxes.
 10. **Database.** Read-only, immutable SQLite through the system `libsqlite3`, with no third-party code. Lists and details are a few thousand rows at most, so they load in one query off the main thread and then feed synchronous `NSTableView` data sources. A new selection cancels a pending load. The set finder gets its own connection.
 11. **Documents.** Built sets are an `NSDocument` type (`.mhxxset`) with autosave, Versions, Open Recent and `NSUndoManager`. Talismans live in Application Support with undo, plus import and export of the exe's `MyTalisman.csv`.
 12. **Settings.** A standard Settings window (⌘,). Game Data Language is also a View menu submenu, replacing the exe's `_Menu_Lang_*`. The interface follows the system language.
@@ -265,7 +265,7 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - `makeModuleController(for:navigator:)` gives unbuilt modules a placeholder.
 - `MainWindowController`:
   - The toolbar search field writes the current module's search, and is disabled where there is none. ⌘F (`performTextFinderAction:`) focuses it.
-  - The filter button and View ▸ Filter… open the popover from the toolbar item. Its symbol is filled while a filter is active, followed through an observable `CurrentList` so it tracks module switches.
+  - The filter button and View ▸ Filter… open the popover from the toolbar item. Its symbol is tinted with the accent color while a filter is active (changed from a filled circle on 2026-10-16), followed through an observable `CurrentList` so it tracks module switches.
   - Row menus' Open in New Tab / Open in New Window (`DestinationBox`) open a destination.
   - With no saved split layout, the list starts about 460 pt wide.
 - `Navigator.select(entryID:)` ignores repeats.
@@ -294,6 +294,7 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - `DetailTable`: a fitted `ListTable` of `DetailRow`s, whose values (`text`, `icon`, `number`, `percent`) each sort by their kind. A row's optional `link` opens with a double-click or Return; with ⌘ held it opens in a new tab. The context menu adds Open in New Tab and Open in New Window. Columns and sort are autosaved per section.
   - `StatsGridView`: Get Info–style `NSGridView` with right-aligned labels. Removing a grid row leaves its views behind, so they're removed first.
 - `ListTable(fitsRows:)`: a `FittedScrollView` as tall as the header and rows, with no scrollers, that passes scroll-wheel events on to the pane. Its first column takes the spare width in `tile()`, also after a column is resized or hidden. Autoresizing styles left it squeezed.
+- The header menu (`ColumnMenu`) of a sortable table ends with **Default Order**, checked while no sort is set. It clears the sort, so rows return to the game's order (ID order for items); a header click alone only toggles ascending and descending.
 - `ListTable.select(id:)` now clears the selection when the ID isn't listed, such as an item linked from a combination but hidden by the search.
 - `Shared/BadgeView.swift`: `BadgeView` (the header's "Rare 5") and `SlotsView` (◯◯–, for weapons and armor later).
 - `Shared/Table/RowMenu.swift`: `makeRowMenu(opening:copyingFrom:)`, `open(_:from:navigator:)` and `DestinationBox`, shared by lists and detail tables.
