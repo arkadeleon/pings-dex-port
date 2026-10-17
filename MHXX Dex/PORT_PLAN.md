@@ -585,9 +585,20 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
     - 耐毒珠【2】 (Recipe 2) showed its item, skills and materials.
     - Double-clicking its 毒 row opened the tree, with Back enabled.
 
-#### Phase 13: Quests, list and filters [2 d]
+#### Phase 13: Quests, list and filters [2 d] ✅ done 2026-10-17
 - Columns for board icon, name, level, location and Key/Urgent; filter popover with the exe's 7 icon checkboxes, Talk, Key and the 4 checkbox + pop-up pairs; search over names and goals.
-- **Done when:** the 550 filter combinations of Appendix A give the same counts (1,307 unfiltered).
+- **Exe facts (form `c`):**
+  - **Grid** (its formatting method): #, board icon (`QstIcon_n`), talk icon (`QstIcon_8` when `QstTalk` is 1), Level, Quest, Key, type icon (`Qst_Type_n`) and Type, Location, Time, eight monster icons (`Mon_S_nnn`, `blank16` for −1; headers "Monster" over slot 1 and "Intruder" over slot 6), Fee, Objective, Reward, HRP, then the subquest's Objective, Reward and HRP. Money and points use `#,##0;-#,##0;-`.
+  - **Filter** (method `ᜁ`): an unchecked board box adds `QstIcon <> n`; Talk adds `QstTalk = 1`; Key adds `Qst_Key_ID = 1 OR 2`. Level groups 1–12 add `Qst_Lv_ID BETWEEN` ranges; type adds `Qst_Type_ID = n`; locations 1–4 add only their day and night variants (28–35), the others `Loc_ID = n`; a monster matches any of the 8 slots, and "Minions" (−1) any of slots 1–5 `BETWEEN 1 AND 36`.
+  - **Search:** `Qst_Name`, `Qst_Goal` or `Qst_Goal2` `LIKE`, so a quest also matches on its goals.
+  - **Combos** (method `ᜄ`, trimming cached tables): levels are `ID_Qst_Lv` 1–12; types 1–7; locations 1–27; monsters are "Deliver" (0), "Minions" (−1), then 37–130, ending with "Unstable". The first port left out Deliver and Unstable.
+- `Features/Quests/Quest.swift`: `Quest` mirrors the list query, unfiltered, in `Qst_ID` order; `matches(_:)` searches the name and both goals.
+- `Features/Quests/QuestFilters.swift`: the 7 board boxes (icon-only, titled "Quest Board n" for VoiceOver since the data doesn't name them), Talk and Key toggles, and the four pop-ups with "All". `QuestFilterOptions` loads the combos in the game language, with monster and type icons.
+- `Features/Quests/QuestModuleController.swift`: the exe's grid, with the board icon in the name column and narrow icon columns for talk and the 8 monster slots. Autosave name `QuestTable`. The detail is Phase 14.
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver compiled the real `Quest`, `QuestFilters` and `FilterGroup` against the exe's literal SQL rebuilt from method `ᜁ`'s fragments. Every field of all 1,307 quests matched in English and Japanese.
+  - 558 filter and search combinations returned the same quest IDs in the same order: every single value of each filter (152, including all 96 monster choices), 400 random combinations, and 6 searches. 0 mismatches.
+  - In the running app: the list, the talk and monster icons (Deliver, Unstable, intruders) and the filter popover.
 
 #### Phase 14: Quests, detail [1 d]
 - Stats, objective and subquest, monster slots, A–D reward tables, and links to monsters, location and items.

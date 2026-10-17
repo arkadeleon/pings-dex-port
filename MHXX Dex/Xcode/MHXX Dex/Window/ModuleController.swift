@@ -63,6 +63,7 @@ func makeModuleController(for module: Module, navigator: Navigator) -> ModuleCon
     case .armor: ArmorModuleController(navigator: navigator)
     case .skill: SkillModuleController(navigator: navigator)
     case .decoration: DecorationModuleController(navigator: navigator)
+    case .quest: QuestModuleController(navigator: navigator)
     default: PlaceholderModuleController(module: module)
     }
 }
