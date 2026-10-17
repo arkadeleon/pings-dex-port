@@ -7,7 +7,7 @@
 
 import AppKit
 
-/// The Quests module in one window. The detail is Phase 14.
+/// The Quests module in one window.
 final class QuestModuleController: ModuleController {
     let listState: ListState?
     private let filters = QuestFilters()
@@ -30,7 +30,11 @@ final class QuestModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
-    let detailViewController: NSViewController = NoSelectionViewController()
+    private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
+        module: .quest, sections: QuestDetail.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Quest")
+    ) { database, language, id throws(DatabaseError) in
+        try await QuestDetail.load(id, in: database, language: language)
+    }
 
     init(navigator: Navigator) {
         self.navigator = navigator

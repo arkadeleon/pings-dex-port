@@ -600,9 +600,20 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - 558 filter and search combinations returned the same quest IDs in the same order: every single value of each filter (152, including all 96 monster choices), 400 random combinations, and 6 searches. 0 mismatches.
   - In the running app: the list, the talk and monster icons (Deliver, Unstable, intruders) and the filter popover.
 
-#### Phase 14: Quests, detail [1 d]
+#### Phase 14: Quests, detail [1 d] ✅ done 2026-10-17
 - Stats, objective and subquest, monster slots, A–D reward tables, and links to monsters, location and items.
-- **Done when:** quests 1, 15, 200, 800 and 1337 match the exe's SQL (128 rows).
+- **Exe facts (form `c`):** the detail reruns the list query for one `Qst_ID`; the rewards are four queries over `DB_ItmtoQst` with `Type = 'A'`…`'D'`, ordered by `ID`, under the group boxes "A - Main Quest Reward Line 1", "B - … Line 2", "C - Sub Quest Reward" and "D - … Line 3". See the first port's Phase 16 (Appendix A) for the monster slots and the "None" subquest.
+- `Features/Quests/QuestDetail.swift`, shown by the shared `EntryDetailViewController`:
+  - **Header:** the board icon and name, with level, type, Key/Urg. and "Starts from a Conversation" badges.
+  - **Stats:** Location, Time ("50 min") and Fee, with 0 as "–".
+  - **Objective:** a table of the main quest and, when it has rewards, the subquest, each with its reward and HRP.
+  - **Monster:** the filled slots, in order, with Monster or Intruder. Repeats stay (69 quests). Only 1–129 link to the monster; Deliver and Unstable don't.
+  - **Rewards:** four tables A–D linking to items, with the exe's titles.
+- Item detail quest-reward rows already link here (Phase 5).
+- **Not yet:** Location doesn't link until the Locations module exists (Phase 15).
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver compiled the real `Quest` and `QuestDetail` against the exe's literal detail and reward queries. All 1,307 quests matched in English and Japanese: header, objectives, monster links and every A–D reward row (85,302 rows, 0 mismatches). Quests 1, 15, 200, 800 and 1337 alone are 282 rows.
+  - In the running app: quest 15 (talk, intruder, Unstable) shows its badges, stats, both objectives, three monsters and the reward tables.
 
 ### Group C: Secondary modules
 
