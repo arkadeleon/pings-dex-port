@@ -32,12 +32,15 @@ final class StatsGridView: NSView {
 
     /// Replaces the rows with text values.
     func setRows(_ rows: [(label: String, value: String)]) {
-        setRows(views: rows.map { row in
-            let value = NSTextField(labelWithString: row.value)
-            value.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
-            value.isSelectable = true
-            return (row.label, value)
-        })
+        setRows(views: rows.map { ($0.label, Self.valueField($0.value)) })
+    }
+
+    /// A selectable text value with monospaced digits.
+    static func valueField(_ text: String) -> NSTextField {
+        let value = NSTextField(labelWithString: text)
+        value.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        value.isSelectable = true
+        return value
     }
 
     /// Replaces the rows with any values, such as a row of horn note icons.

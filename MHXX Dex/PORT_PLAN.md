@@ -617,9 +617,20 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 
 ### Group C: Secondary modules
 
-#### Phase 15: Locations [1–2 d]
+#### Phase 15: Locations [1–2 d] ✅ done 2026-10-18
 - Map, rank segments, area and type pop-ups, and one gathering table with an area column, as in the exe.
-- **Done when:** the Appendix A Phase 17 check passes (2,925 queries, 0 mismatches).
+- **Exe facts:** form `z` as in the first port's Phase 17 (Appendix A). Its query is `… FROM DB_ItmtoLoc WHERE Loc_ID>0` + the area and type clauses + the name joins + `AND Loc_ID = n` + the item-name `LIKE` + `AND Rank_ID = r ORDER BY ID`, once per rank grid.
+- `Features/Locations/Location.swift`:
+  - `Location` (1–27, `Loc_nn` maps). `listedID(for:)` maps a quest's day or night variant (28–35) to its location 1–4.
+  - `GatheringRank` (Low, High, G); `GatheringItem` loads a location's rows for every rank with the area and gathering type names; `rows(of:rank:areaID:typeID:)` applies the grid's rank and the two combos. `GatheringFilterOptions` lists every `ID_Loc_Ara` row and the 4 gathering types, as the combos do.
+- `LocationModuleController`: a # and name list with a name search. Autosave name `LocationList`.
+- `LocationDetailViewController`: the 128 px map and name, then a Gathering section with the rank control, Area and Type pop-ups ("All" in place of each combo's checkbox) and one table of area, item (links to the item) and gathering type with its icon.
+  - The rank, area and type stay when another location is picked, as the exe's filters do. A rank without rows (Low rank at locations 9–15) is disabled, and the first rank with rows shows instead.
+- **Stat links:** `EntryDetail.statLinks` makes a stat value a link. The quest detail's location now opens its location, a day or night variant opening 1–4, as the exe's location cell does. Item detail gathering rows already opened locations (Phase 5).
+- **Not ported**, as in the first port: the exe's item-name search box over the grids, and its `Activated` handler that resets the filters when another form links to a location.
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver compiled the real `Location.swift` against form `z`'s literal query. Locations 1 (all 9 languages), 9 and 23 (English and Spanish), every rank × area × type choice: 2,925 queries, 38,028 rows, 0 mismatches. All 27 locations in English: 6,075 queries, 0 mismatches, and they load all 10,467 rows of `DB_ItmtoLoc`.
+  - In the running app: location 9 shows High rank with Low rank disabled; quest 15's location "J. Frontier (N)" opens location 1.
 
 #### Phase 16: Arena quests [1–2 d]
 - Detail with players, times and monsters. The five gear sets A–E sit side by side as in the exe, collapsing to a segmented control when the pane is narrow. Rewards follow.

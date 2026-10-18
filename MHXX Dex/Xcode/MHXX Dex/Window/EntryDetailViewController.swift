@@ -14,6 +14,8 @@ nonisolated struct EntryDetail: Sendable {
     /// Small tags under the title, such as "Rare 5".
     var badges: [String] = []
     var stats: [(label: String, value: String)] = []
+    /// Where a stat's value leads, by its index in `stats`, such as a quest's location.
+    var statLinks: [Int: Destination] = [:]
     /// Each section's rows, by section ID. A section without rows is empty.
     var rows: [String: [DetailRow]] = [:]
 }
@@ -48,6 +50,7 @@ final class EntryDetailViewController: NSViewController {
     private let statsView = StatsGridView()
     private var sections: [(spec: DetailSectionSpec, view: DetailSectionView, table: DetailTable)] = []
     private let selectionGroup = DetailSelectionGroup()
+    private var statLinks: [Int: Destination] = [:]
 
     private var observationTasks: [Task<Void, Never>] = []
     private var loadTask: Task<Void, Never>?
@@ -114,6 +117,20 @@ final class EntryDetailViewController: NSViewController {
             iconView.heightAnchor.constraint(equalToConstant: 32),
         ])
         return header
+    }
+
+    /// A stat value that opens its destination, styled as a link.
+    private func linkButton(_ title: String, tag: Int) -> NSButton {
+        let button = NSButton(title: title, target: self, action: #selector(followStatLink(_:)))
+        button.isBordered = false
+        button.contentTintColor = .linkColor
+        button.tag = tag
+        return button
+    }
+
+    @objc private func followStatLink(_ sender: NSButton) {
+        guard let destination = statLinks[sender.tag] else { return }
+        navigator.go(to: destination)
     }
 
     override func viewWillAppear() {
@@ -183,7 +200,10 @@ final class EntryDetailViewController: NSViewController {
         iconView.isHidden = iconView.image == nil
         nameField.stringValue = detail.title
         badges.setViews(detail.badges.map { BadgeView(text: $0) }, in: .leading)
-        statsView.setRows(detail.stats)
+        statLinks = detail.statLinks
+        statsView.setRows(views: detail.stats.enumerated().map { index, stat in
+            (stat.label, detail.statLinks[index] == nil ? StatsGridView.valueField(stat.value) : linkButton(stat.value, tag: index))
+        })
         statsView.isHidden = detail.stats.isEmpty
         for (spec, _, table) in sections {
             table.setRows(detail.rows[spec.id] ?? [], keepsSelection: keepsScrollPosition)

@@ -61,6 +61,10 @@ nonisolated enum QuestDetail {
             (String(localized: "Time", table: "Dex"), String(localized: "\(quest.timeLimit) min")),
             (String(localized: "ContractFee", table: "Dex"), NumberText.dashForZero(quest.fee)),
         ]
+        // The exe's location cell opens form `z`; a day or night variant opens its location.
+        if let locationID = Location.listedID(for: quest.locationID) {
+            detail.statLinks[0] = Destination(module: .location, entryID: locationID)
+        }
 
         // A quest without a subquest has a localized "None" goal and no subquest rewards.
         var objectives = [DetailRow(index: 0, values: [
