@@ -632,9 +632,19 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - A throwaway driver compiled the real `Location.swift` against form `z`'s literal query. Locations 1 (all 9 languages), 9 and 23 (English and Spanish), every rank × area × type choice: 2,925 queries, 38,028 rows, 0 mismatches. All 27 locations in English: 6,075 queries, 0 mismatches, and they load all 10,467 rows of `DB_ItmtoLoc`.
   - In the running app: location 9 shows High rank with Low rank disabled; quest 15's location "J. Frontier (N)" opens location 1.
 
-#### Phase 16: Arena quests [1–2 d]
+#### Phase 16: Arena quests [1–2 d] ✅ done 2026-10-18
 - Detail with players, times and monsters. The five gear sets A–E sit side by side as in the exe, collapsing to a segmented control when the pane is narrow. Rewards follow.
-- **Done when:** all 57 quests match the exe's SQL in English and Japanese, with the Palico variants.
+- **Exe facts (form `h`):** as in the first port's Phase 18 (Appendix A). The list grid is #, board icon, Quest, Location, Reward (`#,##0;-;-`), Player (header "# P") and the S, A and B clear times, which `DB_Ara` stores as text such as "5:00". The gear grids have no visible ID columns; the item boxes reuse the quest reward queries' `Type = 'A'`…`'D'` fragments plus a new `'E'`.
+- `Features/ArenaQuests/ArenaQuest.swift`:
+  - `ArenaQuest` mirrors the list query; `isPalico` is `QstIcon` = 2.
+  - `ArenaGear` loads each set's weapons, armor and item box, from the hunter or Palico tables, with `Wpn_ttrr`/`Amr_pprr` icons (Palico parts 21–22 and 11–12). Hunter gear links to Weapons and Armor, Palico gear to the Palico modules (placeholders until Phase 17), items to Items. Palico quests skip the item box.
+  - `ArenaQuestDetail`: the monster slots (1–129 link to the monster) and the rewards.
+- `ArenaQuestModuleController`: the exe's grid with a name search; the clear time columns sort by length. Autosave name `ArenaQuestList`.
+- `ArenaQuestDetailViewController`: header, stats (Location linking to its location, Players, Reward, the S/A/B times), Monster, Gear Set and Reward sections, with Hide Empty Panels.
+- `ArenaGearSetsView`: the five sets side by side, each titled A–E, once the section is at least 5 × 160 pt plus spacing; narrower, a segmented control A–E shows one set at a time. The switch reads only the section's width, which the pane sets, so it doesn't feed back into layout. Empty tables are hidden.
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver compiled the real `ArenaQuest.swift` against form `h`'s literal queries, taking the Palico variants for `QstIcon` 2. In English and Japanese, the list, every set's weapons, armor and item box, the rewards and the monster links of all 57 quests matched: 1,940 queries, 6,536 rows, 0 mismatches. Every gear icon exists in the asset catalog. No Palico quest has an item box.
+  - In the running app: quest 1 (narrow pane, one set at a time), quest 12 (Palico, five sets side by side in a 1,470 pt window, back to one set when narrowed, and set C picked with the control).
 
 #### Phase 17: Palico weapons and armor [1–2 d]
 - Lists with part filters and the exe's columns (sharpness, melee and ranged, resistance ramp); details with materials.
