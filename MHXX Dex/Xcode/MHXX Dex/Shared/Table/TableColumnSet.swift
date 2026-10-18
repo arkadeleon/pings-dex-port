@@ -77,8 +77,9 @@ final class TableColumnSet<Row> {
         guard let spec = spec(for: column) else { return nil }
         let cell: TableCellView
         switch spec.cell(row) {
-        case .sharpness(let sharpness):
+        case .sharpness(let sharpness, let maximumLength):
             let cell = tableView.makeView(withIdentifier: SharpnessCellView.identifier, owner: nil) as? SharpnessCellView ?? SharpnessCellView()
+            cell.sharpnessView.maximumLength = maximumLength
             cell.sharpnessView.sharpness = sharpness
             return cell
         case .text(let text):

@@ -24,6 +24,14 @@ nonisolated struct Sharpness: Hashable, Sendable {
         self.segments = segments
     }
 
+    /// A Palico weapon's sharpness, one color (`Sharp_ID` 1 red … 7 purple) that forms `g` and
+    /// `o` draw as a 35-pixel bar.
+    init(level: Int, length: Int = Sharpness.levelLength) {
+        segments = (1...7).map { $0 == level ? length : 0 }
+    }
+
+    static let levelLength = 35
+
     /// Decodes `DB_Wpn.Sharp`: seven two-digit lengths, purple first and red last.
     init?(code: String) {
         let digits = Array(code)
@@ -61,8 +69,10 @@ final class SharpnessView: NSView {
         }
     }
 
+    static let defaultMaximumLength = 90
+
     /// The gauge's full length in units, so gauges of different lengths line up.
-    var maximumLength = 90 {
+    var maximumLength = SharpnessView.defaultMaximumLength {
         didSet { invalidateIntrinsicContentSize() }
     }
 

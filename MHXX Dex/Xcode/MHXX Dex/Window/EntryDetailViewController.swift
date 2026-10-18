@@ -16,8 +16,19 @@ nonisolated struct EntryDetail: Sendable {
     var stats: [(label: String, value: String)] = []
     /// Where a stat's value leads, by its index in `stats`, such as a quest's location.
     var statLinks: [Int: Destination] = [:]
+    /// Stats drawn as more than text, by index in `stats`; their text names them for VoiceOver.
+    var statViews: [Int: DetailStatView] = [:]
+    /// Equipment pictures after the stats, from `EquipmentImages.xcassets`.
+    var pictures: [(imageName: String, caption: String?)] = []
     /// Each section's rows, by section ID. A section without rows is empty.
     var rows: [String: [DetailRow]] = [:]
+}
+
+/// A stat drawn as a view: a sharpness gauge, or the five resistances on a color ramp.
+nonisolated enum DetailStatView: Sendable {
+    case sharpness(Sharpness, maximumLength: Int)
+    /// Shaded as form `q` shades hunter armor, or as form `u` shades Palico armor.
+    case resistances([Int], isPalico: Bool)
 }
 
 /// One titled table of a detail pane.
@@ -48,6 +59,7 @@ final class EntryDetailViewController: NSViewController {
     private let nameField = NSTextField(labelWithString: "")
     private let badges = NSStackView()
     private let statsView = StatsGridView()
+    private let picturesView = EquipmentPicturesView()
     private var sections: [(spec: DetailSectionSpec, view: DetailSectionView, table: DetailTable)] = []
     private let selectionGroup = DetailSelectionGroup()
     private var statLinks: [Int: Destination] = [:]
@@ -91,6 +103,7 @@ final class EntryDetailViewController: NSViewController {
 
         stackView.addArrangedSubview(makeHeader())
         stackView.addArrangedSubview(statsView)
+        stackView.addArrangedSubview(picturesView)
         for spec in sectionSpecs {
             let table = DetailTable(title: spec.title, autosaveName: spec.autosaveName, columns: spec.columns, navigator: navigator, selectionGroup: selectionGroup)
             let sectionView = DetailSectionView(title: spec.title, content: table.view)
@@ -117,6 +130,18 @@ final class EntryDetailViewController: NSViewController {
             iconView.heightAnchor.constraint(equalToConstant: 32),
         ])
         return header
+    }
+
+    private static func view(for stat: DetailStatView, text: String) -> NSView {
+        switch stat {
+        case .sharpness(let sharpness, let maximumLength):
+            let view = SharpnessView()
+            view.maximumLength = maximumLength
+            view.sharpness = sharpness
+            return view
+        case .resistances(let resistances, let isPalico):
+            return ResistanceShade.row(resistances, style: isPalico ? ResistanceShade.palicoStyle(for:) : ResistanceShade.style(for:))
+        }
     }
 
     /// A stat value that opens its destination, styled as a link.
@@ -202,8 +227,12 @@ final class EntryDetailViewController: NSViewController {
         badges.setViews(detail.badges.map { BadgeView(text: $0) }, in: .leading)
         statLinks = detail.statLinks
         statsView.setRows(views: detail.stats.enumerated().map { index, stat in
-            (stat.label, detail.statLinks[index] == nil ? StatsGridView.valueField(stat.value) : linkButton(stat.value, tag: index))
+            if detail.statLinks[index] != nil {
+                return (stat.label, linkButton(stat.value, tag: index))
+            }
+            return (stat.label, detail.statViews[index].map { Self.view(for: $0, text: stat.value) } ?? StatsGridView.valueField(stat.value))
         })
+        picturesView.setPictures(detail.pictures.map { EquipmentPicturesView.Picture(imageName: $0.imageName, caption: $0.caption) })
         statsView.isHidden = detail.stats.isEmpty
         for (spec, _, table) in sections {
             table.setRows(detail.rows[spec.id] ?? [], keepsSelection: keepsScrollPosition)

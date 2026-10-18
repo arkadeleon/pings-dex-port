@@ -646,9 +646,23 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - A throwaway driver compiled the real `ArenaQuest.swift` against form `h`'s literal queries, taking the Palico variants for `QstIcon` 2. In English and Japanese, the list, every set's weapons, armor and item box, the rewards and the monster links of all 57 quests matched: 1,940 queries, 6,536 rows, 0 mismatches. Every gear icon exists in the asset catalog. No Palico quest has an item box.
   - In the running app: quest 1 (narrow pane, one set at a time), quest 12 (Palico, five sets side by side in a 1,470 pt window, back to one set when narrowed, and set C picked with the control).
 
-#### Phase 17: Palico weapons and armor [1–2 d]
+#### Phase 17: Palico weapons and armor [1–2 d] ✅ done 2026-10-18
 - Lists with part filters and the exe's columns (sharpness, melee and ranged, resistance ramp); details with materials.
-- **Done when:** the Appendix A Phase 19 check passes (13,860 queries), and arena and item links open them.
+- **Exe facts:** forms `g` and `u` as in the first port's Phase 19 (Appendix A). Form `u` shades resistances with the same 15 colors as form `q`, over a wider range: its switch maps −12…−7 to the reddest step and 7…10 to the greenest (constructor and cell-formatting method, disassembled 2026-10-18). Both forms load `ImgFile` for their pictures (`SELECT ImgFile, PeliWpn_ID FROM DB_PeliWpn`).
+- `Features/Palico/PalicoWeapon.swift`: `PalicoWeaponPart` (Cutting 21, Blunt 22; app strings), `PalicoWeapon` (form `g`'s list with the Sp.Atk name joined in, shown as name + points only when `SpAtk_ID` isn't −1) and `PalicoMaterial`, which serves both forms' material queries.
+- `Features/Palico/PalicoArmor.swift`: `PalicoArmorPart` (Head 11, Body 12) and `PalicoArmor`.
+- `PalicoModuleControllers.swift`:
+  - **Weapons list:** #, icon and name, Rare, Type, a one-color sharpness bar sorted by `Sharp_ID`, melee and ranged attack, affinity and Sp.Atk (with its icon), Def. (`+0;-0;-`) and price. Part filter: two icon-only checkboxes. Autosave name `PalicoWeaponList`.
+  - **Armor list:** #, icon and name, Rare, Def., the five resistances under element icons on form `u`'s ramp, and price. Part filter likewise. Autosave name `PalicoArmorList`.
+  - **Details** use `EntryDetailViewController`: badges (rarity, part, type), stats, the picture, then for weapons an Attack table (Melee and Ranged rows) and for both a Produce table linking to items.
+- **Shared changes:**
+  - `EntryDetail.statViews` draws a stat as a sharpness gauge or a resistance row, and `EntryDetail.pictures` shows equipment pictures after the stats.
+  - `TableCell.sharpness` takes the gauge's length, and `Sharpness(level:)` makes the 35-unit one-color bar.
+  - The resistance row and `ShadedValueView` moved from the armor detail to `Shared/ResistanceRow.swift`; `ResistanceShade.palicoStyle(for:)` is form `u`'s ramp.
+- Arena quest Palico gear (Phase 16) and the item detail's Palico weapon and armor rows (Phase 5) now open these pages. Phase 21b's Palico pictures are shown.
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver compiled the real `PalicoWeapon.swift` and `PalicoArmor.swift` against forms `g` and `u`'s literal queries. In all 9 languages, both lists under all four part checkbox combinations, and every weapon's and armor piece's materials: 13,860 queries, 52,659 rows, 0 mismatches, as in Appendix A. All 508 weapons and 1,024 armor pieces load their detail.
+  - In the running app: weapons 4 (F Bone Hammer, yellow, −5% affinity) and 508 (white, Fire 40 / 15) with their pictures. Armor 1023 (F Nyatfire Z head): resistances on the ramp (+4 … −5), the picture and its two materials; the armor list's resistance columns are shaded.
 
 #### Phase 18: Prowler team and kinsects [1–2 d]
 - Form `b`: zone and rank filters (20 checkboxes) → items (`DB_ItmtoPeliTeam`).

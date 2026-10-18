@@ -66,6 +66,8 @@ func makeModuleController(for module: Module, navigator: Navigator) -> ModuleCon
     case .quest: QuestModuleController(navigator: navigator)
     case .location: LocationModuleController(navigator: navigator)
     case .arenaQuest: ArenaQuestModuleController(navigator: navigator)
+    case .palicoWeapon: PalicoWeaponModuleController(navigator: navigator)
+    case .palicoArmor: PalicoArmorModuleController(navigator: navigator)
     default: PlaceholderModuleController(module: module)
     }
 }

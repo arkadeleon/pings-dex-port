@@ -165,6 +165,13 @@ nonisolated enum ResistanceShade {
         return TableCellStyle(background: ramp[value + 7], textColor: .black)
     }
 
+    /// Form `u`'s shading of Palico armor: the same ramp, with −12…−7 on its reddest step and
+    /// 7…10 on its greenest. 0 stays unshaded, as above.
+    static func palicoStyle(for value: Int) -> TableCellStyle? {
+        guard value != 0, (-12...10).contains(value) else { return nil }
+        return TableCellStyle(background: ramp[min(max(value, -7), 7) + 7], textColor: .black)
+    }
+
     /// The five elements' icons, in the resistance columns' order.
     static let iconNames = ["Stat_01", "Stat_02", "Stat_03", "Stat_04", "Stat_05"]
 

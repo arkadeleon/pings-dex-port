@@ -176,7 +176,7 @@ final class ArmorDetailViewController: NSViewController {
         statsView.setRows(views: [
             (String(localized: "Defense", table: "Dex"), Self.valueField(NumberText.dashForZero(armor.defense))),
             (String(localized: "MaxDefense", table: "Dex"), Self.valueField(NumberText.dashForZero(armor.maxDefense))),
-            (String(localized: "Resistances"), Self.resistanceRow(armor.resistances)),
+            (String(localized: "Resistances"), ResistanceShade.row(armor.resistances)),
             (String(localized: "Slot", table: "Dex"), Self.valueField(NumberText.dashForZero(armor.slots))),
             (String(localized: "ProducePx", table: "Dex"), Self.valueField(armor.price.formatted())),
         ])
@@ -205,29 +205,6 @@ final class ArmorDetailViewController: NSViewController {
         return field
     }
 
-    /// The five resistances as form `q`'s grid shows them: each element's icon, then the value
-    /// on the exe's color ramp.
-    private static func resistanceRow(_ resistances: [Int]) -> NSView {
-        let items = zip(ResistanceShade.iconNames, resistances).enumerated().map { index, element -> NSView in
-            let icon = PixelImageView()
-            icon.image = NSImage(named: element.0)
-            let value = ShadedValueView(text: NumberText.signedOrDash(element.1), style: ResistanceShade.style(for: element.1))
-            let item = NSStackView(views: [icon, value])
-            item.spacing = 3
-            item.setAccessibilityElement(true)
-            item.setAccessibilityRole(.staticText)
-            item.setAccessibilityLabel("\(ResistanceShade.titles[index]) \(NumberText.signedOrDash(element.1))")
-            NSLayoutConstraint.activate([
-                icon.widthAnchor.constraint(equalToConstant: 16),
-                icon.heightAnchor.constraint(equalToConstant: 16),
-            ])
-            return item
-        }
-        let row = NSStackView(views: items)
-        row.spacing = 10
-        return row
-    }
-
     /// "Total: Def. 5–125 · Fire +2 · …", the set's summed defense range and resistances.
     private static func setTotal(_ set: [Armor]) -> String {
         let defense = set.map(\.defense).reduce(0, +)
@@ -250,39 +227,4 @@ private nonisolated struct ArmorDetailContent: Sendable {
 private nonisolated struct ArmorDetailRequest: Equatable, Sendable {
     let destination: Destination
     let language: GameLanguage
-}
-
-/// A number on a rounded fill, as a shaded table cell draws it.
-private final class ShadedValueView: NSView {
-    private let field: NSTextField
-    private let style: TableCellStyle?
-
-    init(text: String, style: TableCellStyle?) {
-        field = NSTextField(labelWithString: text)
-        self.style = style
-        super.init(frame: .zero)
-        field.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
-        field.textColor = style?.textColor?.nsColor ?? .labelColor
-        field.alignment = .center
-        field.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(field)
-        NSLayoutConstraint.activate([
-            field.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
-            field.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
-            field.topAnchor.constraint(equalTo: topAnchor, constant: 1),
-            field.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
-            widthAnchor.constraint(greaterThanOrEqualToConstant: 30),
-        ])
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func draw(_ dirtyRect: NSRect) {
-        guard let background = style?.background else { return }
-        background.nsColor.setFill()
-        NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
-    }
 }
