@@ -104,6 +104,12 @@ final class OutlineTable<Row>: NSObject, NSOutlineViewDataSource, NSOutlineViewD
         refresh()
     }
 
+    /// Expands every row that has children, as a TreeView's `ExpandAll()` does.
+    func expandAll() {
+        expandedIDs = Set(sourceNodes.filter { !$0.children.isEmpty }.map { id($0.row) })
+        refresh()
+    }
+
     /// Filters the rows. While `isFlat`, the rows that pass are listed without the tree;
     /// otherwise the whole tree shows.
     func setFilter(isFlat: Bool, isIncluded: @escaping (Row) -> Bool) {

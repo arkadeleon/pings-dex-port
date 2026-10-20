@@ -46,11 +46,11 @@ def _read_compressed_uint(b: bytes, o: int):
     return ((x & 0x1F) << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3], o + 4
 
 
-def manifest_resources(pe: bytes) -> dict[str, bytes]:
-    """Return {name: bytes} for every embedded manifest resource."""
-    meta_rva, res_rva = _cli_header(pe)
+def _metadata(pe: bytes):
+    """The metadata tables' row counts, row sizes and file offsets, and the heaps' index
+    sizes, for tables 0x00…0x28."""
+    meta_rva, _ = _cli_header(pe)
     m = _rva_to_offset(pe, meta_rva)
-    res_base = _rva_to_offset(pe, res_rva)
 
     ver_len = struct.unpack_from("<I", pe, m + 12)[0]
     o = m + 16 + ver_len + 2
@@ -141,8 +141,20 @@ def manifest_resources(pe: bytes) -> dict[str, bytes]:
         0x26: 4 + str_idx + blob_idx,
         0x27: 4 + 4 + str_idx * 2 + impl,
     }
-    for i in range(0x28):
-        o += rows[i] * sizes[i]
+    offsets = {}
+    for i in range(0x29):
+        offsets[i] = o
+        o += rows[i] * sizes.get(i, 0)
+    return {"rows": rows, "sizes": sizes, "offsets": offsets, "str_idx": str_idx, "impl": impl, "strings": streams["#Strings"][0]}
+
+
+def manifest_resources(pe: bytes) -> dict[str, bytes]:
+    """Return {name: bytes} for every embedded manifest resource."""
+    _, res_rva = _cli_header(pe)
+    res_base = _rva_to_offset(pe, res_rva)
+    md = _metadata(pe)
+    rows, str_idx, impl, strings_off = md["rows"], md["str_idx"], md["impl"], md["strings"]
+    o = md["offsets"][0x28]
 
     def rd(o, n):
         return struct.unpack_from("<I" if n == 4 else "<H", pe, o)[0]
@@ -161,6 +173,20 @@ def manifest_resources(pe: bytes) -> dict[str, bytes]:
         length = struct.unpack_from("<I", pe, p)[0]
         out[name] = pe[p + 4:p + 4 + length]
     return out
+
+
+def method_body(pe: bytes, token: int) -> bytes:
+    """The IL code of the method with MethodDef token `token` (0x06xxxxxx), read as data."""
+    md = _metadata(pe)
+    row = (token & 0xFFFFFF) - 1
+    assert token >> 24 == 0x06 and 0 <= row < md["rows"][0x06], hex(token)
+    rva = struct.unpack_from("<I", pe, md["offsets"][0x06] + row * md["sizes"][0x06])[0]
+    o = _rva_to_offset(pe, rva)
+    if pe[o] & 3 == 2:  # tiny header
+        return pe[o + 1:o + 1 + (pe[o] >> 2)]
+    header_size = (struct.unpack_from("<H", pe, o)[0] >> 12) * 4
+    code_size = struct.unpack_from("<I", pe, o + 4)[0]
+    return pe[o + header_size:o + header_size + code_size]
 
 
 # --- .resources -------------------------------------------------------------

@@ -664,10 +664,28 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - A throwaway driver compiled the real `PalicoWeapon.swift` and `PalicoArmor.swift` against forms `g` and `u`'s literal queries. In all 9 languages, both lists under all four part checkbox combinations, and every weapon's and armor piece's materials: 13,860 queries, 52,659 rows, 0 mismatches, as in Appendix A. All 508 weapons and 1,024 armor pieces load their detail.
   - In the running app: weapons 4 (F Bone Hammer, yellow, −5% affinity) and 508 (white, Fire 40 / 15) with their pictures. Armor 1023 (F Nyatfire Z head): resistances on the ramp (+4 … −5), the picture and its two materials; the armor list's resistance columns are shaded.
 
-#### Phase 18: Prowler team and kinsects [1–2 d]
+#### Phase 18: Prowler team and kinsects [1–2 d] ✅ done 2026-10-21
 - Form `b`: zone and rank filters (20 checkboxes) → items (`DB_ItmtoPeliTeam`).
 - Form `y` (`DB_ISKinsect*`): kinsect tree, bug and extract skills, materials.
-- **Done when:** both screens match the exe's literal queries.
+- **Exe facts (form `b`, Meownster Hunters):**
+  - One grid, no detail: #, Zone, a target icon, Rank (header `Lang_Level`), Item, Qty and Pct (`0%`). The query has no `ORDER BY`; without a search SQLite returns `PeliTeam_ID` order.
+  - `Icon` is a monster (1–129, `Mon_S_nnn`; `ᜈ.᜗` = 129), one of ten unnamed gathering pictures (901–910: bugs, fish, herbs, mushrooms, ore, bones, …), or none (−1, −2). Zone −1 is the "---" row.
+  - **Filter** (method `ᜁ`): ten picture boxes (`AND Icon <> 9nn`), a monster box (`AND (Icon < 1 OR Icon > 129)`, its icon from `b.resources`), six zone boxes (`AND Zone_ID <> n`) and three rank boxes (`AND Rank_ID <> n`), plus an item-name `LIKE` inside the item subquery. Rewards without a target or zone always pass.
+  - A click on the item opens the item; on a monster icon (1–129), the monster.
+- **Exe facts (form `y`, kinsects):**
+  - `DB_ISKinsect` (`ISKinsect_ID`, `Type` 31/32, `Rare`, `ImgFile`) has no parent column. Method `0x060000C6` hard-codes a `TreeNode[]` indexed by ID, like the weapon tree; method `0x060000C7` adds the roots 1, 128, 255, 256 and 257 and calls `ExpandAll()`. Node icons are `Wpn_` + `Type` + `Rare` (`Wpn_3101`, `Wpn_3201`); the data doesn't name the two types.
+  - Selecting a node runs three queries: materials (`DB_ItmtoISKinsect`, group box `Lang_Upgrade`, `Qty` as `0;-;-`), extract skills and bug skills, each ordered by `ID`, and shows the `KinsectImg` picture.
+- **Tools:**
+  - `Tools/dotnet_resources.py` now exposes the metadata tables (`_metadata`) and `method_body(pe, token)`, which reads a method's IL by its MethodDef token, as data.
+  - `Tools/extract_kinsect_tree.py` runs a small stack machine over method `0x060000C6`'s IL bytes, without `monodis`, into `Resources/KinsectTree.json` (214 parents, 252 links; with the 5 roots, all 257 kinsects).
+  - `Tools/extract_images.py` also exports form `b`'s monster checkbox icon as `PeliTeam_000`; the rest of the catalog is unchanged.
+- `Features/Meownster/`: `MeownsterReward` (form `b`'s query, unfiltered), `MeownsterFilters` (Target, Zone and Level checkboxes) and `MeownsterModuleController` (the exe's grid with an item-name search; autosave name `MeownsterList`). The port adds a detail: the item, its target (a monster links to it), quantity and probability, and every reward for the same zone, rank and target.
+- `Features/Kinsects/`: `Kinsect` (list, detail with the picture, Upgrade, Extract Skill and Bug Skill tables, plus Upgrades From and Upgrades To) and `KinsectTree`. `KinsectModuleController` lists the tree with `Window/EntryTreeListViewController`, a generic tree list (flat while searching), which starts fully expanded as the exe's does (`OutlineTable.expandAll()`).
+- **Item detail:** Meownster Hunters rows now open their reward (the query adds `PeliTeam_ID`), and kinsect rows show the kinsect's icon. Phase 21b's kinsect pictures are shown, which completes it.
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver compiled the real `MeownsterReward.swift` and `Kinsect.swift` against the exe's literal queries: form `b` unfiltered in all 9 languages, and in English every single box off (20), 300 random box combinations and 4 item searches; form `y`'s list and every kinsect's materials, extract and bug skills in all 9 languages. 7,281 queries, 214,528 rows, 0 mismatches. Rows are compared in `PeliTeam_ID` order: the exe's unordered query returns that order except for two of the item searches, where the port keeps ID order.
+  - Every reward and kinsect loads its detail. The item detail's joins keep all 590 kinsect and 1,396 Meownster rows.
+  - In the running app: the kinsect tree, expanded, with Culldrone Lv.3's picture, materials and four upgrades; kinsect 255 with its skills; Meownster Hunters reward 1 (Great Jaggi, links to the monster) and the filter popover.
 
 #### Phase 19: Hunting Horn songs [1 d]
 - Form `n`: note and effect-category filters → songs and the horns that play them.
@@ -681,7 +699,7 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 - Combination list (`x`), Veggie Elder (`l`), Hunters for Hire (`s`), Awards (`m`). About (`f`) becomes the standard About panel with credits.
 - **Done when:** all 21 sidebar modules except the set tools open a working screen, and every cross-link in the app resolves.
 
-#### Phase 21b: Equipment pictures [1–2 d] ◐ weapon and armor done 2026-10-17
+#### Phase 21b: Equipment pictures [1–2 d] ✅ done 2026-10-21
 - **Source:** the image assembly disguised as `Windows/System.Data.SQLite.EF6.dll` (§1). The exe shows these pictures in `_PictureBox_WpnImg` (form `t`), `_PictureBox_AmrImgM` / `_PictureBox_AmrImgF` (form `q`), `_PictureBox_PeliWpnImg` / `PeliAmrImg` (forms `g` / `u`) and the kinsect form (`y`), behind its "Display Weapon / Armor Images" option.
 - **Extraction:** extend `Tools/extract_images.py`, reading the six resources with `Tools/dotnet_resources.py` as data. Decide the storage before writing the assets: 84 MB as shipped. Measure HEIC or lossless-PNG recompression; consider an asset catalog per set, or on-demand resources if the bundle size matters.
 - **Display:**
@@ -695,7 +713,7 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - **Coverage:** ✅ every `ImgFile` in `DB_Wpn`, `DB_PeliWpn`, `DB_PeliAmr` and `DB_ISKinsect` has its picture; every armor set has `_M` when men can wear it and `_F` when women can; no picture is orphaned.
   - **Display:** `Shared/EquipmentPicturesView.swift` shows a row of pictures at their own size with optional captions, and hides itself when there are none. The weapon detail shows the weapon's picture after its stats; the armor detail shows Male and Female pictures for the genders the piece fits (`MorF` 0 shows both). Checked in the running app.
   - **App size:** the Debug app is 120 MB: `Assets.car` 82.2 MB (the equipment pictures are about 75 MB of it), `mhxx.sqlite` 13.9 MB, the executable 27.7 MB.
-  - **Left:** the Palico weapon, Palico armor and kinsect details show their pictures when Phases 17 and 18 build them; their assets are already extracted.
+  - **Palico and kinsect pictures:** shown in their details since Phases 17 and 18.
 
 ### Group D: Set tools
 

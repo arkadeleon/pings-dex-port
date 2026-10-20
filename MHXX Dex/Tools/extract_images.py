@@ -4,6 +4,8 @@
 Sources:
 - `MHXX_Dex.Resource Image.resources`: 3788 game images (items, weapons, monsters, ...).
 - `a.resources` (main window): the 21 module button icons, exported as `Module_<Key>`.
+- `b.resources` (Meownster Hunters form): the monster checkbox's icon, exported as
+  `PeliTeam_000` beside the zone pictures `PeliTeam_901`…`910`.
 
 Image names are kept exactly as the exe uses them (e.g. `Itm_0001`, `Mon_B_001`), so code can
 build names from IDs the same way. Images are grouped into folders without namespaces.
@@ -66,6 +68,7 @@ def main(exe_path: str, catalog: str) -> None:
         m = re.fullmatch(r"_Button_(\w+)\.Image", name)
         if m:
             images[f"Module_{m.group(1)}"] = value
+    images["PeliTeam_000"] = read_resources(resources["b.resources"])["_CheckBox_Icon000.Image"]
 
     if os.path.exists(catalog):
         shutil.rmtree(catalog)

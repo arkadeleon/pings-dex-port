@@ -213,7 +213,7 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
             WHERE A.Itm_ID = ? ORDER BY A.ID
             """
         case .meownsterHunters: return """
-            SELECT C.\(name("PeliTeam_Zone_")) AS Zone, Icon, B.\(name("Rank_")) AS Rank, Qty, Pct
+            SELECT A.PeliTeam_ID, C.\(name("PeliTeam_Zone_")) AS Zone, Icon, B.\(name("Rank_")) AS Rank, Qty, Pct
             FROM DB_ItmtoPeliTeam AS A
             JOIN ID_Rank AS B ON A.Rank_ID = B.Rank_ID
             JOIN ID_PeliTeam_Zone AS C ON A.Zone_ID = C.PeliTeam_Zone_ID
@@ -264,9 +264,10 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
             WHERE A.Itm_ID = ? ORDER BY A.ID
             """
         case .kinsect: return """
-            SELECT A.ISKinsect_ID, B.\(name("ISKinsect_Name_")) AS Name, Qty
+            SELECT A.ISKinsect_ID, B.\(name("ISKinsect_Name_")) AS Name, C.Type, C.Rare, Qty
             FROM DB_ItmtoISKinsect AS A
             JOIN ID_ISKinsect_Name AS B ON A.ISKinsect_ID = B.ISKinsect_ID
+            JOIN DB_ISKinsect AS C ON A.ISKinsect_ID = C.ISKinsect_ID
             WHERE A.Itm_ID = ? ORDER BY A.ID
             """
         }
@@ -350,7 +351,7 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
             .number(try row.int("Qty")),
         ]
         case .kinsect: [
-            .text(try row.string("Name")),
+            .icon(Self.equipmentIcon("Wpn", try row.int("Type"), try row.int("Rare")), try row.string("Name")),
             .number(try row.int("Qty")),
         ]
         }
@@ -365,8 +366,7 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
         case .combination: [0: try item("ItmA_ID"), 1: try item("ItmB_ID")]
         case .usedInCombination: [0: try item("ItmC_ID"), 1: try item("ItmB_ID")]
         case .veggieElderGet, .veggieElderTrade: [0: try item("Itm_ID")]
-        // Meownster Hunters rows name a zone, which leads nowhere until Phase 18.
-        case .meownsterHunters: [:]
+        case .meownsterHunters: [0: Destination(module: .meownsterHunters, entryID: try row.int("PeliTeam_ID"))]
         case .gathering: [0: Destination(module: .location, entryID: try row.int("Loc_ID"))]
         case .monster: [0: Destination(module: .monster, entryID: try row.int("Mon_ID"))]
         case .quest: [0: Destination(module: .quest, entryID: try row.int("Qst_ID"))]
