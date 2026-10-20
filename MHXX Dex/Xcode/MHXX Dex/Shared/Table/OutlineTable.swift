@@ -70,7 +70,7 @@ final class OutlineTable<Row>: NSObject, NSOutlineViewDataSource, NSOutlineViewD
         outlineView.allowsColumnReordering = true
         outlineView.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
         // Weapon lines nest a level per upgrade, so a narrower step keeps their names in view.
-        outlineView.indentationPerLevel = 12
+        outlineView.indentationPerLevel = 8
         outlineView.dataSource = self
         outlineView.delegate = self
         outlineView.setDraggingSourceOperationMask(.copy, forLocal: false)
