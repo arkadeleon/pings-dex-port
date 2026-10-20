@@ -45,6 +45,7 @@ final class TableColumnSet<Row> {
             }
             column.width = spec.width
             column.minWidth = spec.minWidth
+            column.isHidden = spec.isHiddenByDefault
             if spec.areInIncreasingOrder != nil {
                 column.sortDescriptorPrototype = NSSortDescriptor(key: spec.id, ascending: true)
             }

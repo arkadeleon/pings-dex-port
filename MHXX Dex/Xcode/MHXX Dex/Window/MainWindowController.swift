@@ -172,7 +172,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         guard let groups = currentController?.listState?.filterGroups, !groups.isEmpty, let filterItem else { return }
         let popover = NSPopover()
         popover.behavior = .transient
-        popover.contentViewController = FilterViewController(groups: groups)
+        popover.contentViewController = currentController?.makeFilterViewController() ?? FilterViewController(groups: groups)
         popover.show(relativeTo: filterItem)
     }
 

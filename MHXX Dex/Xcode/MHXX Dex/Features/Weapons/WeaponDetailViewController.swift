@@ -12,6 +12,7 @@ import AppKit
 /// upgrade tree, its materials, its load info or its melodies.
 final class WeaponDetailViewController: NSViewController {
     private let navigator: Navigator
+    private let module: Module
     private let settings: AppSettings
 
     private let stackView = DetailStackView()
@@ -37,7 +38,10 @@ final class WeaponDetailViewController: NSViewController {
     private var shownRequest: WeaponDetailRequest?
     private var shownDetail: WeaponDetail?
 
-    init(navigator: Navigator, settings: AppSettings = .shared) {
+    /// - Parameter module: The module whose entries are weapon IDs, such as Weapons, or the
+    ///   Bowgun Ammo finder, which lists bowguns.
+    init(navigator: Navigator, module: Module = .weapon, settings: AppSettings = .shared) {
+        self.module = module
         self.navigator = navigator
         self.settings = settings
         super.init(nibName: nil, bundle: nil)
@@ -125,8 +129,8 @@ final class WeaponDetailViewController: NSViewController {
                 WeaponDetailRequest(destination: navigator.destination, language: settings.gameLanguage)
             }) { [weak self] request in
                 // Leaving the module keeps the weapon, so coming back doesn't reload it.
-                guard request.destination.module == .weapon else { return }
-                self?.load(request)
+                guard let self, request.destination.module == module else { return }
+                load(request)
             },
         ]
     }

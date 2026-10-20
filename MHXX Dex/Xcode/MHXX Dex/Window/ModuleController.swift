@@ -17,10 +17,14 @@ protocol ModuleController: AnyObject {
     var listState: ListState? { get }
     /// A control the window's toolbar shows for this module, such as the weapon class.
     var toolbarAccessory: ToolbarAccessory? { get }
+    /// The filter popover's content when the module lays out its own, such as the bowgun ammo
+    /// grid; `nil` shows a row per filter group.
+    func makeFilterViewController() -> NSViewController?
 }
 
 extension ModuleController {
     var toolbarAccessory: ToolbarAccessory? { nil }
+    func makeFilterViewController() -> NSViewController? { nil }
 }
 
 /// A module's own toolbar control, with a menu that stands in for it when the toolbar is too
@@ -71,6 +75,7 @@ func makeModuleController(for module: Module, navigator: Navigator) -> ModuleCon
     case .meownsterHunters: MeownsterModuleController(navigator: navigator)
     case .kinsect: KinsectModuleController(navigator: navigator)
     case .hornMelody: HornMelodyModuleController(navigator: navigator)
+    case .bowgunAmmo: BowgunAmmoModuleController(navigator: navigator)
     default: PlaceholderModuleController(module: module)
     }
 }

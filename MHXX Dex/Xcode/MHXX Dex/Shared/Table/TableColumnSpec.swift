@@ -42,6 +42,8 @@ struct TableColumnSpec<Row> {
     /// notes, leaves it blank as the exe does; the title still names it in its tooltip, the
     /// header's menu and VoiceOver.
     var showsTitle = true
+    /// Whether the column starts hidden, until the user shows it; the autosaved layout wins.
+    var isHiddenByDefault = false
     let cell: (Row) -> TableCell
     /// Clicking the header sorts by this order; `nil` makes the column unsortable.
     var areInIncreasingOrder: ((Row, Row) -> Bool)?

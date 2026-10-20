@@ -701,9 +701,20 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - A throwaway driver compiled the real `HornMelody.swift` against the exe's literal queries. In English, all 256 note box combinations × 7 category choices, 4 searches and the rank order; the unfiltered list in both orders in all 9 languages; and every melody's horns in all 9 languages. 2,496 queries, 48,643 rows, 0 mismatches.
   - In the running app: the list with note icons, and melody 3 (Attack Up (S), 120/150 s, bonus Attack Up Extra 90/120 s) with its horns.
 
-#### Phase 20: Bowgun ammo finder [1–2 d]
+#### Phase 20: Bowgun ammo finder [1–2 d] ✅ done 2026-10-21
 - Form `k`: an ammo × level checkbox grid → bowguns that support every selected ammo (`DB_BGAmmo`).
-- **Done when:** results match the exe for 3 ammo selections.
+- **Exe facts (form `k`):**
+  - `DB_BGAmmo` has one row per light and heavy bowgun (1,421) with `Axx_n_Qty` (rounds per load), `Axx_n_SpQty` (special fire) and, for A01–A17, `Axx_n_Default` for 41 ammo × up to 3 levels: 73 levels. Every bowgun has a positive quantity for A01–A17; `Default` = 0 marks the levels that aren't available from the start.
+  - **Rows** (method `ᜄ`): A01 Normal S … A41 Group Recover S, labelled with the `Lang_Ammo*` strings. Each row has a Show box, Load boxes `_n` and Special Fire boxes `_n+3` per level (146 boxes), plus the light and heavy boxes (`AND Wpn_Type_ID <> 12 / 13`) and a name search.
+  - **Filter** (method `ᜁ`): a checked Load box adds `AND Axx_n_Qty > 0`, a checked Special Fire box `AND Axx_n_SpQty > 0`. Show only shows that ammo's columns; at first Normal, Pierce, Poison, Para, Sleep, Exhaust and Recover are shown, and both bowgun boxes are checked (constructor).
+  - **Grid:** #, weapon icon and name, then each level's `Qty` (`0;-;-`) under a header painted with the level's ammo item icon (method `ᜀ`: `Itm_0099`… for A01–A17, `Itm_2881`… for the rest). A cell is bold when the level has special fire, and grey (191, 191, 191) when an A01–A17 level other than A06–A10 Lv2 is loadable with `Default` 0. The grid lists levels in the query's column order (A06–A10 Lv2 after A27); the port keeps each ammo's levels together.
+- `Features/BowgunAmmo/BowgunAmmo.swift`: `Ammo` (the 41 rows with their levels' item icons and default Show, from the exe) and `BowgunAmmo` (the query, unfiltered, with each level's quantities). `BowgunAmmoFilters`: the bowgun boxes and an `.allOf` group per ammo.
+- `BowgunAmmoModuleController`: the list with a 28 pt column per level (hidden unless its ammo is shown), the exe's bold and grey cells, and a name search; autosave name `BowgunAmmoList`. The detail is the bowgun's weapon detail (`WeaponDetailViewController` now takes its module).
+- `BowgunAmmoFilterViewController`: the filter popover laid out as the exe's grid, at the user's choice: the two bowgun boxes, a scrolling row per ammo with Show, Load Lv1–3 and Special Fire Lv1–3, then Reset. Show toggles the table's columns, which the header menu and autosave also keep.
+- **Shared changes:** `ModuleController.makeFilterViewController()` lets a module lay out its own filter popover, and `TableColumnSpec.isHiddenByDefault` starts a column hidden.
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver compiled the real `BowgunAmmo.swift` and `BowgunAmmoFilters.swift` against form `k`'s literal query. Every bowgun's 73 levels matched in all 9 languages. In English: each of the 146 boxes alone, the bowgun boxes, 500 random combinations of 2–5 boxes and 3 searches. 661 queries, 59,285 rows, 0 mismatches.
+  - In the running app: the list with Normal S Lv1 under its icon, the weapon detail of a bowgun, the popover grid with the exe's default Show boxes, and the light box hiding light bowguns.
 
 #### Phase 21: Small modules [1–2 d]
 - Combination list (`x`), Veggie Elder (`l`), Hunters for Hire (`s`), Awards (`m`). About (`f`) becomes the standard About panel with credits.
