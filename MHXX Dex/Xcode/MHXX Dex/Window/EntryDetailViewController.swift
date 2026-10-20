@@ -29,6 +29,8 @@ nonisolated enum DetailStatView: Sendable {
     case sharpness(Sharpness, maximumLength: Int)
     /// Shaded as form `q` shades hunter armor, or as form `u` shades Palico armor.
     case resistances([Int], isPalico: Bool)
+    /// A row of 16 px game icons, such as a melody's notes.
+    case icons([String])
 }
 
 /// One titled table of a detail pane.
@@ -141,6 +143,21 @@ final class EntryDetailViewController: NSViewController {
             return view
         case .resistances(let resistances, let isPalico):
             return ResistanceShade.row(resistances, style: isPalico ? ResistanceShade.palicoStyle(for:) : ResistanceShade.style(for:))
+        case .icons(let names):
+            let row = NSStackView(views: names.map { name in
+                let icon = PixelImageView()
+                icon.image = NSImage(named: name)
+                NSLayoutConstraint.activate([
+                    icon.widthAnchor.constraint(equalToConstant: 16),
+                    icon.heightAnchor.constraint(equalToConstant: 16),
+                ])
+                return icon
+            })
+            row.spacing = 4
+            row.setAccessibilityElement(true)
+            row.setAccessibilityRole(.staticText)
+            row.setAccessibilityLabel(text)
+            return row
         }
     }
 

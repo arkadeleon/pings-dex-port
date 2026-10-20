@@ -687,9 +687,19 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - Every reward and kinsect loads its detail. The item detail's joins keep all 590 kinsect and 1,396 Meownster rows.
   - In the running app: the kinsect tree, expanded, with Culldrone Lv.3's picture, materials and four upgrades; kinsect 255 with its skills; Meownster Hunters reward 1 (Great Jaggi, links to the monster) and the filter popover.
 
-#### Phase 19: Hunting Horn songs [1 d]
+#### Phase 19: Hunting Horn songs [1 d] ✅ done 2026-10-21
 - Form `n`: note and effect-category filters → songs and the horns that play them.
-- **Done when:** results match the exe for 3 note combinations.
+- **Exe facts (form `n`):**
+  - **Grid:** #, four note icons (`HHNote_n`, −1 blank), Recital Effect, Duration and Maestro (`0;-;0`, so −1 shows "-"), Bonus Recital Effect, and its Duration (`Reload`) and Maestro (`Reload_M`). 75 melodies.
+  - **Filter** (method `ᜁ`): a Note checkbox enables eight note boxes, each unchecked one adding `AND (Note1_ID <> n AND … Note4_ID <> n)`; a Category checkbox + combo adds `AND (Category1_ID = n OR Category2_ID = n)` (`ID_Wpn_HHSongCategory`, 6 categories); the search box matches `RecitalEffect_Name` or `RecitalEffect2_Name`.
+  - **Sort buttons:** Sort by Sheet Music orders by `HHSong_ID` (the default; the IDs follow the notes) and Sort by Rank by `HHSongRank_ID`.
+  - **Second grid:** the horns that play the selected melody (`DB_HHSongtoWpn`, ordered by `Wpn_ID`): weapon icon, name and its three notes.
+- `Features/HornMelodies/HornMelody.swift`: `HornMelody` (the list query, unfiltered), its detail and `HornMelodyFilters` (eight icon-only note boxes, all on, and a category pop-up).
+- `HornMelodyModuleController`: the exe's grid with a search over both effects. The sort buttons become header sorts: the first note column sorts by sheet music, the Recital Effect column by rank. Autosave name `HornMelodyList`.
+- **Detail:** the effect, its categories as badges, the notes as icons (`DetailStatView.icons`), both durations of each effect, then the horns, linking to Weapons. Weapon detail melody rows already open it (Phase 9).
+- **Done when:** ✅ the macOS build is clean.
+  - A throwaway driver compiled the real `HornMelody.swift` against the exe's literal queries. In English, all 256 note box combinations × 7 category choices, 4 searches and the rank order; the unfiltered list in both orders in all 9 languages; and every melody's horns in all 9 languages. 2,496 queries, 48,643 rows, 0 mismatches.
+  - In the running app: the list with note icons, and melody 3 (Attack Up (S), 120/150 s, bonus Attack Up Extra 90/120 s) with its horns.
 
 #### Phase 20: Bowgun ammo finder [1–2 d]
 - Form `k`: an ammo × level checkbox grid → bowguns that support every selected ammo (`DB_BGAmmo`).

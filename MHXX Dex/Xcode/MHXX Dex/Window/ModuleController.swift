@@ -70,6 +70,7 @@ func makeModuleController(for module: Module, navigator: Navigator) -> ModuleCon
     case .palicoArmor: PalicoArmorModuleController(navigator: navigator)
     case .meownsterHunters: MeownsterModuleController(navigator: navigator)
     case .kinsect: KinsectModuleController(navigator: navigator)
+    case .hornMelody: HornMelodyModuleController(navigator: navigator)
     default: PlaceholderModuleController(module: module)
     }
 }
