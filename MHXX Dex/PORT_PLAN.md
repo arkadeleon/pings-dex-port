@@ -716,9 +716,23 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - A throwaway driver compiled the real `BowgunAmmo.swift` and `BowgunAmmoFilters.swift` against form `k`'s literal query. Every bowgun's 73 levels matched in all 9 languages. In English: each of the 146 boxes alone, the bowgun boxes, 500 random combinations of 2–5 boxes and 3 searches. 661 queries, 59,285 rows, 0 mismatches.
   - In the running app: the list with Normal S Lv1 under its icon, the weapon detail of a bowgun, the popover grid with the exe's default Show boxes, and the light box hiding light bowguns.
 
-#### Phase 21: Small modules [1–2 d]
+#### Phase 21: Small modules [1–2 d] ✅ done 2026-10-21
 - Combination list (`x`), Veggie Elder (`l`), Hunters for Hire (`s`), Awards (`m`). About (`f`) becomes the standard About panel with credits.
-- **Done when:** all 21 sidebar modules except the set tools open a working screen, and every cross-link in the app resolves.
+- **Exe facts:**
+  - **Form `x` (Combinations):** `DB_ItmtoCbo` (183) with three item names; grid #, Result (bold), Item A, Item B, Succ% and Qty, both stored as text ("95%", "2 ~ 4"). Succ% cells are colored by value: 100% (78, 168, 74), 95% (140, 214, 137), 90% (172, 255, 172), 75% (255, 255, 104), 65% (252, 170, 127), 55% (249, 92, 123). The search matches any of the three names; ordered by `Cbo_ID`.
+  - **Form `l` (Veggie Elder):** `DB_ItmtoVet` (540): #, Item Out, Item In, Pct (`0%`), Location; `ItmIn_ID` −1 ("---") is a gift for nothing and `Loc_ID` −1 no location. The search matches both item names; ordered by `Vet_ID`.
+  - **Form `s` (Hunters for Hire):** `DB_Hfh` (231): #, Level, Quest, Location, Succ%, Big Succ% (`0%`), Fee and Add. Fee (`#,##0`), two monster icons (0 Deliver, −1 none). Three checkbox + combos (method `ᜂ`): level, `ID_Qst_Lv` 5–7 as `Lv_ID BETWEEN 23 AND 25 / 26 AND 29 / 30 AND 33`; location 1–15, `Loc_ID = n`; monster as form `c`'s combo (Deliver, Minions = either monster 1–36, 37–130), matched against both slots. The search matches the quest name. Three reward grids, `DB_ItmtoHfh` `Type` A–C: "A - Location Reward", "B - Success Reward", "C - Big Success Reward".
+  - **Form `m` (Awards):** 132 icon radios (`Awd_001`…`Awd_132`); the picked one shows its `ID_Awd_Name` and `ID_Awd_Des`.
+  - **Form `f` (About):** version, "Copyright © 2015-2018 CAPCOM CO., LTD.", five localization helpers and ten special thanks with links, a CC BY-NC-ND 4.0 badge and the author's contact links.
+- **Port:**
+  - `Features/Combinations`, `Features/VeggieElder`, `Features/HuntersForHire` and `Features/Awards`: a model with the exe's query and detail, and a module controller each. Lists keep the exe's columns, cell colors and searches (Awards adds a search over names and descriptions); details show the entry's stats with links to items, locations and monsters, Hunters for Hire's monsters and A–C reward tables, and an award's description (`EntryDetail.text`).
+  - `HunterForHireFilters`: the three pop-ups, reusing the quest list's monster options.
+  - `App/AboutPanel.swift`: the standard About panel with form `f`'s credits. Special thanks link only where the name and URL match without doubt; the author's email is left out.
+  - The elder's empty item (−1) shows "–" and links nowhere, in his list and in item detail rows.
+- **Done when:** ✅ the macOS build is clean. All 21 sidebar modules but the two set tools open working screens.
+  - A throwaway driver compiled the four models against the exe's literal queries: every combination, trade, Hunters for Hire quest and award in all 9 languages; 4 searches each in English; every level × location × monster choice of form `s` (6,208 combinations, 633 non-empty); and every quest's A–C rewards in all 9 languages. 12,493 queries, 73,029 rows, 0 mismatches.
+  - Cross-links: every `Hfh_ID`, `Qst_ID` and `Ara_ID` an item links to exists, every gathering and drop row names a listed location or monster, and every combination, Hunters for Hire and kinsect item exists. The only dangling ID was the elder's −1 item, now unlinked.
+  - In the running app: each list and a detail of Combinations, Veggie Elder, Hunters for Hire and Awards, and the About panel's credits.
 
 #### Phase 21b: Equipment pictures [1–2 d] ✅ done 2026-10-21
 - **Source:** the image assembly disguised as `Windows/System.Data.SQLite.EF6.dll` (§1). The exe shows these pictures in `_PictureBox_WpnImg` (form `t`), `_PictureBox_AmrImgM` / `_PictureBox_AmrImgF` (form `q`), `_PictureBox_PeliWpnImg` / `PeliAmrImg` (forms `g` / `u`) and the kinsect form (`y`), behind its "Display Weapon / Armor Images" option.

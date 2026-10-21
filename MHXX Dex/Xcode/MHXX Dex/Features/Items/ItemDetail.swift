@@ -323,8 +323,9 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
             .number(try row.int("Qty")),
             .percent(try row.double("Pct")),
         ]
+        // The elder gives some items for nothing (`ItmIn_ID` −1, "---").
         case .veggieElderGet, .veggieElderTrade: [
-            .icon(Self.itemIcon(try row.int("Itm_ID")), try row.string("Itm_Name")),
+            try row.int("Itm_ID") > 0 ? .icon(Self.itemIcon(try row.int("Itm_ID")), try row.string("Itm_Name")) : .text("–"),
             .text(Self.blankingPlaceholder(try row.string("Loc_Name"))),
             .percent(try row.double("Pct")),
         ]
@@ -365,7 +366,7 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
         return switch self {
         case .combination: [0: try item("ItmA_ID"), 1: try item("ItmB_ID")]
         case .usedInCombination: [0: try item("ItmC_ID"), 1: try item("ItmB_ID")]
-        case .veggieElderGet, .veggieElderTrade: [0: try item("Itm_ID")]
+        case .veggieElderGet, .veggieElderTrade: try row.int("Itm_ID") > 0 ? [0: try item("Itm_ID")] : [:]
         case .meownsterHunters: [0: Destination(module: .meownsterHunters, entryID: try row.int("PeliTeam_ID"))]
         case .gathering: [0: Destination(module: .location, entryID: try row.int("Loc_ID"))]
         case .monster: [0: Destination(module: .monster, entryID: try row.int("Mon_ID"))]

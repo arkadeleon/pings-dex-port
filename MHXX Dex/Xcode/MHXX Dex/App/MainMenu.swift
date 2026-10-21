@@ -12,6 +12,8 @@ import AppKit
 @objc protocol DexActions {
     func newWindow(_ sender: Any?)
     func showSettingsWindow(_ sender: Any?)
+    /// The About panel with the original Dex's credits.
+    func showAboutPanel(_ sender: Any?)
     /// Sets the game data language to the sender's tag, a `GameLanguage` raw value.
     func selectGameLanguage(_ sender: NSMenuItem)
     func goBack(_ sender: Any?)
@@ -44,7 +46,7 @@ enum MainMenu {
 
     private static func appMenu() -> NSMenu {
         let menu = NSMenu(title: appName)
-        menu.addItem(item(String(localized: "About \(appName)"), #selector(NSApplication.orderFrontStandardAboutPanel(_:))))
+        menu.addItem(item(String(localized: "About \(appName)"), #selector(DexActions.showAboutPanel(_:))))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Settings…"), #selector(DexActions.showSettingsWindow(_:)), ","))
         menu.addItem(.separator())

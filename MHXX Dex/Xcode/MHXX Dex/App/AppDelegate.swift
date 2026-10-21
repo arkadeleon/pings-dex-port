@@ -77,6 +77,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     // MARK: Settings
 
+    /// MHXX Dex ▸ About MHXX Dex.
+    @objc func showAboutPanel(_ sender: Any?) {
+        AboutPanel.show()
+    }
+
     /// MHXX Dex ▸ Settings… (⌘,).
     @objc func showSettingsWindow(_ sender: Any?) {
         settingsWindowController.showWindow(sender)

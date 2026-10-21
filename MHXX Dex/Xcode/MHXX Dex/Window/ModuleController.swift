@@ -76,6 +76,10 @@ func makeModuleController(for module: Module, navigator: Navigator) -> ModuleCon
     case .kinsect: KinsectModuleController(navigator: navigator)
     case .hornMelody: HornMelodyModuleController(navigator: navigator)
     case .bowgunAmmo: BowgunAmmoModuleController(navigator: navigator)
+    case .combination: CombinationModuleController(navigator: navigator)
+    case .veggieElder: VeggieElderModuleController(navigator: navigator)
+    case .huntersForHire: HuntersForHireModuleController(navigator: navigator)
+    case .award: AwardModuleController(navigator: navigator)
     default: PlaceholderModuleController(module: module)
     }
 }
