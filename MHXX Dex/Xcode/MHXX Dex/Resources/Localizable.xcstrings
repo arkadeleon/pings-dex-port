@@ -11,7 +11,13 @@
         }
       }
     },
+    "%lld min" : {
+
+    },
     "%lld slots" : {
+
+    },
+    "A Mac port of Ping’s Dex for MHXX" : {
 
     },
     "About %@" : {
@@ -23,10 +29,16 @@
     "Ammo" : {
 
     },
+    "Append" : {
+
+    },
     "Arena Quest Rewards" : {
 
     },
     "Arms" : {
+
+    },
+    "Attack Type" : {
 
     },
     "Back" : {
@@ -44,13 +56,46 @@
     "Blue" : {
 
     },
+    "Blunt" : {
+
+    },
+    "Body" : {
+
+    },
+    "Bonus Duration" : {
+
+    },
+    "Bonus Maestro" : {
+
+    },
     "Bow" : {
 
     },
     "Bring All to Front" : {
 
     },
+    "Can’t Load Arena Quest" : {
+
+    },
+    "Can’t Load Arena Quests" : {
+
+    },
     "Can’t Load Armor" : {
+
+    },
+    "Can’t Load Award" : {
+
+    },
+    "Can’t Load Awards" : {
+
+    },
+    "Can’t Load Bowguns" : {
+
+    },
+    "Can’t Load Combination" : {
+
+    },
+    "Can’t Load Combinations" : {
 
     },
     "Can’t Load Decoration" : {
@@ -59,10 +104,34 @@
     "Can’t Load Decorations" : {
 
     },
+    "Can’t Load Horn Melodies" : {
+
+    },
+    "Can’t Load Horn Melody" : {
+
+    },
+    "Can’t Load Hunters for Hire" : {
+
+    },
     "Can’t Load Item" : {
 
     },
     "Can’t Load Items" : {
+
+    },
+    "Can’t Load Kinsect" : {
+
+    },
+    "Can’t Load Kinsects" : {
+
+    },
+    "Can’t Load Location" : {
+
+    },
+    "Can’t Load Locations" : {
+
+    },
+    "Can’t Load Meownster Hunters" : {
 
     },
     "Can’t Load Monster" : {
@@ -71,16 +140,46 @@
     "Can’t Load Monsters" : {
 
     },
+    "Can’t Load Palico Armor" : {
+
+    },
+    "Can’t Load Palico Armor Piece" : {
+
+    },
+    "Can’t Load Palico Weapon" : {
+
+    },
+    "Can’t Load Palico Weapons" : {
+
+    },
+    "Can’t Load Quest" : {
+
+    },
+    "Can’t Load Quests" : {
+
+    },
+    "Can’t Load Reward" : {
+
+    },
     "Can’t Load Skill Tree" : {
 
     },
     "Can’t Load Skills" : {
 
     },
+    "Can’t Load Trade" : {
+
+    },
+    "Can’t Load Veggie Elder Trades" : {
+
+    },
     "Can’t Load Weapon" : {
 
     },
     "Can’t Load Weapons" : {
+
+    },
+    "Cancel" : {
 
     },
     "Carry" : {
@@ -90,6 +189,12 @@
 
     },
     "Chest" : {
+
+    },
+    "Choose whether to append these talismans to your current list or replace it." : {
+
+    },
+    "Click + to add a talisman, or import a MyTalisman.csv file." : {
 
     },
     "Close" : {
@@ -110,10 +215,16 @@
     "Cut" : {
 
     },
+    "Cutting" : {
+
+    },
     "Default Order" : {
 
     },
     "Delete" : {
+
+    },
+    "Delete Talisman" : {
 
     },
     "Display:" : {
@@ -128,6 +239,12 @@
     "Edit" : {
 
     },
+    "Edit Talisman" : {
+
+    },
+    "Edit…" : {
+
+    },
     "Effective" : {
 
     },
@@ -138,6 +255,12 @@
 
     },
     "Exhaust" : {
+
+    },
+    "Export CSV…" : {
+
+    },
+    "Export MyTalisman.csv" : {
 
     },
     "Female" : {
@@ -168,6 +291,12 @@
 
     },
     "Gathering" : {
+
+    },
+    "Gathering Target %lld" : {
+
+    },
+    "Gear Set" : {
 
     },
     "General" : {
@@ -224,7 +353,25 @@
     "Impact" : {
 
     },
+    "Import %lld Talismans?" : {
+
+    },
+    "Import CSV…" : {
+
+    },
+    "Import MyTalisman.csv" : {
+
+    },
+    "Import Talismans" : {
+
+    },
     "Insect Glaive" : {
+
+    },
+    "Intruder %lld" : {
+
+    },
+    "Item Box" : {
 
     },
     "Items" : {
@@ -239,10 +386,32 @@
     "Light Bowgun" : {
 
     },
+    "Line %lld does not have 6 comma-separated integers." : {
+
+    },
+    "Line %lld has a rarity, slot count, or skill point value out of range." : {
+
+    },
+    "Line %lld references an unknown skill tree (%lld)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld references an unknown skill tree (%2$lld)."
+          }
+        }
+      }
+    },
     "Long Sword" : {
 
     },
+    "Main Quest" : {
+
+    },
     "Male" : {
+
+    },
+    "Map" : {
 
     },
     "Meownster Hunters Rewards" : {
@@ -260,6 +429,9 @@
     "Modules" : {
 
     },
+    "Monster %lld" : {
+
+    },
     "Monster Drops" : {
 
     },
@@ -272,7 +444,19 @@
     "New Window" : {
 
     },
+    "No Matching Arena Quests" : {
+
+    },
     "No Matching Armor" : {
+
+    },
+    "No Matching Awards" : {
+
+    },
+    "No Matching Bowguns" : {
+
+    },
+    "No Matching Combinations" : {
 
     },
     "No Matching Decorations" : {
@@ -281,16 +465,46 @@
     "No Matching Items" : {
 
     },
+    "No Matching Kinsects" : {
+
+    },
+    "No Matching Locations" : {
+
+    },
+    "No Matching Melodies" : {
+
+    },
     "No Matching Monsters" : {
 
     },
+    "No Matching Palico Armor" : {
+
+    },
+    "No Matching Palico Weapons" : {
+
+    },
+    "No Matching Quests" : {
+
+    },
+    "No Matching Rewards" : {
+
+    },
     "No Matching Skills" : {
+
+    },
+    "No Matching Trades" : {
 
     },
     "No Matching Weapons" : {
 
     },
     "No Selection" : {
+
+    },
+    "No Talismans" : {
+
+    },
+    "None" : {
 
     },
     "Not available yet." : {
@@ -323,10 +537,19 @@
     "Paste" : {
 
     },
+    "Players" : {
+
+    },
     "Poison" : {
 
     },
     "Purple" : {
+
+    },
+    "Quest Board" : {
+
+    },
+    "Quest Board %lld" : {
 
     },
     "Quest Rewards" : {
@@ -347,10 +570,22 @@
     "Redo" : {
 
     },
+    "Replace" : {
+
+    },
     "Resistances" : {
 
     },
+    "Rewards for This Target" : {
+
+    },
+    "Role" : {
+
+    },
     "Same Set" : {
+
+    },
+    "Save" : {
 
     },
     "Second Ammo" : {
@@ -383,7 +618,16 @@
     "Show Toolbar" : {
 
     },
+    "Skill points cannot be 0." : {
+
+    },
+    "Skill Tree A and Skill Tree B must be different." : {
+
+    },
     "Sleep" : {
+
+    },
+    "Starts from a Conversation" : {
 
     },
     "Status" : {
@@ -395,13 +639,25 @@
     "Stun" : {
 
     },
+    "Subquest" : {
+
+    },
+    "Subquest HRP" : {
+
+    },
     "Switch Axe" : {
 
     },
     "Sword & Shield" : {
 
     },
+    "Target" : {
+
+    },
     "The game data couldn’t be read." : {
+
+    },
+    "The original Dex is licensed under " : {
 
     },
     "Thunder" : {

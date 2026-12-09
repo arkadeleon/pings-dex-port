@@ -752,9 +752,23 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 
 ### Group D: Set tools
 
-#### Phase 22: Talismans [1–2 d]
+#### Phase 22: Talismans [1–2 d] ✅ done 2026-12-09
 - Form `v`: a table with +/− buttons and an edit sheet (2 skill pop-ups, 2 steppers, slots). Stored in Application Support with undo. Import and export `MyTalisman.csv`.
-- **Done when:** talismans survive relaunch, ⌘Z undoes an edit, and a CSV round-trips.
+- **Exe facts (form `v`, `Form_Dex_Asf_Tls`):**
+  - Fields: `Rare` (1–10, icon `Amr_0601`…`Amr_0610`), `Slot` (0–3), `SklTree1_ID` (required, 205 skill trees from `ID_SklTree_Name` excluding −1), `SklTree1_Pt` (−10…14, default 1), `SklTree2_ID` (optional, −1 for none), `SklTree2_Pt` (−10…14, default 0). `Tls_Name` is hardcoded to `"To Be Added"` in the exe and omitted in the port.
+  - `MyTalisman.csv`: headerless, 6 comma-separated integers per row (`Rare,Slot,SklTree1_ID,SklTree1_Pt,SklTree2_ID,SklTree2_Pt`), CRLF on write, tolerates CRLF/LF/CR and empty lines on read.
+  - Clicking a skill tree cell opens the Skills form (`e`).
+- **Port (`Xcode/MHXX Dex/SetTools/`):**
+  - `Talisman.swift`: `Talisman` (`Codable`, `Identifiable`, `Sendable`) with `isValidForEditing` (distinct skill trees, non-zero points on chosen trees), `parseCSV` / `formatCSV`, and `TalismanSkillTreeOption` (`ID_SklTree_Name WHERE SklTree_ID > 0`).
+  - `TalismanStore.swift`: shared `@Observable` store persisting to `Application Support/<BundleID>/talismans.json` with atomic writes and snapshot-based `UndoManager` support for add, edit, delete, and CSV import.
+  - `TalismanEditorViewController.swift`: sheet for add/edit with rarity pop-up (with pixel icons), slot segmented control, two skill tree pop-ups (honoring `sortsFilterOptionsByName`), integer fields + `NSStepper`s (−10…14), and live validation.
+  - `TalismanWindowController.swift`: singleton window opened from `Window ▸ My Talisman`, with toolbar (+, Edit, −, Import CSV…, Export CSV…), sortable `ListTable`, hover link arrows and context menu to open skill trees in the main window (`AppDelegate.show(destination:)`), Backspace/Delete support (`DexTableView.onDelete`), and append/replace prompt when importing CSV into a non-empty list.
+- **Done when:** ✅ full-project `swiftc -typecheck` (macOS 26, Swift 5 + MainActor default isolation) passes with zero errors/warnings on the new code. A throwaway Swift 6 driver verified:
+  - All 205 skill trees load in all 9 languages from `mhxx.sqlite`.
+  - Validation rules (ranges, duplicate trees, zero points) and `Amr_06rr` icon naming.
+  - `MyTalisman.csv` round-trip (CRLF, `-1,0`, negative points, BOM/LF/blank lines, and error cases).
+  - Persistence across `TalismanStore` reload and `UndoManager` undo/redo for add, edit, delete, and CSV import.
+  - Note: `xcodebuild` was unavailable inside the sandboxed CLI environment (`/Applications/Xcode.app` not accessible); verify with an Xcode build and quick GUI smoke check on the host.
 
 #### Phase 23: Set builder [2 d]
 - Form `o` as an `NSDocument` (`.mhxxset`): weapon slots, 5 armor pieces, a talisman, jewels per piece, live totals and activated skills. Autosave, Versions, undo and Open Recent. Pure-Swift `SkillCalculator`.

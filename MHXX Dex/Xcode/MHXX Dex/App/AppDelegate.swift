@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var windowControllers: [MainWindowController] = []
 
     private lazy var settingsWindowController = SettingsWindowController(settings: settings)
+    private lazy var talismansWindowController = TalismanWindowController()
 
     /// Starts the app without a main nib: the menu and windows are built in code.
     static func main() {
@@ -70,9 +71,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         return controller
     }
 
+    /// Opens `destination` in the frontmost main window, or a new one if none is open.
+    func show(destination: Destination) {
+        if let controller = windowControllers.first(where: { $0.window === NSApp.mainWindow }) ?? windowControllers.last {
+            controller.navigator.go(to: destination)
+            controller.showWindow(nil)
+        } else {
+            openWindow(at: destination)
+        }
+    }
+
     /// File ▸ New Window.
     @objc func newWindow(_ sender: Any?) {
         openWindow()
+    }
+
+    /// Window ▸ My Talisman.
+    @objc func showTalismansWindow(_ sender: Any?) {
+        talismansWindowController.showWindow(sender)
     }
 
     // MARK: Settings

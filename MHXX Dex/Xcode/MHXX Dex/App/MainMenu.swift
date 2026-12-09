@@ -12,6 +12,8 @@ import AppKit
 @objc protocol DexActions {
     func newWindow(_ sender: Any?)
     func showSettingsWindow(_ sender: Any?)
+    /// The My Talismans window (form `v`).
+    func showTalismansWindow(_ sender: Any?)
     /// The About panel with the original Dex's credits.
     func showAboutPanel(_ sender: Any?)
     /// Sets the game data language to the sender's tag, a `GameLanguage` raw value.
@@ -128,6 +130,8 @@ enum MainMenu {
         let menu = NSMenu(title: String(localized: "Window"))
         menu.addItem(item(String(localized: "Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"))
         menu.addItem(item(String(localized: "Zoom"), #selector(NSWindow.performZoom(_:))))
+        menu.addItem(.separator())
+        menu.addItem(item(String(localized: "MyTalisman", table: "Dex"), #selector(DexActions.showTalismansWindow(_:))))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Bring All to Front"), #selector(NSApplication.arrangeInFront(_:))))
         NSApp.windowsMenu = menu

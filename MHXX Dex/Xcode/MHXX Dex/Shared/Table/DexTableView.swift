@@ -61,6 +61,8 @@ extension RowCommands {
 final class DexTableView: NSTableView, RowCommands, NSMenuItemValidation {
     var textForRows: ((IndexSet) -> String)?
     var onOpen: ((Int) -> Void)?
+    /// Deletes the target rows on Backspace/Delete or Edit ▸ Delete; `nil` for read-only tables.
+    var onDelete: (() -> Void)?
     var menuForRow: ((Int) -> NSMenu?)?
 
     override init(frame frameRect: NSRect) {
@@ -79,6 +81,11 @@ final class DexTableView: NSTableView, RowCommands, NSMenuItemValidation {
     }
 
     override func keyDown(with event: NSEvent) {
+        let isDelete = event.keyCode == 51 || event.keyCode == 117
+        if isDelete, let onDelete, !selectedRowIndexes.isEmpty {
+            onDelete()
+            return
+        }
         if !handleReturn(event) {
             super.keyDown(with: event)
         }
@@ -88,8 +95,15 @@ final class DexTableView: NSTableView, RowCommands, NSMenuItemValidation {
         copyTargetRows()
     }
 
+    @objc func delete(_ sender: Any?) {
+        onDelete?()
+    }
+
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        validateCopy(menuItem)
+        if menuItem.action == #selector(NSText.delete(_:)) {
+            return onDelete != nil && !targetRows.isEmpty
+        }
+        return validateCopy(menuItem)
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {
