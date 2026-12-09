@@ -72,8 +72,19 @@ enum MainMenu {
         let menu = NSMenu(title: String(localized: "File"))
         menu.addItem(item(String(localized: "New Window"), #selector(DexActions.newWindow(_:)), "n"))
         menu.addItem(item(String(localized: "New Tab"), #selector(NSResponder.newWindowForTab(_:)), "t"))
+        menu.addItem(item(String(localized: "New Armor Set"), #selector(NSDocumentController.newDocument(_:)), "n", [.command, .shift]))
+        menu.addItem(.separator())
+        menu.addItem(item(String(localized: "Open…"), #selector(NSDocumentController.openDocument(_:)), "o"))
+        let openRecent = NSMenu(title: String(localized: "Open Recent"))
+        openRecent.addItem(item(String(localized: "Clear Menu"), #selector(NSDocumentController.clearRecentDocuments(_:))))
+        let openRecentItem = NSMenuItem(title: openRecent.title, action: nil, keyEquivalent: "")
+        openRecentItem.submenu = openRecent
+        menu.addItem(openRecentItem)
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"))
+        menu.addItem(item(String(localized: "Save…"), #selector(NSDocument.save(_:)), "s"))
+        menu.addItem(item(String(localized: "Duplicate"), #selector(NSDocument.duplicate(_:)), "s", [.command, .shift]))
+        menu.addItem(item(String(localized: "Revert to Saved"), #selector(NSDocument.revertToSaved(_:))))
         return menu
     }
 

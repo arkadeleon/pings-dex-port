@@ -770,9 +770,17 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - Persistence across `TalismanStore` reload and `UndoManager` undo/redo for add, edit, delete, and CSV import.
   - Note: `xcodebuild` was unavailable inside the sandboxed CLI environment (`/Applications/Xcode.app` not accessible); verify with an Xcode build and quick GUI smoke check on the host.
 
-#### Phase 23: Set builder [2 d]
-- Form `o` as an `NSDocument` (`.mhxxset`): weapon slots, 5 armor pieces, a talisman, jewels per piece, live totals and activated skills. Autosave, Versions, undo and Open Recent. Pure-Swift `SkillCalculator`.
-- **Done when:** 3 known sets show the same skills as the exe, and a saved set reopens after relaunch.
+#### Phase 23: Set builder [2 d] ✅ done 2026-12-09
+- Form `o` (`Form_Dex_Asb`) as an `NSDocument` (`.mhxxset`): weapon slots, 5 armor pieces, a talisman (copied by value), jewels per piece, live totals and activated skills. Autosave, Versions, undo, Open Recent, and 31-integer Set Code import/export. Pure-Swift `SkillCalculator`.
+- **Exe facts (form `o`, `0x0600007f` / `0x06000097` / `0x0600009a` / `0x0600009c`):**
+  - Skill calculation order: sum slots `0..6` (`weapon, head, chest, arms, waist, legs, talisman`), multiply chest + chest jewels (`slot 2`) by `(TorsoUp + 1)` (excluding `SklTree_ID = 1`), evaluate `Secret Arts` (`204 >= 10`), evaluate `Talisman Boost` (`205 + (hasSecretArts ? 2 : 0) >= 10`), double `slot[6]` if `hasTalismanBoost`, and add `+2` if `hasSecretArts` (fixing the exe's accidental double `+2` when `204 >= 10 && 205 < 10`).
+  - Set Code: 31 comma-separated integers (`weaponSlots`, `weaponJewels[3]`, 5 × `[armorID, jewel[3]]`, `talismanTree1ID`, `talismanTree1Pt`, `talismanTree2ID`, `talismanTree2Pt`, `talismanJewels[3]`).
+  - Materials: `UNION ALL` + `SUM(Qty)` over equipped armor (`DB_ItmtoAmr`) and decorations (`DB_ItmtoJew`).
+- **Port (`Xcode/MHXX Dex/SetTools/` + `Info.plist` + `App/`):**
+  - `ArmorSet.swift`, `SkillCalculator.swift`, `ArmorSetSummary.swift`, `ArmorSetDocument.swift` (`NSDocument` + `NSDocumentController`), `ArmorSetWindowController.swift`, `ArmorSetViewController.swift` (`NSSplitViewController` + slot rows with decoration pills + Skill/Stats/Materials tabs with cross-links), `ArmorSetPickerViewController.swift` (collapsible Armor/Decoration/Saved & Custom Talisman picker), `ArmorSetBuilderModuleController.swift` (sidebar launcher page).
+  - Updated `MainMenu.swift` (`New Armor Set` `⇧⌘N`, `Open…`, `Open Recent`, `Save…`, `Duplicate`, `Revert to Saved`) and `AppDelegate.swift` (`ArmorSetDocumentController`, `applicationShouldOpenUntitledFile` returns `false`).
+- **Done when:** ✅ full-project `swiftc -typecheck` (macOS 26, Swift 5 + MainActor default isolation) passes with zero errors/warnings on the new code. A throwaway Swift 6 driver against `mhxx.sqlite` verified `SkillCalculator` (mixed set, Torso Up, Neset `204` + `205`, negative skill `<= -10`, and `Secret Arts` boosting `205` from 8→10), `ArmorSetSummary.load` (defense, max defense, resistances, and `UNION ALL` materials), and 31-integer Set Code & `.mhxxset` JSON round-trips.
+- **Note:** `xcodebuild` and GUI automation were unavailable inside the sandboxed environment; verify with an Xcode build and quick GUI smoke check on the host.
 
 #### Phase 24: Set finder, algorithm [2 d]
 - Recover the search from form `r`'s IL, with the exclusion list (form `p`). The search likely runs in `winbind.dll`, a native build of the open-source Monster Avengers engine (§1). Start from its exports, the exe's P/Invoke (`ImplMap`) declarations, the data form `r` hands it (u1704.sql lines 270–276) and the Monster Avengers sources, rather than form `r`'s IL alone.

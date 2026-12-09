@@ -49,6 +49,7 @@
         "ENABLE_HARDENED_RUNTIME": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "MHXX Dex/Info.plist",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.reference",
         "INFOPLIST_KEY_NSPrincipalClass": "NSApplication",
         "LD_RUNPATH_SEARCH_PATHS": "@executable_path/../Frameworks",

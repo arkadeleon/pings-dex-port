@@ -80,6 +80,7 @@ func makeModuleController(for module: Module, navigator: Navigator) -> ModuleCon
     case .veggieElder: VeggieElderModuleController(navigator: navigator)
     case .huntersForHire: HuntersForHireModuleController(navigator: navigator)
     case .award: AwardModuleController(navigator: navigator)
+    case .armorSetBuilder: ArmorSetBuilderModuleController()
     default: PlaceholderModuleController(module: module)
     }
 }

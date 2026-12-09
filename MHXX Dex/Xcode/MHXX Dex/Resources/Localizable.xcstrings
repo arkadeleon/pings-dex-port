@@ -17,19 +17,44 @@
     "%lld slots" : {
 
     },
+    "%lld Slots · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld Slots · %2$@"
+          }
+        }
+      }
+    },
     "A Mac port of Ping’s Dex for MHXX" : {
 
     },
     "About %@" : {
 
     },
+    "Add Decoration (%lld slots free)" : {
+
+    },
     "All" : {
+
+    },
+    "All Classes" : {
+
+    },
+    "All Genders" : {
+
+    },
+    "All Skills" : {
 
     },
     "Ammo" : {
 
     },
     "Append" : {
+
+    },
+    "Apply Custom" : {
 
     },
     "Arena Quest Rewards" : {
@@ -72,6 +97,9 @@
 
     },
     "Bring All to Front" : {
+
+    },
+    "Build armor sets in dedicated document windows (.mhxxset) with autosave, Versions, and undo." : {
 
     },
     "Can’t Load Arena Quest" : {
@@ -185,13 +213,34 @@
     "Carry" : {
 
     },
+    "Change Weapon Slots" : {
+
+    },
     "Charge Blade" : {
+
+    },
+    "Charm" : {
 
     },
     "Chest" : {
 
     },
+    "Choose a saved talisman or enter custom points." : {
+
+    },
     "Choose whether to append these talismans to your current list or replace it." : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear %@" : {
+
+    },
+    "Clear Menu" : {
+
+    },
+    "Clear Slot" : {
 
     },
     "Click + to add a talisman, or import a MyTalisman.csv file." : {
@@ -209,6 +258,15 @@
     "Copy" : {
 
     },
+    "Copy Ping’s Dex Set Code to Clipboard" : {
+
+    },
+    "Copy Set Code" : {
+
+    },
+    "Custom Talisman" : {
+
+    },
     "Customize Toolbar…" : {
 
     },
@@ -217,6 +275,16 @@
     },
     "Cutting" : {
 
+    },
+    "Def %lld–%lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Def %1$lld–%2$lld · %3$@"
+          }
+        }
+      }
     },
     "Default Order" : {
 
@@ -230,10 +298,16 @@
     "Display:" : {
 
     },
+    "Double-click an armor piece to equip it." : {
+
+    },
     "Dragon" : {
 
     },
     "Dual Blades" : {
+
+    },
+    "Duplicate" : {
 
     },
     "Edit" : {
@@ -248,7 +322,13 @@
     "Effective" : {
 
     },
+    "Empty Talisman" : {
+
+    },
     "Enter Full Screen" : {
+
+    },
+    "Equip %@" : {
 
     },
     "Equipment" : {
@@ -279,6 +359,9 @@
 
     },
     "Fire" : {
+
+    },
+    "Fits up to %lld slots" : {
 
     },
     "Forward" : {
@@ -353,13 +436,22 @@
     "Impact" : {
 
     },
+    "Import" : {
+
+    },
     "Import %lld Talismans?" : {
+
+    },
+    "Import a Ping’s Dex Set Code" : {
 
     },
     "Import CSV…" : {
 
     },
     "Import MyTalisman.csv" : {
+
+    },
+    "Import Set Code" : {
 
     },
     "Import Talismans" : {
@@ -369,6 +461,9 @@
 
     },
     "Intruder %lld" : {
+
+    },
+    "Invalid Set Code" : {
 
     },
     "Item Box" : {
@@ -414,6 +509,9 @@
     "Map" : {
 
     },
+    "Materials" : {
+
+    },
     "Meownster Hunters Rewards" : {
 
     },
@@ -436,6 +534,18 @@
 
     },
     "Mount" : {
+
+    },
+    "My Talisman…" : {
+
+    },
+    "My Talismans" : {
+
+    },
+    "New Armor Set" : {
+
+    },
+    "New Armor Set…" : {
 
     },
     "New Tab" : {
@@ -516,10 +626,19 @@
     "Notes" : {
 
     },
+    "Open Armor Set…" : {
+
+    },
     "Open in New Tab" : {
 
     },
     "Open in New Window" : {
+
+    },
+    "Open Recent" : {
+
+    },
+    "Open…" : {
 
     },
     "Orange" : {
@@ -531,10 +650,16 @@
     "Paralysis" : {
 
     },
+    "Part" : {
+
+    },
     "Part Map" : {
 
     },
     "Paste" : {
+
+    },
+    "Paste a 31-number Ping’s MHXX Dex set code." : {
 
     },
     "Players" : {
@@ -561,6 +686,9 @@
     "Rank" : {
 
     },
+    "Recent Armor Sets" : {
+
+    },
     "Recipe %lld" : {
 
     },
@@ -570,10 +698,22 @@
     "Redo" : {
 
     },
+    "Remove" : {
+
+    },
+    "Remove Decoration" : {
+
+    },
+    "Remove Talisman" : {
+
+    },
     "Replace" : {
 
     },
     "Resistances" : {
+
+    },
+    "Revert to Saved" : {
 
     },
     "Rewards for This Target" : {
@@ -588,13 +728,31 @@
     "Save" : {
 
     },
+    "Save…" : {
+
+    },
+    "Search" : {
+
+    },
     "Second Ammo" : {
+
+    },
+    "Select %@" : {
 
     },
     "Select All" : {
 
     },
+    "Select Decoration" : {
+
+    },
+    "Select Talisman" : {
+
+    },
     "Services" : {
+
+    },
+    "Set Talisman" : {
 
     },
     "Set Tools" : {
@@ -612,6 +770,9 @@
     "Show All" : {
 
     },
+    "Show or Hide the Equipment Picker" : {
+
+    },
     "Show Sidebar" : {
 
     },
@@ -621,13 +782,42 @@
     "Skill points cannot be 0." : {
 
     },
+    "Skill Tree #%lld" : {
+
+    },
     "Skill Tree A and Skill Tree B must be different." : {
 
+    },
+    "Skills: %lld · Def: %lld–%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Skills: %1$lld · Def: %2$lld–%3$lld"
+          }
+        }
+      }
     },
     "Sleep" : {
 
     },
+    "Slots: %lld · Rare %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Slots: %1$lld · Rare %2$lld"
+          }
+        }
+      }
+    },
+    "Socket %@" : {
+
+    },
     "Starts from a Conversation" : {
+
+    },
+    "Stats" : {
 
     },
     "Status" : {
@@ -651,7 +841,16 @@
     "Sword & Shield" : {
 
     },
+    "Talisman" : {
+
+    },
+    "Talisman (%lld Slots)" : {
+
+    },
     "Target" : {
+
+    },
+    "The code must contain 31 comma-separated integers." : {
 
     },
     "The game data couldn’t be read." : {
@@ -661,6 +860,12 @@
 
     },
     "Thunder" : {
+
+    },
+    "Toggle Picker" : {
+
+    },
+    "Total" : {
 
     },
     "Total: %@" : {
@@ -717,10 +922,16 @@
     "Weapon Class" : {
 
     },
+    "Weapon Slots" : {
+
+    },
     "White" : {
 
     },
     "Window" : {
+
+    },
+    "Wpn" : {
 
     },
     "Yellow" : {
