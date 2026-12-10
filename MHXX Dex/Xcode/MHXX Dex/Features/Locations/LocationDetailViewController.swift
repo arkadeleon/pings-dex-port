@@ -8,8 +8,8 @@
 import AppKit
 
 /// The selected location, as form `z`: its area map and name, then what can be gathered there,
-/// one rank at a time, filtered by area and gathering type.
-final class LocationDetailViewController: NSViewController {
+/// one rank at a time, filtered by area, gathering type, and item name.
+final class LocationDetailViewController: NSViewController, NSSearchFieldDelegate {
     private let navigator: Navigator
     private let settings: AppSettings
 
@@ -23,14 +23,17 @@ final class LocationDetailViewController: NSViewController {
     /// The exe's area and type combos, each with "All" in place of its checkbox.
     private let areaButton = NSPopUpButton()
     private let typeButton = NSPopUpButton()
+    /// Inline filter for gathering items, visually distinct from the toolbar's location search.
+    private let itemFilterField = NSSearchField()
     private var table: DetailTable!
 
     private var items: [GatheringItem] = []
-    /// The rank, area and type chosen, kept while browsing locations as the exe keeps its
-    /// grids' filters when another radio is picked.
+    /// The rank, area, type and item filter chosen, kept while browsing locations as the exe
+    /// keeps its grids' filters when another radio is picked.
     private var rank = GatheringRank.low
     private var areaID: Int?
     private var typeID: Int?
+    private var itemSearchText = ""
 
     private var observationTasks: [Task<Void, Never>] = []
     private var loadTask: Task<Void, Never>?
@@ -48,7 +51,10 @@ final class LocationDetailViewController: NSViewController {
     }
 
     override func loadView() {
-        let view = NSView()
+        let view = LocationDetailRootView()
+        view.onFocusItemFilter = { [weak self] in
+            self?.focusItemFilter()
+        }
         for subview in [stackView, emptyState] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(subview)
@@ -103,11 +109,39 @@ final class LocationDetailViewController: NSViewController {
             button.action = #selector(filterChanged(_:))
             button.setAccessibilityLabel(label)
         }
+
+        itemFilterField.placeholderString = String(localized: "Filter Items…")
+        itemFilterField.sendsSearchStringImmediately = true
+        itemFilterField.delegate = self
+        itemFilterField.setAccessibilityLabel(String(localized: "Filter Items"))
+        itemFilterField.toolTip = String(localized: "Filter gathering items in this location (⌥⌘F)")
+        if let cell = itemFilterField.cell as? NSSearchFieldCell {
+            cell.searchButtonCell?.image = NSImage(
+                systemSymbolName: "line.3.horizontal.decrease",
+                accessibilityDescription: String(localized: "Filter Items")
+            )
+            cell.searchButtonCell?.alternateImage = cell.searchButtonCell?.image
+        }
+        itemFilterField.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        itemFilterField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let preferredWidth = itemFilterField.widthAnchor.constraint(equalToConstant: 180)
+        preferredWidth.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            itemFilterField.widthAnchor.constraint(greaterThanOrEqualToConstant: 120),
+            preferredWidth,
+        ])
+
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.fittingSizeCompression, for: .horizontal)
+
         let filters = NSStackView(views: [
             rankControl,
             NSTextField(labelWithString: String(localized: "Area", table: "Dex") + ":"), areaButton,
             NSTextField(labelWithString: String(localized: "TypeLabel", table: "Dex") + ":"), typeButton,
+            spacer,
+            itemFilterField,
         ])
+        filters.alignment = .centerY
         filters.spacing = 8
         filters.setCustomSpacing(16, after: rankControl)
         filters.setCustomSpacing(16, after: areaButton)
@@ -116,6 +150,7 @@ final class LocationDetailViewController: NSViewController {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 10
+        filters.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         table.view.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         return DetailSectionView(title: title, content: stack)
     }
@@ -150,8 +185,20 @@ final class LocationDetailViewController: NSViewController {
         showItems(keepsSelection: false)
     }
 
-    /// The rank's items that pass the combos. A rank without items, such as Low rank at
-    /// locations 9–15, can't be picked; another is shown instead.
+    func controlTextDidChange(_ notification: Notification) {
+        guard notification.object as? NSSearchField === itemFilterField else { return }
+        itemSearchText = itemFilterField.stringValue
+        showItems(keepsSelection: false)
+    }
+
+    /// `⌥⌘F` focuses the inline gathering item filter field.
+    func focusItemFilter() {
+        guard !stackView.isHidden else { return }
+        view.window?.makeFirstResponder(itemFilterField)
+    }
+
+    /// The rank's items that pass the combos and item filter. A rank without items, such as Low
+    /// rank at locations 9–15, can't be picked; another is shown instead.
     private func showItems(keepsSelection: Bool) {
         let ranks = Set(items.map(\.rank))
         for (index, rank) in GatheringRank.allCases.enumerated() {
@@ -159,7 +206,10 @@ final class LocationDetailViewController: NSViewController {
         }
         let shownRank = ranks.contains(rank.rawValue) ? rank : GatheringRank.allCases.first { ranks.contains($0.rawValue) } ?? rank
         rankControl.selectedSegment = GatheringRank.allCases.firstIndex(of: shownRank) ?? 0
-        table.setRows(GatheringItem.rows(of: items, rank: shownRank, areaID: areaID, typeID: typeID), keepsSelection: keepsSelection)
+        table.setRows(
+            GatheringItem.rows(of: items, rank: shownRank, areaID: areaID, typeID: typeID, searchText: itemSearchText),
+            keepsSelection: keepsSelection
+        )
     }
 
     override func viewWillAppear() {
@@ -248,4 +298,19 @@ private nonisolated struct LocationDetailContent: Sendable {
 private nonisolated struct LocationDetailRequest: Equatable, Sendable {
     let destination: Destination
     let language: GameLanguage
+}
+
+/// Root view that intercepts `⌥⌘F` to focus the inline gathering item filter.
+private final class LocationDetailRootView: NSView {
+    var onFocusItemFilter: (() -> Void)?
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if flags == [.command, .option],
+           event.charactersIgnoringModifiers?.lowercased() == "f" {
+            onFocusItemFilter?()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
 }

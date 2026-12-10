@@ -112,10 +112,16 @@ nonisolated struct GatheringItem: RowDecodable, Hashable, Sendable {
     ]
 
     /// The rows of form `z`'s grid for `rank`, with its area and type combos' clauses (`nil`
-    /// is "All"), in `ID` order.
-    static func rows(of items: [GatheringItem], rank: GatheringRank, areaID: Int?, typeID: Int?) -> [DetailRow] {
-        items
-            .filter { $0.rank == rank.rawValue && (areaID == nil || $0.areaID == areaID) && (typeID == nil || $0.typeID == typeID) }
+    /// is "All") and optional item-name filter, in `ID` order.
+    static func rows(of items: [GatheringItem], rank: GatheringRank, areaID: Int?, typeID: Int?, searchText: String = "") -> [DetailRow] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return items
+            .filter {
+                $0.rank == rank.rawValue
+                    && (areaID == nil || $0.areaID == areaID)
+                    && (typeID == nil || $0.typeID == typeID)
+                    && (query.isEmpty || $0.itemName.localizedStandardContains(query))
+            }
             .enumerated()
             .map { $1.detailRow(index: $0) }
     }

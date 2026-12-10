@@ -115,6 +115,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         if let searchField = searchItem?.searchField {
             searchField.stringValue = controller.listState?.searchText ?? ""
             searchField.isEnabled = controller.listState != nil
+            searchField.placeholderString = controller.listState != nil
+                ? String(localized: "Search \(module.title)")
+                : String(localized: "Search")
         }
         if let accessoryItem {
             showAccessory(controller.toolbarAccessory, in: accessoryItem)
@@ -266,6 +269,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             item.searchField.delegate = self
             item.searchField.isEnabled = currentController?.listState != nil
             item.searchField.stringValue = currentController?.listState?.searchText ?? ""
+            item.searchField.placeholderString = currentController?.listState != nil
+                ? String(localized: "Search \(navigator.destination.module.title)")
+                : String(localized: "Search")
             if flag {
                 searchItem = item
             }

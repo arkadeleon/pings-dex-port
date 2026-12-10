@@ -408,6 +408,15 @@
     "File" : {
 
     },
+    "Filter gathering items in this location (⌥⌘F)" : {
+
+    },
+    "Filter Items" : {
+
+    },
+    "Filter Items…" : {
+
+    },
     "Filter…" : {
 
     },
@@ -689,6 +698,9 @@
     "No Matching Weapons" : {
 
     },
+    "No Recent Armor Sets" : {
+
+    },
     "No Search Results" : {
 
     },
@@ -822,6 +834,9 @@
 
     },
     "Search" : {
+
+    },
+    "Search %@" : {
 
     },
     "Search cancelled." : {
