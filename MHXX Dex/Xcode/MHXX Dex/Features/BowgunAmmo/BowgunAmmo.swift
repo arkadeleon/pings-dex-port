@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/21.
 //
 
+import DexAppKit
 import Foundation
 
 /// One of form `k`'s 41 ammo rows (`A01`…`A41` in `DB_BGAmmo`), with its levels.

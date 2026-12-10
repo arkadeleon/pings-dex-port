@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Awards module in one window.
 final class AwardModuleController: ModuleController {

@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/12/09.
 //
 
+import DexAppKit
 import Foundation
 
 /// A user-owned talisman, matching form `v` (`Form_Dex_Asf_Tls`) and its `MyTalisman.csv`.

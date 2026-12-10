@@ -6,6 +6,8 @@
 //
 
 import AppKit
+import DexAppKit
+import MHDexKit
 
 /// The Palico Weapons module in one window.
 final class PalicoWeaponModuleController: ModuleController {

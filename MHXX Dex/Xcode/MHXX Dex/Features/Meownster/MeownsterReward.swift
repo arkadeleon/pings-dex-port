@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/20.
 //
 
+import DexAppKit
 import Foundation
 
 /// A Meownster Hunters reward from form `b`'s query: `DB_ItmtoPeliTeam` with its zone, rank and

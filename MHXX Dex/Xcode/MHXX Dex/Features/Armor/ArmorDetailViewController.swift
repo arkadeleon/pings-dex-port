@@ -6,6 +6,8 @@
 //
 
 import AppKit
+import DexAppKit
+import MHDexKit
 
 /// The selected armor piece: a header with who can wear it, its stats and resistances, its
 /// skill points and materials as form `q` shows them, then the pieces of its set with the

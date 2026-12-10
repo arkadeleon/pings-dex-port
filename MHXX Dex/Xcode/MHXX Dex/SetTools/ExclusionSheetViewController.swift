@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 import Observation
 
 /// Sheet for managing excluded armor pieces and decorations for the Armor Set Finder

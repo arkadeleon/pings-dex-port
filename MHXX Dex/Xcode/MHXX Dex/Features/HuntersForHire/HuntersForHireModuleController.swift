@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Hunters for Hire module in one window.
 final class HuntersForHireModuleController: ModuleController {

@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/12/09.
 //
 
+import DexAppKit
 import Foundation
 
 /// Resolved equipment, skill breakdown, defense totals, and combined crafting materials

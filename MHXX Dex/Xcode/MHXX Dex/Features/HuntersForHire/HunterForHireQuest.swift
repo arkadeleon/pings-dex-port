@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/21.
 //
 
+import DexAppKit
 import Foundation
 
 /// A Hunters for Hire quest from form `s`'s query: `DB_Hfh` with its level, name and location,

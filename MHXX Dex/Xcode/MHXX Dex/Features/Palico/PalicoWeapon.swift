@@ -5,7 +5,9 @@
 //  Created by Leon Li on 2026/10/18.
 //
 
+import DexAppKit
 import Foundation
+import MHDexKit
 
 /// A Palico weapon's damage type, `DB_PeliWpn.Part`. The exe shows these only as the icon
 /// checkboxes `Wpn_2101` and `Wpn_2201`, so the names are app strings.

@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/16.
 //
 
+import DexAppKit
 import Foundation
 
 /// The 14 weapon classes, numbered like `DB_Wpn.Wpn_Type_ID`.

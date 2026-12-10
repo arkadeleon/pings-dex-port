@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/16.
 //
 
+import DexAppKit
 import Foundation
 
 /// The tables of an item's detail: how to get the item, then what it's used for.

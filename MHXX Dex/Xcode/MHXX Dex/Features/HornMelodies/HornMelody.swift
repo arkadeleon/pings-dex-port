@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/21.
 //
 
+import DexAppKit
 import Foundation
 
 /// A hunting horn melody from form `n`'s query: `DB_HHSong` with its two recital effects'

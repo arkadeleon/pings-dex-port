@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// Sidebar module for Armor Set Finder (`Asf`, form `r`): criteria & target skill picker in
 /// the content list column, and sortable results + live preview in the detail column.

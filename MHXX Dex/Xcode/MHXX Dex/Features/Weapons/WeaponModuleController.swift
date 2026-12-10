@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Weapons module in one window.
 final class WeaponModuleController: ModuleController {

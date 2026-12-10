@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/16.
 //
 
+import DexAppKit
 import Foundation
 
 /// A skill tree and its skills, from form `e`'s skill query: `DB_Skl` with the skill, tree

@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Decorations module in one window.
 final class DecorationModuleController: ModuleController {

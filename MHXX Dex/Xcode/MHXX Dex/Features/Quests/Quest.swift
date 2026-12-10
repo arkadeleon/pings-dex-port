@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/17.
 //
 
+import DexAppKit
 import Foundation
 
 /// A quest from form `c`'s list query: `DB_Qst` with its level, name, key, type, location and

@@ -5,7 +5,9 @@
 //  Created by Leon Li on 2026/10/20.
 //
 
+import DexAppKit
 import Foundation
+import MHDexKit
 
 /// A kinsect from `DB_ISKinsect` with its name, as form `y`'s tree lists them.
 nonisolated struct Kinsect: RowDecodable, Hashable, Sendable {

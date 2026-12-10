@@ -18,6 +18,12 @@
       "zh-Hant",
     ],
   },
+  "packages": [
+    {
+      "kind": "local",
+      "path": "../../Packages/DexKit",
+    },
+  ],
   "files": [
     { "kind": "folder", "path": "MHXX Dex", "target-membership": [ "MHXX Dex" ] },
     {
@@ -38,6 +44,15 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "DexAppKit",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MHDexKit",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",

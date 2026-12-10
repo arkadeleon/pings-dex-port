@@ -1,0 +1,142 @@
+//
+//  DexModuleController.swift
+//  DexAppKit
+//
+//  Created by Leon Li on 2026/10/16.
+//
+
+import AppKit
+import Observation
+
+/// How a module arranges its content panes to the right of the sidebar.
+public enum DexModuleLayout {
+    /// Standard 3-pane layout: sidebar + content list + detail pane.
+    case masterDetail(list: NSViewController, detail: NSViewController)
+    /// 2-pane layout: sidebar + single full-width pane (for calculators, builders, or reference tables).
+    case singlePane(content: NSViewController)
+}
+
+/// A module's screens in one window. The window creates it on the first visit and keeps it,
+/// so the list's search, filter, sort and scroll position survive switching modules.
+public protocol DexModuleController: AnyObject {
+    /// The list pane (used by the default `.masterDetail` layout).
+    var listViewController: NSViewController { get }
+    /// The detail pane (used by the default `.masterDetail` layout).
+    var detailViewController: NSViewController { get }
+    /// The pane layout. Defaults to `.masterDetail(list: listViewController, detail: detailViewController)`.
+    var layout: DexModuleLayout { get }
+    /// The list's search and filter, or `nil` when the module has neither.
+    var listState: ListState? { get }
+    /// A control the window's toolbar shows for this module, such as a weapon class picker.
+    var toolbarAccessory: ToolbarAccessory? { get }
+    /// The filter popover's content when the module lays out its own; `nil` shows a row per filter group.
+    func makeFilterViewController() -> NSViewController?
+}
+
+public extension DexModuleController {
+    var layout: DexModuleLayout {
+        .masterDetail(list: listViewController, detail: detailViewController)
+    }
+    var listState: ListState? { nil }
+    var toolbarAccessory: ToolbarAccessory? { nil }
+    func makeFilterViewController() -> NSViewController? { nil }
+}
+
+/// A module's own toolbar control, with a menu that stands in for it when the toolbar is too
+/// narrow to show it.
+public struct ToolbarAccessory {
+    public let view: NSView
+    public let label: String
+    public let menu: NSMenu
+
+    public init(view: NSView, label: String, menu: NSMenu) {
+        self.view = view
+        self.label = label
+        self.menu = menu
+    }
+}
+
+/// A list's search text, filter groups, and row counts, driven by the window's toolbar.
+@Observable
+public final class ListState {
+    public var searchText = ""
+    /// The filter's groups. A module may change them, as Weapons does for each class.
+    public var filterGroups: [FilterGroup]
+    /// The number of rows passing the current search and filter, and the total loaded rows.
+    public var shownCount = 0
+    public var totalCount = 0
+    /// Extra reset work beyond the active `filterGroups`, such as Weapons' per-class filters.
+    @ObservationIgnored public var onReset: (() -> Void)?
+
+    public init(filterGroups: [FilterGroup] = []) {
+        self.filterGroups = filterGroups
+    }
+
+    /// Whether the filter hides any rows; the toolbar's filter button is filled while it does.
+    public var isFiltering: Bool {
+        filterGroups.contains(where: \.isActive)
+    }
+
+    /// The window subtitle summarizing the list's shown and total rows.
+    public var countSubtitle: String {
+        guard totalCount > 0 else { return "" }
+        if shownCount == totalCount {
+            return totalCount.formatted()
+        }
+        return String(localized: "\(shownCount.formatted()) of \(totalCount.formatted())")
+    }
+
+    /// Whether `text` matches the search, ignoring case and diacritics as Finder does.
+    public func matchesSearch(_ text: String) -> Bool {
+        let query = searchText.trimmingCharacters(in: .whitespaces)
+        return query.isEmpty || text.localizedStandardContains(query)
+    }
+
+    /// Clears the search text and resets every filter group so a linked entry isn't hidden.
+    public func reset() {
+        searchText = ""
+        for group in filterGroups {
+            group.reset()
+        }
+        onReset?()
+    }
+}
+
+/// A module whose screens aren't built yet.
+public final class PlaceholderModuleController: DexModuleController {
+    public let listViewController: NSViewController
+    public let detailViewController: NSViewController = NoSelectionViewController()
+    public let listState: ListState? = nil
+
+    public init(title: String) {
+        listViewController = ModulePlaceholderViewController(title: title)
+    }
+}
+
+/// Shows one child view controller at a time, filling its view. The split view's list and
+/// detail items hold one each, so switching modules swaps children instead of split items.
+public final class ContainerViewController: NSViewController {
+    public private(set) var child: NSViewController?
+
+    public override func loadView() {
+        view = NSView()
+    }
+
+    public func show(_ newChild: NSViewController) {
+        guard newChild !== child else { return }
+        if let child {
+            child.view.removeFromSuperview()
+            child.removeFromParent()
+        }
+        addChild(newChild)
+        newChild.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(newChild.view)
+        NSLayoutConstraint.activate([
+            newChild.view.topAnchor.constraint(equalTo: view.topAnchor),
+            newChild.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            newChild.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            newChild.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        ])
+        child = newChild
+    }
+}

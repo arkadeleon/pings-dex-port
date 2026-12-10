@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/16.
 //
 
+import DexAppKit
 import Foundation
 
 /// A decoration recipe from `DB_Jew`, as form `j`'s list shows it. 33 decorations have two

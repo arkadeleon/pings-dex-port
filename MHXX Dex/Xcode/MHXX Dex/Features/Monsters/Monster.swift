@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/16.
 //
 
+import DexAppKit
 import Foundation
 
 /// A monster from `ID_Mon_Name`, with its name in the game data language.

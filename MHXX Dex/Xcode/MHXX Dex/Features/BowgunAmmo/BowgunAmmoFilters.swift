@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/21.
 //
 
+import DexAppKit
 import Foundation
 
 /// Form `k`'s 152 filter checkboxes, with the meaning of the WHERE clauses its method `ᜁ`

@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/16.
 //
 
+import DexAppKit
 import Foundation
 
 /// The armor list's filter: form `q`'s part, class and gender icon checkboxes and its two skill

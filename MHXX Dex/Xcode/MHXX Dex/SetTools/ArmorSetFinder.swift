@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/12/10.
 //
 
+import DexAppKit
 import Foundation
 
 /// Hunter class filter for the Armor Set Finder (`BorG`).

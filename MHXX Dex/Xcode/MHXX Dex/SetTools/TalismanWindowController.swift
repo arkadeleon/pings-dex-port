@@ -6,6 +6,8 @@
 //
 
 import AppKit
+import DexAppKit
+import MHDexKit
 import UniformTypeIdentifiers
 
 /// Singleton window for managing the user's talismans (form `v`), opened from the Window
@@ -337,7 +339,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
     }
 
     private func openSkillTree(_ id: Int) {
-        (NSApp.delegate as? AppDelegate)?.show(destination: Destination(module: .skill, entryID: id))
+        DexAppDelegate.shared?.show(destination: Destination(module: .skill, entryID: id))
     }
 
     // MARK: CSV Import & Export

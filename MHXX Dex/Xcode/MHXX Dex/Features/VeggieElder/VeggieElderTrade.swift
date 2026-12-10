@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/21.
 //
 
+import DexAppKit
 import Foundation
 
 /// A Veggie Elder trade from form `l`'s query: `DB_ItmtoVet` with its items' and location's

@@ -6,6 +6,8 @@
 //
 
 import AppKit
+import DexAppKit
+import MHDexKit
 import Observation
 
 /// A positive activatable skill (`DB_Skl WHERE Pt >= 10`) selectable as a Set Finder target.
@@ -406,7 +408,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     // MARK: - Actions
 
     @objc private func openTalismansPressed(_ sender: Any?) {
-        (NSApp.delegate as? AppDelegate)?.showTalismansWindow(sender)
+        DexAppDelegate.shared?.showTalismansWindow(sender)
     }
 
     @objc private func openBlacklistPressed(_ sender: Any?) {

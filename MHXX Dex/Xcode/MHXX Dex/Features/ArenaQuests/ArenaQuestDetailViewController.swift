@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The selected arena quest, as form `h`: its board icon and name, location, players, reward
 /// and clear times, its monsters, the five gear sets and the rewards.

@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// An arena quest's five gear sets A–E, each a weapon, armor and item box table. They sit side
 /// by side as the exe's `_Panel_A`…`E` do when the pane is wide enough, and otherwise one at a

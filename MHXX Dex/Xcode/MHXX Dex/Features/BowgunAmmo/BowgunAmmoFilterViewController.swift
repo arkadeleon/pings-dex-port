@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Bowgun Ammo filter popover, laid out as form `k`'s grid: the light and heavy boxes,
 /// then a scrolling row per ammo with its Show box and its Load and Special Fire boxes for each

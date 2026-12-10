@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The selected location, as form `z`: its area map and name, then what can be gathered there,
 /// one rank at a time, filtered by area, gathering type, and item name.

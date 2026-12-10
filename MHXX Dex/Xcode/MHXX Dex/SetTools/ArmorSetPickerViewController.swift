@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 import Observation
 
 /// What the right-hand picker panel of an `ArmorSetWindowController` is currently choosing.

@@ -6,6 +6,8 @@
 //
 
 import AppKit
+import DexAppKit
+import MHDexKit
 
 /// The Weapons list: one class's upgrade tree, as form `t` shows it, with the grid's columns.
 /// While a search or filter is on, the matching weapons are listed flat, as in the exe's grid.
@@ -112,7 +114,7 @@ final class WeaponListViewController: NSViewController {
                 self?.applyQuery()
             },
             // The sharpness column follows the Handicraft level picked in any detail pane.
-            observeChanges({ [settings] in settings.weaponHandicraftLevel }) { [weak self] _ in
+            observeChanges({ MHXXSettings.shared.weaponHandicraftLevel }) { [weak self] _ in
                 self?.tables.values.forEach { $0.reloadColumn(withID: "Sharpness") }
             },
             observeChanges({ [navigator] in navigator.destination }) { [weak self] destination in
@@ -182,7 +184,6 @@ final class WeaponListViewController: NSViewController {
     /// Form `t`'s grid columns for `type`, as its method `ᜂ` shows them per class: Sp.Atk but
     /// for bowguns, the class's own fields, and sharpness for blades.
     private func columns(for type: WeaponType) -> [TableColumnSpec<WeaponDetail>] {
-        let settings = settings
         func name(_ id: String, _ title: String, width: CGFloat = 90, _ value: @escaping (WeaponDetail) -> String?) -> TableColumnSpec<WeaponDetail> {
             .text(id, title: title, width: width) { value($0) ?? "–" }
         }
@@ -233,7 +234,7 @@ final class WeaponListViewController: NSViewController {
         if type.rawValue <= WeaponType.insectGlaive.rawValue {
             columns.append(TableColumnSpec(
                 id: "Sharpness", title: String(localized: "Sharpness", table: "Dex"), width: 96,
-                cell: { .sharpness($0.sharpness(handicraft: settings.weaponHandicraftLevel)) },
+                cell: { .sharpness($0.sharpness(handicraft: MHXXSettings.shared.weaponHandicraftLevel)) },
                 areInIncreasingOrder: nil
             ))
         }

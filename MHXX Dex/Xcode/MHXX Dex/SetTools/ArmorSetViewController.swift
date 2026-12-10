@@ -6,6 +6,8 @@
 //
 
 import AppKit
+import DexAppKit
+import MHDexKit
 import Observation
 
 /// Split view controller for an `.mhxxset` document window: equipment slots + live
@@ -62,7 +64,7 @@ final class ArmorSetSplitViewController: NSSplitViewController {
             self?.applyTalisman(talisman)
         }
         pickerViewController.onManageTalismans = {
-            (NSApp.delegate as? AppDelegate)?.showTalismansWindow(nil)
+            DexAppDelegate.shared?.showTalismansWindow(nil)
         }
     }
 
@@ -323,12 +325,12 @@ final class ArmorSetMainViewController: NSViewController {
         skillsTable.linkAction = { row, colID in
             guard colID == "Tree" else { return nil }
             return {
-                (NSApp.delegate as? AppDelegate)?.show(destination: Destination(module: .skill, entryID: row.id))
+                DexAppDelegate.shared?.show(destination: Destination(module: .skill, entryID: row.id))
             }
         }
         skillsTable.tableView.onOpen = { [weak self] _ in
             guard let row = self?.skillsTable.selectedRow else { return }
-            (NSApp.delegate as? AppDelegate)?.show(destination: Destination(module: .skill, entryID: row.id))
+            DexAppDelegate.shared?.show(destination: Destination(module: .skill, entryID: row.id))
         }
 
         // Stats table
@@ -372,12 +374,12 @@ final class ArmorSetMainViewController: NSViewController {
         statsTable.linkAction = { row, colID in
             guard colID == "Armor", let armorID = row.armorID else { return nil }
             return {
-                (NSApp.delegate as? AppDelegate)?.show(destination: Destination(module: .armor, entryID: armorID))
+                DexAppDelegate.shared?.show(destination: Destination(module: .armor, entryID: armorID))
             }
         }
         statsTable.tableView.onOpen = { [weak self] _ in
             guard let row = self?.statsTable.selectedRow, let armorID = row.armorID else { return }
-            (NSApp.delegate as? AppDelegate)?.show(destination: Destination(module: .armor, entryID: armorID))
+            DexAppDelegate.shared?.show(destination: Destination(module: .armor, entryID: armorID))
         }
 
         // Materials table
@@ -389,12 +391,12 @@ final class ArmorSetMainViewController: NSViewController {
         materialsTable.linkAction = { row, colID in
             guard colID == "Item" else { return nil }
             return {
-                (NSApp.delegate as? AppDelegate)?.show(destination: Destination(module: .item, entryID: row.id))
+                DexAppDelegate.shared?.show(destination: Destination(module: .item, entryID: row.id))
             }
         }
         materialsTable.tableView.onOpen = { [weak self] _ in
             guard let row = self?.materialsTable.selectedRow else { return }
-            (NSApp.delegate as? AppDelegate)?.show(destination: Destination(module: .item, entryID: row.id))
+            DexAppDelegate.shared?.show(destination: Destination(module: .item, entryID: row.id))
         }
 
         for scroll in [skillsTable.scrollView, statsTable.scrollView, materialsTable.scrollView] {

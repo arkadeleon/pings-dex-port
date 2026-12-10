@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Horn Melodies module in one window.
 final class HornMelodyModuleController: ModuleController {

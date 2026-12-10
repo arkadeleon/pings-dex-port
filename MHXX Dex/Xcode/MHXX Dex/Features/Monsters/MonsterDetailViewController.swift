@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The selected monster: a header with its icon and name, then its drops by rank, its hitzones
 /// under the part map, its status tolerances and how traps work on it, as in form `w`.

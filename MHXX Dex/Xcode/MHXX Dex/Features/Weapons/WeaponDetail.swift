@@ -5,7 +5,9 @@
 //  Created by Leon Li on 2026/10/16.
 //
 
+import DexAppKit
 import Foundation
+import MHDexKit
 
 /// A weapon's detail beyond its list row: sharpness and the class-specific fields.
 nonisolated struct WeaponDetail: RowDecodable, Hashable {

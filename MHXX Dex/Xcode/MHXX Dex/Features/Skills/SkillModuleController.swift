@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Skills module in one window: skill trees, with their skills, decorations and armor.
 final class SkillModuleController: ModuleController {

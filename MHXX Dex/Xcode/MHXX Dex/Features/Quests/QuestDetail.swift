@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/17.
 //
 
+import DexAppKit
 import Foundation
 
 /// The quest detail, form `c`'s panels: the quest's stats, its objectives, the monster slots,

@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Bowgun Ammo module in one window: form `k`'s finder. The list shows every bowgun's
 /// rounds per load for the ammo whose columns are showing, the filter popover holds the

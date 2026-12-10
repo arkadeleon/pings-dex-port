@@ -6,6 +6,8 @@
 //
 
 import AppKit
+import DexAppKit
+import MHDexKit
 
 /// The selected weapon: a header, its stats with the class-specific fields form `t` shows for
 /// its class, its sharpness at a chosen Handicraft level, then tables for its place in the
@@ -119,7 +121,7 @@ final class WeaponDetailViewController: NSViewController {
 
     /// Every window's list and detail follow the level, as they follow the exe's radios.
     @objc private func handicraftChanged(_ sender: NSSegmentedControl) {
-        settings.weaponHandicraftLevel = sender.selectedSegment
+        MHXXSettings.shared.weaponHandicraftLevel = sender.selectedSegment
     }
 
     override func viewWillAppear() {
@@ -150,7 +152,7 @@ final class WeaponDetailViewController: NSViewController {
         for (section, view, table) in sections {
             view.isHidden = type.map { !section.applies(to: $0) } ?? true || (hidesEmptySections && table.isEmpty)
         }
-        let handicraftLevel = settings.weaponHandicraftLevel
+        let handicraftLevel = MHXXSettings.shared.weaponHandicraftLevel
         handicraftControl.selectedSegment = handicraftLevel
         sharpnessView.sharpness = shownDetail?.sharpness(handicraft: handicraftLevel)
     }

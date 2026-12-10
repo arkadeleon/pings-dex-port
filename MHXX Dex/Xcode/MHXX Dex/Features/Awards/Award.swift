@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/21.
 //
 
+import DexAppKit
 import Foundation
 
 /// An award (guild card medal) from `ID_Awd_Name` and `ID_Awd_Des`. Form `m` shows the 132

@@ -6,6 +6,8 @@
 //
 
 import AppKit
+import DexAppKit
+import MHDexKit
 
 /// The selected item: a header with its icon, name and rarity, its stats, then a table for
 /// each way to get it and each use, as in form `d`.

@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Items module in one window.
 final class ItemModuleController: ModuleController {

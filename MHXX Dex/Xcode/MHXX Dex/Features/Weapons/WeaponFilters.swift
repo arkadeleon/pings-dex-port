@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/16.
 //
 
+import DexAppKit
 import Foundation
 
 /// The weapon list's filter. Every class has form `t`'s Sp.Atk icons (with "No Sp.Atk") and

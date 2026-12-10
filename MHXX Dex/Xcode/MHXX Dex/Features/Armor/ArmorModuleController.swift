@@ -6,6 +6,8 @@
 //
 
 import AppKit
+import DexAppKit
+import MHDexKit
 
 /// The Armor module in one window.
 final class ArmorModuleController: ModuleController {

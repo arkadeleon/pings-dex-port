@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Quests module in one window.
 final class QuestModuleController: ModuleController {

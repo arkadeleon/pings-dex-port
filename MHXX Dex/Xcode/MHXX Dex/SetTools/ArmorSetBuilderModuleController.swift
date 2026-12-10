@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// Sidebar entry for Armor Set Builder (`Asb`): provides a launcher to create, open,
 /// and reopen `.mhxxset` `NSDocument` windows and manage My Talismans.
@@ -142,7 +143,7 @@ private final class ArmorSetBuilderLauncherViewController: NSViewController, NST
     }
 
     @objc private func talismanPressed(_ sender: Any?) {
-        (NSApp.delegate as? AppDelegate)?.showTalismansWindow(sender)
+        DexAppDelegate.shared?.showTalismansWindow(sender)
     }
 
     @objc private func recentDoubleClicked(_ sender: Any?) {

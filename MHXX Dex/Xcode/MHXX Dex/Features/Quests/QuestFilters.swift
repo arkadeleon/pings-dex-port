@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/17.
 //
 
+import DexAppKit
 import Foundation
 
 /// The quest list's filter: form `c`'s 7 quest-board icon boxes, Talk and Key, and its four

@@ -5,7 +5,9 @@
 //  Created by Leon Li on 2026/10/18.
 //
 
+import DexAppKit
 import Foundation
+import MHDexKit
 
 /// A Palico armor piece's part, `DB_PeliAmr.Part`. The exe shows these only as the icon
 /// checkboxes `Amr_1101` and `Amr_1201`, so the names are app strings.

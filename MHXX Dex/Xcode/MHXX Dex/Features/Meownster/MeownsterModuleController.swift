@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Meownster Hunters module in one window.
 final class MeownsterModuleController: ModuleController {

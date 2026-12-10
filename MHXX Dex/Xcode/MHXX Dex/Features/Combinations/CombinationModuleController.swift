@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Combinations module in one window.
 final class CombinationModuleController: ModuleController {

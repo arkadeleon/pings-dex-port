@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Veggie Elder module in one window.
 final class VeggieElderModuleController: ModuleController {

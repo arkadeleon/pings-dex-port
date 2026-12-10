@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/16.
 //
 
+import DexAppKit
 import Foundation
 
 /// The tables of a monster's detail, as in form `w`'s Weakness and Ailment panels.

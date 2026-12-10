@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// Sheet for adding or editing a talisman: rarity, slots, and up to two skill trees with
 /// points in `-10...14`, matching form `v`.

@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/18.
 //
 
+import DexAppKit
 import Foundation
 
 /// An arena quest from form `h`'s list query: `DB_Ara` with its name and location, in

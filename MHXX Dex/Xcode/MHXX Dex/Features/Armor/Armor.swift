@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/16.
 //
 
+import DexAppKit
 import Foundation
 
 /// An armor piece's body part (`DB_Amr.Part`).
@@ -145,38 +146,6 @@ nonisolated struct Armor: RowDecodable, Hashable {
                Res_Fire, Res_Water, Res_Thunder, Res_Ice, Res_Dragon, Price, Amr_ImgFile
         FROM DB_Amr AS A JOIN ID_Amr_Name AS B ON A.Amr_ID = B.Amr_ID
         """
-    }
-}
-
-/// Form `q`'s resistance cell colors (its `CellFormatting` handler): a ramp from −7 (red) to
-/// +7 (green), indexed by value + 7, with 0 and anything outside the ramp left white. The port
-/// leaves 0 unshaded so it reads in dark mode too.
-nonisolated enum ResistanceShade {
-    private static let ramp: [RGBColor] = [
-        RGBColor(249, 92, 123), RGBColor(254, 140, 127), RGBColor(252, 170, 127), RGBColor(255, 195, 127),
-        RGBColor(255, 255, 104), RGBColor(255, 235, 150), RGBColor(255, 246, 204),
-        .white,
-        RGBColor(229, 255, 229), RGBColor(203, 255, 203), RGBColor(172, 255, 172), RGBColor(140, 214, 137),
-        RGBColor(108, 184, 105), RGBColor(46, 163, 49), RGBColor(35, 144, 38),
-    ]
-
-    static func style(for value: Int) -> TableCellStyle? {
-        guard value != 0, (-7...7).contains(value) else { return nil }
-        return TableCellStyle(background: ramp[value + 7], textColor: .black)
-    }
-
-    /// Form `u`'s shading of Palico armor: the same ramp, with −12…−7 on its reddest step and
-    /// 7…10 on its greenest. 0 stays unshaded, as above.
-    static func palicoStyle(for value: Int) -> TableCellStyle? {
-        guard value != 0, (-12...10).contains(value) else { return nil }
-        return TableCellStyle(background: ramp[min(max(value, -7), 7) + 7], textColor: .black)
-    }
-
-    /// The five elements' icons, in the resistance columns' order.
-    static let iconNames = ["Stat_01", "Stat_02", "Stat_03", "Stat_04", "Stat_05"]
-
-    static var titles: [String] {
-        [String(localized: "Fire"), String(localized: "Water"), String(localized: "Thunder"), String(localized: "Ice"), String(localized: "Dragon")]
     }
 }
 

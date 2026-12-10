@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/10/21.
 //
 
+import DexAppKit
 import Foundation
 
 /// A combination from form `x`'s query: `DB_ItmtoCbo` with its three items' names, in

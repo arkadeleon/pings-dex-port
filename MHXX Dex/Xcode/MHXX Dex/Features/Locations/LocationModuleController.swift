@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import DexAppKit
 
 /// The Locations module in one window.
 final class LocationModuleController: ModuleController {
