@@ -136,6 +136,8 @@ final class EntryListViewController<Row>: NSViewController {
     }
 
     private func updateEmptyState() {
+        state.shownCount = table.rows.count
+        state.totalCount = table.sourceRows.count
         if let loadError {
             emptyState.title = configuration.loadErrorTitle
             emptyState.message = loadError.localizedDescription

@@ -30,6 +30,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     private weak var searchItem: NSSearchToolbarItem?
     private weak var filterItem: NSToolbarItem?
     private weak var accessoryItem: NSToolbarItem?
+    private var lastHandledLinkNavigations: [Module: Int] = [:]
     private var observationTasks: [Task<Void, Never>] = []
 
     init(destination: Destination = Destination(module: .monster)) {
@@ -77,8 +78,18 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         window.toolbar = toolbar
 
         observationTasks = [
-            observeChanges({ [navigator] in navigator.destination.module }) { [weak self] module in
-                self?.show(module)
+            observeChanges({ [navigator] in
+                let module = navigator.destination.module
+                return ModuleVisit(module: module, linkCount: navigator.linkNavigationCount(for: module))
+            }) { [weak self] visit in
+                self?.handle(visit)
+            },
+            observeChanges({ [current] in current.listState?.searchText ?? "" }) { [weak self] searchText in
+                guard let searchField = self?.searchItem?.searchField, searchField.stringValue != searchText else { return }
+                searchField.stringValue = searchText
+            },
+            observeChanges({ [current] in current.listState?.countSubtitle ?? "" }) { [weak self] subtitle in
+                self?.window?.subtitle = subtitle
             },
             observeChanges({ [current] in current.listState?.isFiltering ?? false }) { [weak self] isFiltering in
                 // An active filter tints the same symbol with the accent color.
@@ -102,6 +113,15 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
 
     // MARK: Modules
 
+    private func handle(_ visit: ModuleVisit) {
+        show(visit.module)
+        let previous = lastHandledLinkNavigations[visit.module, default: 0]
+        if visit.linkCount != previous {
+            lastHandledLinkNavigations[visit.module] = visit.linkCount
+            currentController?.listState?.reset()
+        }
+    }
+
     private func show(_ module: Module) {
         let controller = moduleControllers[module] ?? makeModuleController(for: module, navigator: navigator)
         moduleControllers[module] = controller
@@ -110,6 +130,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         listContainer.show(controller.listViewController)
         detailContainer.show(controller.detailViewController)
         window?.title = module.title
+        window?.subtitle = controller.listState?.countSubtitle ?? ""
 
         // The search field shows this module's search, and is off where there's nothing to search.
         if let searchField = searchItem?.searchField {
@@ -296,4 +317,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
 @Observable
 private final class CurrentList {
     var listState: ListState?
+}
+
+/// Pairs the shown module with its cross-link counter so link jumps reset filters even within
+/// the same module.
+private nonisolated struct ModuleVisit: Equatable, Sendable {
+    let module: Module
+    let linkCount: Int
 }

@@ -299,6 +299,8 @@ final class WeaponListViewController: NSViewController {
 
     private func updateEmptyState() {
         let table = table(for: weaponType)
+        state.shownCount = table.shownCount
+        state.totalCount = table.totalCount
         if let loadError {
             emptyState.title = String(localized: "Can’t Load Weapons")
             emptyState.message = loadError.localizedDescription

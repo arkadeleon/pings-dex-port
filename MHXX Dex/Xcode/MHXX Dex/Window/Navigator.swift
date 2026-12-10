@@ -13,6 +13,9 @@ nonisolated struct Destination: Hashable, Sendable {
     var module: Module
     /// The selected entry's ID in the module's own table, such as `Itm_ID` for items.
     var entryID: Int?
+    /// An item name to prefill in the Location detail's inline gathering filter when jumping
+    /// from an item's gathering table.
+    var itemFilter: String? = nil
 }
 
 /// One window's navigation: where it is, and its back and forward history.
@@ -28,6 +31,10 @@ final class Navigator {
     private(set) var backHistory: [Destination] = []
     private(set) var forwardHistory: [Destination] = []
 
+    /// Per-module count incremented on explicit cross-link navigation (`go(to:)`), not sidebar
+    /// switches or back/forward, so the target module clears its search and filters.
+    private(set) var linkNavigations: [Module: Int] = [:]
+
     var canGoBack: Bool { !backHistory.isEmpty }
     var canGoForward: Bool { !forwardHistory.isEmpty }
 
@@ -41,26 +48,45 @@ final class Navigator {
         lastEntryIDs[destination.module] = destination.entryID
     }
 
-    /// Goes to `destination`, recording the current one for Back.
+    /// How many explicit cross-link navigations have targeted `module` in this window.
+    func linkNavigationCount(for module: Module) -> Int {
+        linkNavigations[module, default: 0]
+    }
+
+    /// Follows a cross-link to `destination`, recording the current one for Back and
+    /// signaling the target module to reset its search and filters.
     func go(to destination: Destination) {
-        guard destination != self.destination else { return }
+        navigate(to: destination, isLink: true)
+    }
+
+    /// Switches to `module`, showing the entry last selected there while keeping its filters.
+    func show(_ module: Module) {
+        navigate(to: Destination(module: module, entryID: lastEntryIDs[module]), isLink: false)
+    }
+
+    private func navigate(to destination: Destination, isLink: Bool) {
+        if destination == self.destination {
+            if isLink {
+                linkNavigations[destination.module, default: 0] += 1
+            }
+            return
+        }
         backHistory.append(self.destination)
         if backHistory.count > Self.historyLimit {
             backHistory.removeFirst()
         }
         forwardHistory.removeAll()
         self.destination = destination
-    }
-
-    /// Switches to `module`, showing the entry last selected there.
-    func show(_ module: Module) {
-        go(to: Destination(module: module, entryID: lastEntryIDs[module]))
+        if isLink {
+            linkNavigations[destination.module, default: 0] += 1
+        }
     }
 
     /// Selects an entry in the current module without recording history.
     func select(entryID: Int?) {
-        guard entryID != destination.entryID else { return }
+        guard entryID != destination.entryID || destination.itemFilter != nil else { return }
         destination.entryID = entryID
+        destination.itemFilter = nil
     }
 
     func goBack() {

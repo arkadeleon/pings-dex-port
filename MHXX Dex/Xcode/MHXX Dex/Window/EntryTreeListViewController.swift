@@ -146,6 +146,8 @@ final class EntryTreeListViewController<Row>: NSViewController {
     }
 
     private func updateEmptyState() {
+        state.shownCount = table.shownCount
+        state.totalCount = table.totalCount
         if let loadError {
             emptyState.title = configuration.loadErrorTitle
             emptyState.message = loadError.localizedDescription

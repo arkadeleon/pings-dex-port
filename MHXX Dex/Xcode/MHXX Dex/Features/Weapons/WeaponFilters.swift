@@ -61,6 +61,17 @@ final class WeaponFilters {
         [specialAttack, rarity, slots, fullyUpgraded] + classGroups(for: type)
     }
 
+    /// Resets the shared groups and every weapon class's own groups.
+    func reset() {
+        let allGroups = [
+            specialAttack, rarity, slots, fullyUpgraded,
+            notes, shellType, switchAxePhial, chargeBladePhial, arcShot,
+        ] + lightBowgunAmmo.groups + heavyBowgunAmmo.groups
+        for group in allGroups {
+            group.reset()
+        }
+    }
+
     private func classGroups(for type: WeaponType) -> [FilterGroup] {
         switch type {
         case .huntingHorn: [notes]

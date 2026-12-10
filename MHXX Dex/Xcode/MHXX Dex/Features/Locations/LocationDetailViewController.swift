@@ -199,24 +199,37 @@ final class LocationDetailViewController: NSViewController, NSSearchFieldDelegat
 
     /// The rank's items that pass the combos and item filter. A rank without items, such as Low
     /// rank at locations 9–15, can't be picked; another is shown instead.
-    private func showItems(keepsSelection: Bool) {
+    private func showItems(keepsSelection: Bool, adjustsRankForItemFilter: Bool = false) {
         let ranks = Set(items.map(\.rank))
         for (index, rank) in GatheringRank.allCases.enumerated() {
             rankControl.setEnabled(ranks.contains(rank.rawValue), forSegment: index)
         }
-        let shownRank = ranks.contains(rank.rawValue) ? rank : GatheringRank.allCases.first { ranks.contains($0.rawValue) } ?? rank
+        var shownRank = ranks.contains(rank.rawValue) ? rank : GatheringRank.allCases.first { ranks.contains($0.rawValue) } ?? rank
+        var rows = GatheringItem.rows(of: items, rank: shownRank, areaID: areaID, typeID: typeID, searchText: itemSearchText)
+        if adjustsRankForItemFilter, rows.isEmpty, !itemSearchText.isEmpty {
+            for candidate in GatheringRank.allCases where ranks.contains(candidate.rawValue) {
+                let candidateRows = GatheringItem.rows(of: items, rank: candidate, areaID: areaID, typeID: typeID, searchText: itemSearchText)
+                if !candidateRows.isEmpty {
+                    shownRank = candidate
+                    rank = candidate
+                    rows = candidateRows
+                    break
+                }
+            }
+        }
         rankControl.selectedSegment = GatheringRank.allCases.firstIndex(of: shownRank) ?? 0
-        table.setRows(
-            GatheringItem.rows(of: items, rank: shownRank, areaID: areaID, typeID: typeID, searchText: itemSearchText),
-            keepsSelection: keepsSelection
-        )
+        table.setRows(rows, keepsSelection: keepsSelection)
     }
 
     override func viewWillAppear() {
         super.viewWillAppear()
         observationTasks = [
             observeChanges({ [navigator, settings] in
-                LocationDetailRequest(destination: navigator.destination, language: settings.gameLanguage)
+                LocationDetailRequest(
+                    destination: navigator.destination,
+                    language: settings.gameLanguage,
+                    linkNavigationCount: navigator.linkNavigationCount(for: .location)
+                )
             }) { [weak self] request in
                 // Leaving the module keeps the location, so coming back doesn't reload it.
                 guard request.destination.module == .location else { return }
@@ -235,6 +248,14 @@ final class LocationDetailViewController: NSViewController, NSSearchFieldDelegat
 
     private func load(_ request: LocationDetailRequest) {
         guard request != shownRequest else { return }
+        let isLinkNavigation = shownRequest.map { request.linkNavigationCount != $0.linkNavigationCount }
+            ?? (request.destination.itemFilter != nil)
+        if isLinkNavigation {
+            areaID = nil
+            typeID = nil
+            itemSearchText = request.destination.itemFilter ?? ""
+            itemFilterField.stringValue = itemSearchText
+        }
         loadTask?.cancel()
         guard let locationID = request.destination.entryID else {
             shownRequest = request
@@ -255,7 +276,7 @@ final class LocationDetailViewController: NSViewController, NSSearchFieldDelegat
                 guard let self, !Task.isCancelled else { return }
                 let isSameLocation = shownRequest?.destination.entryID == locationID
                 shownRequest = request
-                show(content, keepsScrollPosition: isSameLocation)
+                show(content, keepsScrollPosition: isSameLocation && !isLinkNavigation, adjustsRankForItemFilter: isLinkNavigation)
             } catch {
                 guard let self, !Task.isCancelled else { return }
                 shownRequest = request
@@ -264,7 +285,7 @@ final class LocationDetailViewController: NSViewController, NSSearchFieldDelegat
         }
     }
 
-    private func show(_ content: LocationDetailContent?, keepsScrollPosition: Bool = false, error: (any Error)? = nil) {
+    private func show(_ content: LocationDetailContent?, keepsScrollPosition: Bool = false, adjustsRankForItemFilter: Bool = false, error: (any Error)? = nil) {
         guard let content else {
             stackView.isHidden = true
             emptyState.isHidden = false
@@ -277,7 +298,7 @@ final class LocationDetailViewController: NSViewController, NSSearchFieldDelegat
         setOptions(content.options.areas, of: areaButton, selection: areaID)
         setOptions(content.options.types, of: typeButton, selection: typeID)
         items = content.items
-        showItems(keepsSelection: keepsScrollPosition)
+        showItems(keepsSelection: keepsScrollPosition, adjustsRankForItemFilter: adjustsRankForItemFilter)
 
         stackView.isHidden = false
         emptyState.isHidden = true
@@ -298,6 +319,7 @@ private nonisolated struct LocationDetailContent: Sendable {
 private nonisolated struct LocationDetailRequest: Equatable, Sendable {
     let destination: Destination
     let language: GameLanguage
+    let linkNavigationCount: Int
 }
 
 /// Root view that intercepts `⌥⌘F` to focus the inline gathering item filter.

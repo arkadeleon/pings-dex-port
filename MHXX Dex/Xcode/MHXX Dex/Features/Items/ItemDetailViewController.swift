@@ -129,9 +129,9 @@ final class ItemDetailViewController: NSViewController {
                 let database = try Database.game.get()
                 let item = try await Item.find(itemID, in: database, language: request.language)
                 var rows: [ItemDetailSection: [DetailRow]] = [:]
-                if item != nil {
+                if let item {
                     for section in sections {
-                        rows[section] = try await section.rows(itemID: itemID, in: database, language: request.language)
+                        rows[section] = try await section.rows(itemID: itemID, itemName: item.name, in: database, language: request.language)
                     }
                 }
                 guard let self, !Task.isCancelled else { return }

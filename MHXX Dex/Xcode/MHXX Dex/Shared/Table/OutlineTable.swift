@@ -29,6 +29,10 @@ final class OutlineTable<Row>: NSObject, NSOutlineViewDataSource, NSOutlineViewD
     var isEmpty: Bool { topLevel.isEmpty }
     /// Whether rows have been loaded, even if none are shown.
     var hasRows: Bool { !sourceNodes.isEmpty }
+    /// The total number of loaded rows.
+    var totalCount: Int { sourceNodes.count }
+    /// The number of rows passing the current search and filter.
+    var shownCount: Int { isFlat ? topLevel.count : sourceNodes.count }
 
     private let columns: TableColumnSet<Row>
     /// Every row's node, in source order.

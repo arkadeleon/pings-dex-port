@@ -35,12 +35,17 @@ struct ToolbarAccessory {
     let menu: NSMenu
 }
 
-/// A list's search text and filter groups, driven by the window's toolbar.
+/// A list's search text, filter groups, and row counts, driven by the window's toolbar.
 @Observable
 final class ListState {
     var searchText = ""
     /// The filter's groups. A module may change them, as Weapons does for each class.
     var filterGroups: [FilterGroup]
+    /// The number of rows passing the current search and filter, and the total loaded rows.
+    var shownCount = 0
+    var totalCount = 0
+    /// Extra reset work beyond the active `filterGroups`, such as Weapons' per-class filters.
+    @ObservationIgnored var onReset: (() -> Void)?
 
     init(filterGroups: [FilterGroup] = []) {
         self.filterGroups = filterGroups
@@ -51,10 +56,28 @@ final class ListState {
         filterGroups.contains(where: \.isActive)
     }
 
+    /// The window subtitle summarizing the list's shown and total rows.
+    var countSubtitle: String {
+        guard totalCount > 0 else { return "" }
+        if shownCount == totalCount {
+            return totalCount.formatted()
+        }
+        return String(localized: "\(shownCount.formatted()) of \(totalCount.formatted())")
+    }
+
     /// Whether `text` matches the search, ignoring case and diacritics as Finder does.
     func matchesSearch(_ text: String) -> Bool {
         let query = searchText.trimmingCharacters(in: .whitespaces)
         return query.isEmpty || text.localizedStandardContains(query)
+    }
+
+    /// Clears the search text and resets every filter group so a linked entry isn't hidden.
+    func reset() {
+        searchText = ""
+        for group in filterGroups {
+            group.reset()
+        }
+        onReset?()
     }
 }
 

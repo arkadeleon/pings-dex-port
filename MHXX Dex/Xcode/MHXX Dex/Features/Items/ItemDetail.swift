@@ -152,10 +152,10 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
     }
 
     /// The section's rows for item `itemID`, in the exe's order.
-    func rows(itemID: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> [DetailRow] {
+    func rows(itemID: Int, itemName: String, in database: Database, language: GameLanguage) async throws(DatabaseError) -> [DetailRow] {
         let rows = try await database.rows(sql(language), [SQLValue(itemID)])
         return try rows.enumerated().map { index, row throws(DatabaseError) in
-            DetailRow(index: index, values: try values(row), links: try links(row))
+            DetailRow(index: index, values: try values(row), links: try links(row, itemName: itemName))
         }
     }
 
@@ -359,7 +359,7 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
     }
 
     /// Where the row's cells lead, by column index, in the linked module's own IDs.
-    private func links(_ row: Row) throws(DatabaseError) -> [Int: Destination] {
+    private func links(_ row: Row, itemName: String) throws(DatabaseError) -> [Int: Destination] {
         func item(_ column: String) throws(DatabaseError) -> Destination {
             Destination(module: .item, entryID: try row.int(column))
         }
@@ -368,7 +368,7 @@ nonisolated enum ItemDetailSection: CaseIterable, Sendable {
         case .usedInCombination: [0: try item("ItmC_ID"), 1: try item("ItmB_ID")]
         case .veggieElderGet, .veggieElderTrade: try row.int("Itm_ID") > 0 ? [0: try item("Itm_ID")] : [:]
         case .meownsterHunters: [0: Destination(module: .meownsterHunters, entryID: try row.int("PeliTeam_ID"))]
-        case .gathering: [0: Destination(module: .location, entryID: try row.int("Loc_ID"))]
+        case .gathering: [0: Destination(module: .location, entryID: try row.int("Loc_ID"), itemFilter: itemName)]
         case .monster: [0: Destination(module: .monster, entryID: try row.int("Mon_ID"))]
         case .quest: [0: Destination(module: .quest, entryID: try row.int("Qst_ID"))]
         case .arenaQuest: [0: Destination(module: .arenaQuest, entryID: try row.int("Ara_ID"))]
