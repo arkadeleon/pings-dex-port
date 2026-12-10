@@ -16,13 +16,13 @@ final class TalismanWindowController: NSWindowController, NSWindowDelegate, NSTo
     init(store: TalismanStore = .shared) {
         listViewController = TalismanListViewController(store: store)
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 640, height: 420),
+            contentRect: NSRect(x: 0, y: 0, width: 720, height: 440),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: true
         )
         window.title = String(localized: "MyTalisman", table: "Dex")
-        window.contentMinSize = NSSize(width: 500, height: 300)
+        window.contentMinSize = NSSize(width: 580, height: 320)
         window.toolbarStyle = .unified
         window.contentViewController = listViewController
         super.init(window: window)
@@ -264,6 +264,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
             )
         }
         table.setRows(rows)
+        table.scrollView.isHidden = rows.isEmpty
         emptyState.isHidden = !rows.isEmpty
         view.window?.toolbar?.validateVisibleItems()
     }

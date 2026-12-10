@@ -18,6 +18,7 @@ final class ArmorSetBuilderModuleController: ModuleController {
 private final class ArmorSetBuilderLauncherViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate {
     private let recentTable = NSTableView()
     private let recentScroll = NSScrollView()
+    private let emptyRecentLabel = NSTextField(labelWithString: String(localized: "No Recent Armor Sets"))
     private var recentURLs: [URL] = []
 
     override func loadView() {
@@ -83,6 +84,11 @@ private final class ArmorSetBuilderLauncherViewController: NSViewController, NST
         recentScroll.hasVerticalScroller = true
         recentScroll.drawsBackground = false
 
+        emptyRecentLabel.font = .systemFont(ofSize: 12)
+        emptyRecentLabel.textColor = .tertiaryLabelColor
+        emptyRecentLabel.alignment = .center
+        emptyRecentLabel.translatesAutoresizingMaskIntoConstraints = false
+
         let stack = NSStackView(views: [icon, titleLabel, subtitleLabel, buttonRow, talismanButton])
         stack.orientation = .vertical
         stack.alignment = .centerX
@@ -95,6 +101,7 @@ private final class ArmorSetBuilderLauncherViewController: NSViewController, NST
         view.addSubview(stack)
         view.addSubview(recentHeader)
         view.addSubview(recentScroll)
+        view.addSubview(emptyRecentLabel)
 
         NSLayoutConstraint.activate([
             icon.widthAnchor.constraint(equalToConstant: 32),
@@ -111,12 +118,19 @@ private final class ArmorSetBuilderLauncherViewController: NSViewController, NST
             recentScroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             recentScroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             recentScroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            emptyRecentLabel.topAnchor.constraint(equalTo: recentHeader.bottomAnchor, constant: 24),
+            emptyRecentLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            emptyRecentLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
         ])
     }
 
     private func reloadRecent() {
         recentURLs = NSDocumentController.shared.recentDocumentURLs
         recentTable.reloadData()
+        let isEmpty = recentURLs.isEmpty
+        recentScroll.isHidden = isEmpty
+        emptyRecentLabel.isHidden = !isEmpty
     }
 
     @objc private func newSetPressed(_ sender: Any?) {

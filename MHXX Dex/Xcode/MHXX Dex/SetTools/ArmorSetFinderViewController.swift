@@ -93,6 +93,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     private let clearTargetsButton = NSButton(title: String(localized: "Clear"), target: nil, action: nil)
     private let targetsTable = NSTableView()
     private let targetsScroll = NSScrollView()
+    private let targetsEmptyLabel = NSTextField(labelWithString: String(localized: "Click + below to add target skills"))
 
     // Available skills search & table
     private let skillSearchField = NSSearchField()
@@ -242,6 +243,10 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         targetsScroll.hasVerticalScroller = true
         targetsScroll.drawsBackground = false
 
+        targetsEmptyLabel.font = .systemFont(ofSize: 11)
+        targetsEmptyLabel.textColor = .tertiaryLabelColor
+        targetsEmptyLabel.alignment = .center
+
         // Available skills header, search & table
         let availHeaderLabel = NSTextField(labelWithString: String(localized: "Skill", table: "Dex"))
         availHeaderLabel.font = .systemFont(ofSize: 12, weight: .semibold)
@@ -295,7 +300,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         footerStack.alignment = .leading
         footerStack.spacing = 6
 
-        for v in [criteriaBox, targetsHeaderRow, targetsScroll, availHeaderLabel, skillSearchField, skillsScroll, footerStack] as [NSView] {
+        for v in [criteriaBox, targetsHeaderRow, targetsScroll, targetsEmptyLabel, availHeaderLabel, skillSearchField, skillsScroll, footerStack] as [NSView] {
             v.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(v)
         }
@@ -314,6 +319,11 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
             targetsScroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             targetsScroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             targetsScroll.heightAnchor.constraint(equalToConstant: 120),
+
+            targetsEmptyLabel.centerXAnchor.constraint(equalTo: targetsScroll.centerXAnchor),
+            targetsEmptyLabel.centerYAnchor.constraint(equalTo: targetsScroll.centerYAnchor),
+            targetsEmptyLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 16),
+            targetsEmptyLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -16),
 
             availHeaderLabel.topAnchor.constraint(equalTo: targetsScroll.bottomAnchor, constant: 10),
             availHeaderLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
@@ -379,6 +389,8 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     }
 
     private func updateButtonsState() {
+        targetsScroll.isHidden = selectedSkills.isEmpty
+        targetsEmptyLabel.isHidden = !selectedSkills.isEmpty
         clearTargetsButton.isEnabled = !selectedSkills.isEmpty && !state.isSearching
         if state.isSearching {
             runButton.title = String(localized: "Cancel")
@@ -716,10 +728,14 @@ final class ArmorSetFinderResultsViewController: NSViewController {
         openInBuilderButton.action = #selector(openInBuilderPressed(_:))
         openInBuilderButton.isEnabled = false
 
-        let headerBar = NSStackView(views: [headerTitleLabel, NSView(), copyCodeButton, openInBuilderButton])
+        let headerSpacer = NSView()
+        headerSpacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        headerSpacer.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let headerBar = NSStackView(views: [headerTitleLabel, headerSpacer, copyCodeButton, openInBuilderButton])
         headerBar.orientation = .horizontal
         headerBar.alignment = .centerY
         headerBar.spacing = 8
+        headerBar.setHuggingPriority(.required, for: .vertical)
         headerBar.translatesAutoresizingMaskIntoConstraints = false
 
         configureResultsTable()
@@ -754,16 +770,23 @@ final class ArmorSetFinderResultsViewController: NSViewController {
         view.addSubview(headerBar)
         view.addSubview(splitView)
 
+        let preferredPreviewHeight = previewScroll.heightAnchor.constraint(equalToConstant: 220)
+        preferredPreviewHeight.priority = .defaultLow
+
         NSLayoutConstraint.activate([
             headerBar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
             headerBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             headerBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            headerBar.heightAnchor.constraint(equalToConstant: 26),
 
             splitView.topAnchor.constraint(equalTo: headerBar.bottomAnchor, constant: 8),
             splitView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             splitView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             splitView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            previewScroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 150),
+
+            topPane.heightAnchor.constraint(greaterThanOrEqualToConstant: 200),
+            previewScroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 160),
+            preferredPreviewHeight,
         ])
     }
 

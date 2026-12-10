@@ -32,7 +32,7 @@ final class ArmorSetSplitViewController: NSSplitViewController {
         super.viewDidLoad()
 
         let mainItem = NSSplitViewItem(viewController: mainViewController)
-        mainItem.minimumThickness = 520
+        mainItem.minimumThickness = 600
 
         pickerItem = NSSplitViewItem(viewController: pickerViewController)
         pickerItem.minimumThickness = 320
@@ -287,13 +287,13 @@ final class ArmorSetMainViewController: NSViewController {
         ]
 
         var skillCols: [TableColumnSpec<SkillBreakdownRow>] = [
-            .text("Tree", title: String(localized: "SkillTree", table: "Dex"), width: 140, isHideable: false) { $0.breakdown.treeName },
+            .text("Tree", title: String(localized: "SkillTree", table: "Dex"), width: 116, isHideable: false) { $0.breakdown.treeName },
         ]
         for (i, title) in slotTitles.enumerated() {
             var col = TableColumnSpec<SkillBreakdownRow>.formattedNumber(
                 "Pt\(i)",
                 title: title,
-                width: 44,
+                width: 40,
                 value: { Double($0.breakdown.slotPoints[i]) },
                 text: { NumberText.signedOrDash($0.breakdown.slotPoints[i]) }
             )
@@ -303,7 +303,7 @@ final class ArmorSetMainViewController: NSViewController {
         var totalCol = TableColumnSpec<SkillBreakdownRow>.formattedNumber(
             "Total",
             title: String(localized: "Total"),
-            width: 52,
+            width: 46,
             value: { Double($0.breakdown.total) },
             text: { NumberText.signedOrDash($0.breakdown.total) }
         )
@@ -313,7 +313,7 @@ final class ArmorSetMainViewController: NSViewController {
         }
         skillCols.append(totalCol)
 
-        var activeCol = TableColumnSpec<SkillBreakdownRow>.text("Skill", title: String(localized: "Skill", table: "Dex"), width: 140) {
+        var activeCol = TableColumnSpec<SkillBreakdownRow>.text("Skill", title: String(localized: "Skill", table: "Dex"), width: 120) {
             $0.breakdown.activatedSkill?.name ?? "–"
         }
         activeCol.style = totalCol.style
@@ -333,11 +333,11 @@ final class ArmorSetMainViewController: NSViewController {
 
         // Stats table
         var statCols: [TableColumnSpec<ArmorSetStatRow>] = [
-            .text("Part", title: String(localized: "Part"), width: 64) { $0.partTitle },
+            .text("Part", title: String(localized: "Part"), width: 54) { $0.partTitle },
             TableColumnSpec(
                 id: "Armor",
                 title: String(localized: "Armor", table: "Dex"),
-                width: 180,
+                width: 152,
                 minWidth: 100,
                 isHideable: false,
                 cell: { row in
@@ -349,18 +349,18 @@ final class ArmorSetMainViewController: NSViewController {
                 areInIncreasingOrder: nil,
                 style: { $0.isTotal ? TableCellStyle(isBold: true) : nil }
             ),
-            .number("Def", title: String(localized: "Defense", table: "Dex"), width: 54) { $0.defense },
-            .number("MaxDef", title: String(localized: "MaxDefense", table: "Dex"), width: 64) { $0.maxDefense },
+            .number("Def", title: String(localized: "Defense", table: "Dex"), width: 48) { $0.defense },
+            .number("MaxDef", title: String(localized: "MaxDefense", table: "Dex"), width: 58) { $0.maxDefense },
         ]
         for (i, icon) in ResistanceShade.iconNames.enumerated() {
             var resCol = TableColumnSpec<ArmorSetStatRow>.formattedNumber(
                 "Res\(i)",
                 title: ResistanceShade.titles[i],
-                width: 40,
+                width: 36,
                 value: { Double($0.resistances[i]) },
                 text: { NumberText.signedOrDash($0.resistances[i]) }
             )
-            resCol.minWidth = 34
+            resCol.minWidth = 32
             resCol.headerIcon = icon
             resCol.style = { row in
                 if row.isTotal { return TableCellStyle(isBold: true) }

@@ -22,8 +22,8 @@ final class ArmorSetWindowController: NSWindowController, NSToolbarDelegate {
         self.splitViewController = ArmorSetSplitViewController(document: document)
 
         let window = NSWindow(contentViewController: splitViewController)
-        window.setContentSize(NSSize(width: 1060, height: 660))
-        window.minSize = NSSize(width: 840, height: 520)
+        window.setContentSize(NSSize(width: 1180, height: 680))
+        window.minSize = NSSize(width: 960, height: 520)
         window.titleVisibility = .visible
         window.styleMask.insert(.fullSizeContentView)
         window.toolbarStyle = .unified

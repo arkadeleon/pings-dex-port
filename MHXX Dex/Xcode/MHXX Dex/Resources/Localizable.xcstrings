@@ -33,7 +33,13 @@
     "About %@" : {
 
     },
+    "Activated Skills\n" : {
+
+    },
     "Add Decoration (%lld slots free)" : {
+
+    },
+    "Add target skills and click Run." : {
 
     },
     "All" : {
@@ -66,10 +72,16 @@
     "Attack Type" : {
 
     },
+    "Avoid Negative Skills" : {
+
+    },
     "Back" : {
 
     },
     "Bait Meat" : {
+
+    },
+    "Blacklist (%lld)…" : {
 
     },
     "Blademaster" : {
@@ -228,6 +240,9 @@
     "Choose a saved talisman or enter custom points." : {
 
     },
+    "Choose target skills on the left and click Run to find matching armor sets." : {
+
+    },
     "Choose whether to append these talismans to your current list or replace it." : {
 
     },
@@ -237,10 +252,19 @@
     "Clear %@" : {
 
     },
+    "Clear All" : {
+
+    },
+    "Clear Blacklist" : {
+
+    },
     "Clear Menu" : {
 
     },
     "Clear Slot" : {
+
+    },
+    "Click + below to add target skills" : {
 
     },
     "Click + to add a talisman, or import a MyTalisman.csv file." : {
@@ -276,6 +300,9 @@
     "Cutting" : {
 
     },
+    "Database unavailable." : {
+
+    },
     "Def %lld–%lld · %@" : {
       "localizations" : {
         "en" : {
@@ -289,13 +316,29 @@
     "Default Order" : {
 
     },
+    "Defense: %lld–%lld  ·  Free Slots: %lld\n" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Defense: %1$lld–%2$lld  ·  Free Slots: %3$lld\n"
+          }
+        }
+      }
+    },
     "Delete" : {
 
     },
     "Delete Talisman" : {
 
     },
+    "Details" : {
+
+    },
     "Display:" : {
+
+    },
+    "Done" : {
 
     },
     "Double-click an armor piece to equip it." : {
@@ -334,6 +377,22 @@
     "Equipment" : {
 
     },
+    "Equipment & Decorations\n" : {
+
+    },
+    "Excluded Only" : {
+
+    },
+    "Excluded: %lld Armor · %lld Decorations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Excluded: %1$lld Armor · %2$lld Decorations"
+          }
+        }
+      }
+    },
     "Exhaust" : {
 
     },
@@ -365,6 +424,22 @@
 
     },
     "Forward" : {
+
+    },
+    "Found %lld sets (%lld ms)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Found %1$lld sets (%2$lld ms)"
+          }
+        }
+      }
+    },
+    "Found %lld sets…" : {
+
+    },
+    "Free Slots" : {
 
     },
     "Game Data Language" : {
@@ -536,10 +611,16 @@
     "Mount" : {
 
     },
+    "My Talisman (%lld)…" : {
+
+    },
     "My Talisman…" : {
 
     },
     "My Talismans" : {
+
+    },
+    "Name" : {
 
     },
     "New Armor Set" : {
@@ -608,6 +689,9 @@
     "No Matching Weapons" : {
 
     },
+    "No Search Results" : {
+
+    },
     "No Selection" : {
 
     },
@@ -633,6 +717,9 @@
 
     },
     "Open in New Window" : {
+
+    },
+    "Open in Set Builder" : {
 
     },
     "Open Recent" : {
@@ -713,6 +800,9 @@
     "Resistances" : {
 
     },
+    "Results (%lld)" : {
+
+    },
     "Revert to Saved" : {
 
     },
@@ -732,6 +822,15 @@
 
     },
     "Search" : {
+
+    },
+    "Search cancelled." : {
+
+    },
+    "Search Skills…" : {
+
+    },
+    "Searching…" : {
 
     },
     "Second Ammo" : {
@@ -850,6 +949,9 @@
     "Target" : {
 
     },
+    "Target Skills" : {
+
+    },
     "The code must contain 31 comma-separated integers." : {
 
     },
@@ -863,6 +965,9 @@
 
     },
     "Toggle Picker" : {
+
+    },
+    "Top %lld" : {
 
     },
     "Total" : {
@@ -917,6 +1022,9 @@
 
     },
     "Water" : {
+
+    },
+    "Weapon (%lld Slots)" : {
 
     },
     "Weapon Class" : {
