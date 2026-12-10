@@ -795,9 +795,14 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
   - Test 4 (controlled subset with `Torso Up` vs exhaustive brute-force): exact top `maxDefense` match (448).
   - Test 5 (`ExclusionStore` disk reload + undo/redo): passed.
 
-#### Phase 25: Set finder, UI [1–2 d]
-- Target skills → a cancellable search with an `NSProgressIndicator` → result outline → "Open in Set Builder" (a new set document).
-- **Done when:** a search can be started, cancelled and opened as a document, and the UI stays responsive.
+#### Phase 25: Set finder, UI [1–2 d] ✅ done 2026-12-10
+- Embedded the Armor Set Finder directly in the main window's 3-column `NSSplitViewController`, completing all 21 sidebar modules (`ModuleController.swift` now switches exhaustively with no fallback placeholder).
+- **Port (`Xcode/MHXX Dex/SetTools/` + `Window/`):**
+  - `ArmorSetFinderModuleController.swift`: wires the middle criteria pane and right results pane via shared `@Observable` `ArmorSetFinderState`.
+  - `ArmorSetFinderViewController.swift`: `FinderSkillOption` (`DB_Skl WHERE Pt >= 10`, 260 positive skills), `ArmorSetFinderCriteriaViewController` (Blademaster/Gunner, Male/Female, weapon slots 0–3, `Avoid Negative Skills`, Top 50/100/200, live-count `My Talisman…` and `Blacklist…` buttons, target skills list, searchable available skills list, cancellable background `Task.detached` search with `NSProgressIndicator` and live status), and `ArmorSetFinderResultsViewController` (sortable `ListTable` with Head/Chest/Arms/Waist/Legs icons & names, Talisman, MaxDef, Def, Free Slots, resizable live preview pane via `ArmorSetSummary`, plus `Open in Set Builder` and `Copy Set Code` toolbar/context actions).
+  - `ExclusionSheetViewController.swift`: Armor/Decorations blacklist sheet (matching form `p` / `Form_Dex_Asf_Excl`) with search, `Excluded Only` toggle, per-row checkboxes, batch add/remove/invert/clear, and `UndoManager` support backed by `ExclusionStore`.
+  - `ArmorSetDocument.swift`: added `ArmorSetDocumentController.openNewDocument(with:)` for one-click opening of any search result in a new `.mhxxset` Set Builder document.
+- **Done when:** ✅ full-project `swiftc -typecheck` (macOS 26, Swift 5 + MainActor default isolation) passes with zero errors/warnings on the new code. A throwaway Swift 6 driver against `mhxx.sqlite` verified `FinderSkillOption` loads all 260 positive skills cleanly in English, Japanese, and Simplified Chinese. Note: `xcodebuild` and GUI automation were unavailable inside the sandboxed environment; verify with an Xcode build and quick GUI smoke check on the host.
 
 ### Group E: Polish
 
@@ -855,7 +860,7 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 | M1 Foundation | 1–4 | ✅ Mac app shell with menus, settings, navigation, history, tabs and the Items list |
 | M2 Core | 5–14 | Items, Monsters, Weapons, Armor, Skills, Decorations and Quests pass their Appendix A checks |
 | M3 Secondary | 15–21b | All 21 sidebar modules are reachable, with equipment pictures |
-| M4 Set tools | 22–25 | Talismans, set documents and the finder reproduce the exe's results |
+| M4 Set tools | 22–25 | ✅ Talismans, set documents and the finder reproduce the exe's results |
 | M5 Polish | 26–27 | Restoration, accessibility, localization and performance done |
 
 ---

@@ -86,4 +86,19 @@ final class ArmorSetDocumentController: NSDocumentController {
             presentError(error)
         }
     }
+
+    /// Creates and displays a new untitled `.mhxxset` document pre-populated with `armorSet`.
+    func openNewDocument(with armorSet: ArmorSet) {
+        do {
+            let document = try makeUntitledDocument(ofType: ArmorSetDocument.fileType)
+            if let setDocument = document as? ArmorSetDocument {
+                setDocument.model.armorSet = armorSet
+            }
+            addDocument(document)
+            document.makeWindowControllers()
+            document.showWindows()
+        } catch {
+            presentError(error)
+        }
+    }
 }
