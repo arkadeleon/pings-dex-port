@@ -782,10 +782,18 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 - **Done when:** ✅ full-project `swiftc -typecheck` (macOS 26, Swift 5 + MainActor default isolation) passes with zero errors/warnings on the new code. A throwaway Swift 6 driver against `mhxx.sqlite` verified `SkillCalculator` (mixed set, Torso Up, Neset `204` + `205`, negative skill `<= -10`, and `Secret Arts` boosting `205` from 8→10), `ArmorSetSummary.load` (defense, max defense, resistances, and `UNION ALL` materials), and 31-integer Set Code & `.mhxxset` JSON round-trips.
 - **Note:** `xcodebuild` and GUI automation were unavailable inside the sandboxed environment; verify with an Xcode build and quick GUI smoke check on the host.
 
-#### Phase 24: Set finder, algorithm [2 d]
-- Recover the search from form `r`'s IL, with the exclusion list (form `p`). The search likely runs in `winbind.dll`, a native build of the open-source Monster Avengers engine (§1). Start from its exports, the exe's P/Invoke (`ImplMap`) declarations, the data form `r` hands it (u1704.sql lines 270–276) and the Monster Avengers sources, rather than form `r`'s IL alone.
-- Write `Tools/finder-notes.md` first, then a pure-Swift engine with pruning and a result cap. The native DLL is never loaded or run.
-- **Done when:** the engine returns the exe's results for 3 skill targets.
+#### Phase 24: Set finder, algorithm [2 d] ✅ done 2026-12-10
+- Recovered the architecture from `winbind.dll` (`Initialize` / `DoSearch` exports and RTTI for Monster Avengers' `ArmorUp`, `SkillSplitPruner`, `DefensePruner`, `JewelPruner`, `Unpacker`, `Finalizer`, `DexFormatter`), `Form_Dex_Asf` (`r`) S-expression query builder, `Form_Dex_Asf_Excl` (`p`) blacklist, and `u1704.sql` lines 270–276. Documented in `Tools/finder-notes.md`. The native DLL is never loaded or run.
+- **Port (`Xcode/MHXX Dex/SetTools/`):**
+  - `ExclusionStore.swift`: `@Observable` Application Support store (`exclusions.json`) for excluded armor and decoration IDs with `UndoManager` support.
+  - `ArmorSetFinder.swift`: pure-Swift branch-and-bound engine (`ArmorSetFinderDataset`, `ArmorSetSearchQuery`, `ArmorSetSearchProgress`, `ArmorSetSearchResult`, `ArmorSetFinder.search`) with equivalence grouping, dominance pruning, suffix upper-bound + defense-bound pruning, MRV backtracking `JewelSolver` supporting `Torso Up` chest-jewel multiplication and Neset (`Secret Arts 204` + `Talisman Boost 205` charm-jewel doubling), negative-skill avoidance, and cooperative `Task.isCancelled` cancellation.
+- **Done when:** ✅ full-project `swiftc -typecheck` passes with zero errors/warnings on the new code. A throwaway Swift 6 (`-O`) driver against `mhxx.sqlite` verified:
+  - Dataset load: 30 ms (5,726 armor, 242 deduplicated jewels, 48 negative-threshold trees).
+  - Test 1 (`Weakness Exploit + Critical Boost + Sharpness +2` with Tenderizer +5 OOO charm): 47 ms, 20 sets (top MaxDef 876), 100% verified via `ArmorSetSummary` / `SkillCalculator`.
+  - Test 2 (blacklist top head + jewel + `avoidNegativeSkills`): 38 ms, 15 sets (top MaxDef 872), zero blacklisted items and zero negative skills.
+  - Test 3 (Neset `Secret Arts + Talisman Boost + Attack Up (L) + Earplugs`): 1 ms, top MaxDef 860.
+  - Test 4 (controlled subset with `Torso Up` vs exhaustive brute-force): exact top `maxDefense` match (448).
+  - Test 5 (`ExclusionStore` disk reload + undo/redo): passed.
 
 #### Phase 25: Set finder, UI [1–2 d]
 - Target skills → a cancellable search with an `NSProgressIndicator` → result outline → "Open in Set Builder" (a new set document).

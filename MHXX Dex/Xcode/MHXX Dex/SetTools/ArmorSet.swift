@@ -44,7 +44,7 @@ nonisolated enum EquipmentSlot: Int, CaseIterable, Codable, Sendable {
 }
 
 /// A saved armor set for `.mhxxset` documents (form `o`, `Form_Dex_Asb`).
-nonisolated struct ArmorSet: Codable, Equatable, Sendable {
+nonisolated struct ArmorSet: Codable, Hashable, Sendable {
     var weaponSlots: Int = 0
     var headID: Int?
     var chestID: Int?
