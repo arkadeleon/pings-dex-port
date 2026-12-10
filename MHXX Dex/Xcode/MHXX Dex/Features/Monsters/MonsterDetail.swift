@@ -250,11 +250,11 @@ nonisolated enum HitzoneElement: CaseIterable, Sendable {
     }
 
     /// The exe's shading: none below 5, then a darker shade at each of 5, 10, 15, 20, 25 and
-    /// 30, with white text from 25.
+    /// 30, with white text from 25, plus bold text from 20 so strong weaknesses read without color.
     func style(for value: Int) -> TableCellStyle? {
         guard value >= 5 else { return nil }
         let shade = min(value / 5, 6) - 1
-        return TableCellStyle(background: shades[shade], textColor: shade >= 4 ? .white : .black)
+        return TableCellStyle(background: shades[shade], textColor: shade >= 4 ? .white : .black, isBold: value >= 20)
     }
 }
 

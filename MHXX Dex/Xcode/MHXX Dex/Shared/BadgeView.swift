@@ -52,7 +52,7 @@ final class BadgeView: NSView {
     override var wantsUpdateLayer: Bool { true }
 
     /// "Rare 5", in the game data's own word for rarity.
-    static func rarity(_ rarity: Int) -> String {
+    nonisolated static func rarity(_ rarity: Int) -> String {
         "\(String(localized: "Rare", table: "Dex")) \(rarity)"
     }
 }

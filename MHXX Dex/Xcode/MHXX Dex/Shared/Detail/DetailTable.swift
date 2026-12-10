@@ -10,8 +10,8 @@ import AppKit
 /// One cell value of a detail table row.
 nonisolated enum DetailValue: Hashable, Sendable {
     case text(String)
-    /// A 16 px game icon followed by text.
-    case icon(String, String)
+    /// A 16 px game icon followed by text, with an optional VoiceOver label when `text` is empty.
+    case icon(String, String, accessibilityLabel: String? = nil)
     /// A count, right-aligned.
     case number(Int)
     /// A 0–1 fraction shown as a percentage, right-aligned.
@@ -24,7 +24,8 @@ nonisolated enum DetailValue: Hashable, Sendable {
 
     var text: String {
         switch self {
-        case .text(let text), .icon(_, let text): text
+        case .text(let text): text
+        case .icon(_, let text, let accessibilityLabel): text.isEmpty ? (accessibilityLabel ?? "") : text
         case .number(let value): value.formatted()
         case .percent(let fraction): fraction.formatted(.percent.precision(.fractionLength(0...1)))
         case .dashedNumber(let value): value > 0 ? value.formatted() : "–"
@@ -126,7 +127,7 @@ final class DetailTable {
                     showsTitle: column.showsTitle,
                     cell: { row in
                         switch row.values[index] {
-                        case .icon(let name, let text): .icon(name, text: text)
+                        case .icon(let name, let text, let accessibilityLabel): .icon(name, text: text, accessibilityLabel: accessibilityLabel)
                         case let value: .text(value.text)
                         }
                     },

@@ -38,6 +38,8 @@ nonisolated struct Quest: RowDecodable, Hashable, Sendable {
     /// `Mon1_ID`…`Mon8_ID`: −1 is empty, 0 is "Deliver", 130 is "Unstable", and 6–8 are
     /// intruders.
     let monsterIDs: [Int]
+    /// Localized monster names corresponding to `monsterIDs`, populated by `all(in:language:)`.
+    var monsterNames: [String?] = []
 
     var boardIconName: String {
         "QstIcon_\(boardIcon)"
@@ -58,6 +60,11 @@ nonisolated struct Quest: RowDecodable, Hashable, Sendable {
     func monsterIconName(_ index: Int) -> String? {
         let id = monsterIDs[index]
         return id < 0 ? nil : String(format: "Mon_S_%03d", id)
+    }
+
+    /// The localized name of the monster in slot `index`, for VoiceOver and tooltips.
+    func monsterName(_ index: Int) -> String? {
+        monsterNames.indices.contains(index) ? monsterNames[index] : nil
     }
 
     init(row: Row) throws(DatabaseError) {
@@ -90,7 +97,15 @@ nonisolated struct Quest: RowDecodable, Hashable, Sendable {
 
     /// Every quest, as form `c`'s query without its filter clauses (`QuestFilters` applies them).
     static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [Quest] {
-        try await database.fetch(Quest.self, select(language) + " WHERE A.Qst_ID > 0 ORDER BY A.Qst_ID")
+        var quests = try await database.fetch(Quest.self, select(language) + " WHERE A.Qst_ID > 0 ORDER BY A.Qst_ID")
+        var names: [Int: String] = [:]
+        for row in try await database.rows("SELECT Mon_ID, \(language.column("Mon_Name_")) AS Mon_Name FROM ID_Mon_Name") {
+            names[try row.int("Mon_ID")] = try row.string("Mon_Name")
+        }
+        for index in quests.indices {
+            quests[index].monsterNames = quests[index].monsterIDs.map { $0 < 0 ? nil : names[$0] }
+        }
+        return quests
     }
 
     static func find(_ id: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> Quest? {

@@ -10,8 +10,9 @@ import AppKit
 /// What one table cell shows.
 enum TableCell {
     case text(String)
-    /// A 16 px game icon followed by text, for name columns.
-    case icon(String, text: String)
+    /// A 16 px game icon followed by text, for name columns. Icon-only cells pass an empty
+    /// `text` and supply `accessibilityLabel` for VoiceOver, tooltips and copying.
+    case icon(String, text: String, accessibilityLabel: String? = nil)
     /// A sharpness gauge, or nothing for a weapon without one, drawn `maximumLength` units
     /// long.
     case sharpness(Sharpness?, maximumLength: Int = SharpnessView.defaultMaximumLength)
@@ -19,7 +20,8 @@ enum TableCell {
     /// The text the cell shows, also used for copying and type-select.
     var text: String {
         switch self {
-        case .text(let text), .icon(_, let text): text
+        case .text(let text): text
+        case .icon(_, let text, let accessibilityLabel): text.isEmpty ? (accessibilityLabel ?? "") : text
         case .sharpness(let sharpness, _): sharpness.map(SharpnessView.description(of:)) ?? ""
         }
     }

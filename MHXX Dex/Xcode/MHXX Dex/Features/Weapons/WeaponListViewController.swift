@@ -206,7 +206,7 @@ final class WeaponListViewController: NSViewController {
             for n in 0..<3 {
                 columns.append(TableColumnSpec(
                     id: "Note\(n + 1)", title: String(localized: "Note \(n + 1)"), width: 24, isHideable: true, showsTitle: false,
-                    cell: { detail in detail.notes.indices.contains(n) ? .icon(HornNote.iconName(detail.notes[n]), text: "") : .text("") },
+                    cell: { detail in detail.notes.indices.contains(n) ? .icon(HornNote.iconName(detail.notes[n]), text: "", accessibilityLabel: HornNote.name(detail.notes[n])) : .text("") },
                     areInIncreasingOrder: nil
                 ))
             }

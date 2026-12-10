@@ -119,7 +119,7 @@ nonisolated struct HornMelody: RowDecodable, Hashable, Sendable {
             ]
             for n in 1...3 {
                 let note = try row.int("HHNote\(n)_ID")
-                values.append(note > 0 ? .icon(HornNote.iconName(note), "") : .text(""))
+                values.append(note > 0 ? .icon(HornNote.iconName(note), "", accessibilityLabel: HornNote.name(note)) : .text(""))
             }
             return DetailRow(index: index, values: values, links: [0: Destination(module: .weapon, entryID: try row.int("Wpn_ID"))])
         }

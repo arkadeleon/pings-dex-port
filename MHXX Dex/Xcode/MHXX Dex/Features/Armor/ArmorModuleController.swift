@@ -44,12 +44,12 @@ final class ArmorModuleController: ModuleController {
             // Icon columns with blank headers, as the exe's.
             TableColumnSpec(
                 id: "Class", title: String(localized: "BorG", table: "Dex"), width: 24, showsTitle: false,
-                cell: { .icon(ArmorWearer.classIconName($0.classRestriction), text: "") },
+                cell: { .icon(ArmorWearer.classIconName($0.classRestriction), text: "", accessibilityLabel: ArmorWearer.classTitle($0.classRestriction)) },
                 areInIncreasingOrder: { $0.classRestriction < $1.classRestriction }
             ),
             TableColumnSpec(
                 id: "Gender", title: String(localized: "Gender", table: "Dex"), width: 24, showsTitle: false,
-                cell: { .icon(ArmorWearer.genderIconName($0.genderRestriction), text: "") },
+                cell: { .icon(ArmorWearer.genderIconName($0.genderRestriction), text: "", accessibilityLabel: ArmorWearer.genderTitle($0.genderRestriction)) },
                 areInIncreasingOrder: { $0.genderRestriction < $1.genderRestriction }
             ),
             .number("Rare", title: String(localized: "Rare", table: "Dex"), width: 44, \.rarity),
@@ -60,7 +60,7 @@ final class ArmorModuleController: ModuleController {
         for (index, (title, icon)) in zip(ResistanceShade.titles, ResistanceShade.iconNames).enumerated() {
             columns.append(TableColumnSpec(
                 id: "Res\(index)", title: title, width: 34, alignment: .right, isMonospacedDigits: true, headerIcon: icon,
-                cell: { .text(NumberText.dashForZero($0.resistances[index])) },
+                cell: { .text(NumberText.signedOrDash($0.resistances[index])) },
                 areInIncreasingOrder: { $0.resistances[index] < $1.resistances[index] },
                 style: { ResistanceShade.style(for: $0.resistances[index]) }
             ))

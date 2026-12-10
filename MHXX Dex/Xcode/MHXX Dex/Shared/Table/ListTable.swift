@@ -284,6 +284,11 @@ final class TableCellView: NSTableCellView {
         }
     }
 
+    /// VoiceOver label and hover tooltip for an icon-only cell (when the text field is empty).
+    var iconAccessibilityLabel: String? {
+        didSet { updateIconAccessibility() }
+    }
+
     var isMonospacedDigits = false {
         didSet { updateText() }
     }
@@ -300,6 +305,15 @@ final class TableCellView: NSTableCellView {
 
     private var iconWidth: NSLayoutConstraint?
     private var iconHeight: NSLayoutConstraint?
+
+    private func updateIconAccessibility() {
+        let label = iconAccessibilityLabel.flatMap { $0.isEmpty ? nil : $0 }
+        let isIconOnly = (textField?.stringValue.isEmpty ?? true) && label != nil
+        setAccessibilityElement(isIconOnly)
+        setAccessibilityRole(isIconOnly ? .staticText : .unknown)
+        setAccessibilityLabel(isIconOnly ? label : nil)
+        toolTip = isIconOnly ? label : nil
+    }
 
     private func updateText() {
         let isBold = style?.isBold ?? false
@@ -345,6 +359,7 @@ final class TableCellView: NSTableCellView {
     override func prepareForReuse() {
         super.prepareForReuse()
         isPointerInside = false
+        iconAccessibilityLabel = nil
     }
 
     override func updateTrackingAreas() {

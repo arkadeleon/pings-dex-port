@@ -27,7 +27,7 @@ final class MeownsterModuleController: ModuleController {
                     // An icon column with a blank header, as the exe's.
                     TableColumnSpec(
                         id: "Target", title: String(localized: "Target"), width: 24, minWidth: 24, showsTitle: false,
-                        cell: { reward in reward.iconName.map { .icon($0, text: "") } ?? .text("") },
+                        cell: { reward in reward.iconName.map { .icon($0, text: "", accessibilityLabel: reward.targetName) } ?? .text("") },
                         areInIncreasingOrder: { $0.icon < $1.icon }
                     ),
                     TableColumnSpec(

@@ -63,7 +63,7 @@ final class HuntersForHireModuleController: ModuleController {
         for index in 0..<2 {
             columns.append(TableColumnSpec(
                 id: "Monster\(index + 1)", title: String(localized: "Monster \(index + 1)"), width: 24, minWidth: 24, showsTitle: false,
-                cell: { quest in quest.monsterIconName(index).map { .icon($0, text: "") } ?? .text("") },
+                cell: { quest in quest.monsterIconName(index).map { .icon($0, text: "", accessibilityLabel: quest.monsterName(index)) } ?? .text("") },
                 areInIncreasingOrder: nil
             ))
         }

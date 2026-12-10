@@ -48,7 +48,7 @@ final class HornMelodyModuleController: ModuleController {
         for index in 0..<4 {
             columns.append(TableColumnSpec(
                 id: "Note\(index + 1)", title: HornNote.name(index + 1), width: 24, minWidth: 24, showsTitle: false,
-                cell: { melody in melody.notes[index] > 0 ? .icon(HornNote.iconName(melody.notes[index]), text: "") : .text("") },
+                cell: { melody in melody.notes[index] > 0 ? .icon(HornNote.iconName(melody.notes[index]), text: "", accessibilityLabel: HornNote.name(melody.notes[index])) : .text("") },
                 areInIncreasingOrder: index == 0 ? { $0.id < $1.id } : nil
             ))
         }

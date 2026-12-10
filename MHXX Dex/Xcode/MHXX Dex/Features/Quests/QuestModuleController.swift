@@ -48,7 +48,7 @@ final class QuestModuleController: ModuleController {
             // An icon column with a blank header, as the exe's.
             TableColumnSpec(
                 id: "Talk", title: String(localized: "Starts from a Conversation"), width: 24, minWidth: 24, showsTitle: false,
-                cell: { $0.isTalk ? .icon("QstIcon_8", text: "") : .text("") },
+                cell: { $0.isTalk ? .icon("QstIcon_8", text: "", accessibilityLabel: String(localized: "Starts from a Conversation")) : .text("") },
                 areInIncreasingOrder: { !$0.isTalk && $1.isTalk }
             ),
             TableColumnSpec(
@@ -74,7 +74,7 @@ final class QuestModuleController: ModuleController {
             let title = index < 5 ? String(localized: "Monster \(index + 1)") : String(localized: "Intruder \(index - 4)")
             columns.append(TableColumnSpec(
                 id: "Monster\(index + 1)", title: title, width: 24, minWidth: 24, showsTitle: false,
-                cell: { quest in quest.monsterIconName(index).map { .icon($0, text: "") } ?? .text("") },
+                cell: { quest in quest.monsterIconName(index).map { .icon($0, text: "", accessibilityLabel: quest.monsterName(index)) } ?? .text("") },
                 areInIncreasingOrder: nil
             ))
         }

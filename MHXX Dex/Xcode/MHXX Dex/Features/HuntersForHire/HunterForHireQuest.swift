@@ -25,6 +25,8 @@ nonisolated struct HunterForHireQuest: RowDecodable, Hashable, Sendable {
     let feeMargin: Int
     /// `Mon1_ID`, `Mon2_ID`: 0 is "Deliver", −1 empty.
     let monsterIDs: [Int]
+    /// Localized monster names corresponding to `monsterIDs`, populated by `all(in:language:)`.
+    var monsterNames: [String?] = []
 
     init(row: Row) throws(DatabaseError) {
         id = try row.int("Hfh_ID")
@@ -44,10 +46,22 @@ nonisolated struct HunterForHireQuest: RowDecodable, Hashable, Sendable {
         monsterIDs[index] < 0 ? nil : String(format: "Mon_S_%03d", monsterIDs[index])
     }
 
+    func monsterName(_ index: Int) -> String? {
+        monsterNames.indices.contains(index) ? monsterNames[index] : nil
+    }
+
     /// Form `s`'s list with every combo off and no search; `HunterForHireFilters` applies them
     /// in memory.
     static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [HunterForHireQuest] {
-        try await database.fetch(HunterForHireQuest.self, select(language) + " WHERE A.Hfh_ID > 0 ORDER BY A.Hfh_ID")
+        var quests = try await database.fetch(HunterForHireQuest.self, select(language) + " WHERE A.Hfh_ID > 0 ORDER BY A.Hfh_ID")
+        var names: [Int: String] = [:]
+        for row in try await database.rows("SELECT Mon_ID, \(language.column("Mon_Name_")) AS Mon_Name FROM ID_Mon_Name") {
+            names[try row.int("Mon_ID")] = try row.string("Mon_Name")
+        }
+        for index in quests.indices {
+            quests[index].monsterNames = quests[index].monsterIDs.map { $0 < 0 ? nil : names[$0] }
+        }
+        return quests
     }
 
     static func find(_ id: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> HunterForHireQuest? {

@@ -271,7 +271,7 @@ nonisolated enum WeaponDetailSection: CaseIterable, Sendable {
                 var values: [DetailValue] = [.number(songID), .text(try row.string("RecitalEffect_Name"))]
                 for n in 1...4 {
                     let note = try row.int("Note\(n)_ID")
-                    values.append(note > 0 ? .icon("HHNote_\(note)", "") : .text(""))
+                    values.append(note > 0 ? .icon(HornNote.iconName(note), "", accessibilityLabel: HornNote.name(note)) : .text(""))
                 }
                 return (values, [1: Destination(module: .hornMelody, entryID: songID)])
             }

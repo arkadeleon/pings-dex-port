@@ -128,7 +128,7 @@ final class PalicoArmorModuleController: ModuleController {
         for (index, (title, icon)) in zip(ResistanceShade.titles, ResistanceShade.iconNames).enumerated() {
             columns.append(TableColumnSpec(
                 id: "Res\(index)", title: title, width: 34, alignment: .right, isMonospacedDigits: true, headerIcon: icon,
-                cell: { .text(NumberText.dashForZero($0.resistances[index])) },
+                cell: { .text(NumberText.signedOrDash($0.resistances[index])) },
                 areInIncreasingOrder: { $0.resistances[index] < $1.resistances[index] },
                 style: { ResistanceShade.palicoStyle(for: $0.resistances[index]) }
             ))

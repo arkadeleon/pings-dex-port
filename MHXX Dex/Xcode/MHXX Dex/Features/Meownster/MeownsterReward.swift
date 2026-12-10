@@ -25,6 +25,8 @@ nonisolated struct MeownsterReward: RowDecodable, Hashable, Sendable {
     let quantity: Int
     /// 0–1.
     let chance: Double
+    /// Localized target name for VoiceOver and tooltips, populated by `all(in:language:)`.
+    var targetName: String?
 
     /// The last ID form `b` treats as a monster (`ᜈ.᜗`, also the monster list's end).
     static let lastMonsterIcon = 129
@@ -60,7 +62,20 @@ nonisolated struct MeownsterReward: RowDecodable, Hashable, Sendable {
     /// Form `b`'s query with every box checked and no item search; `MeownsterFilters` applies
     /// those in memory.
     static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [MeownsterReward] {
-        try await database.fetch(MeownsterReward.self, select(language) + " WHERE A.PeliTeam_ID > 0 ORDER BY A.PeliTeam_ID")
+        var rewards = try await database.fetch(MeownsterReward.self, select(language) + " WHERE A.PeliTeam_ID > 0 ORDER BY A.PeliTeam_ID")
+        var names: [Int: String] = [:]
+        for row in try await database.rows("SELECT Mon_ID, \(language.column("Mon_Name_")) AS Mon_Name FROM ID_Mon_Name") {
+            names[try row.int("Mon_ID")] = try row.string("Mon_Name")
+        }
+        for index in rewards.indices {
+            let reward = rewards[index]
+            if reward.isMonster {
+                rewards[index].targetName = names[reward.icon]
+            } else if reward.icon > 900 {
+                rewards[index].targetName = String(localized: "Gathering Target \(reward.icon - 900)")
+            }
+        }
+        return rewards
     }
 
     static func find(_ id: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> MeownsterReward? {

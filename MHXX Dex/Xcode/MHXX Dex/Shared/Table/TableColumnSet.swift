@@ -86,10 +86,12 @@ final class TableColumnSet<Row> {
         case .text(let text):
             cell = tableView.makeView(withIdentifier: TableCellView.textIdentifier, owner: nil) as? TableCellView ?? TableCellView(hasIcon: false)
             cell.textField?.stringValue = text
-        case .icon(let name, let text):
+            cell.iconAccessibilityLabel = nil
+        case .icon(let name, let text, let accessibilityLabel):
             cell = tableView.makeView(withIdentifier: TableCellView.iconIdentifier, owner: nil) as? TableCellView ?? TableCellView(hasIcon: true)
             cell.icon = NSImage(named: name)
             cell.textField?.stringValue = text
+            cell.iconAccessibilityLabel = accessibilityLabel
         }
         cell.textField?.alignment = spec.alignment
         cell.isMonospacedDigits = spec.isMonospacedDigits

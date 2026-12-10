@@ -94,7 +94,7 @@ final class SharpnessView: NSView {
         NSColor(srgbRed: 99 / 255, green: 0, blue: 1, alpha: 1),
     ]
 
-    static var colorNames: [String] {
+    nonisolated static var colorNames: [String] {
         [
             String(localized: "Red"), String(localized: "Orange"), String(localized: "Yellow"),
             String(localized: "Green"), String(localized: "Blue"), String(localized: "White"),
@@ -123,19 +123,30 @@ final class SharpnessView: NSView {
         NSBezierPath(roundedRect: frame, xRadius: 3, yRadius: 3).fill()
         guard let sharpness else { return }
         var x = Self.inset
+        var drewSegment = false
         for (length, color) in zip(sharpness.segments, Self.colors) where length > 0 {
+            let width = CGFloat(length) * unitWidth
             color.setFill()
-            NSRect(x: x, y: Self.inset, width: CGFloat(length) * unitWidth, height: Self.barHeight).fill()
-            x += CGFloat(length) * unitWidth
+            NSRect(x: x, y: Self.inset, width: width, height: Self.barHeight).fill()
+            // Separate adjacent colors with a subtle hairline so segment boundaries stay visible
+            // without relying on color perception alone.
+            if drewSegment {
+                NSColor.black.withAlphaComponent(0.45).setFill()
+                NSRect(x: x, y: Self.inset, width: 1, height: Self.barHeight).fill()
+            }
+            drewSegment = true
+            x += width
         }
     }
 
     private func updateAccessibility() {
-        setAccessibilityLabel(sharpness.map { String(localized: "Sharpness", table: "Dex") + ": " + Self.description(of: $0) })
+        let summary = sharpness.map(Self.description(of:))
+        setAccessibilityLabel(summary.map { String(localized: "Sharpness", table: "Dex") + ": " + $0 })
+        toolTip = summary
     }
 
     /// The colors' lengths in words, such as "Red 12, Orange 6", for VoiceOver and copying.
-    static func description(of sharpness: Sharpness) -> String {
+    nonisolated static func description(of sharpness: Sharpness) -> String {
         zip(colorNames, sharpness.segments).filter { $0.1 > 0 }.map { "\($0.0) \($0.1)" }.joined(separator: ", ")
     }
 }
