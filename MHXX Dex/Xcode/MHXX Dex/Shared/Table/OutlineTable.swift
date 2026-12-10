@@ -14,7 +14,7 @@ import AppKit
 /// pass `isIncluded` are listed without the tree, in source order or sorted.
 final class OutlineTable<Row>: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
     let outlineView = DexOutlineView()
-    let scrollView = NSScrollView()
+    let scrollView: NSScrollView = SwipeScrollView()
 
     /// Called when the user selects a different row, with that row or `nil`.
     var onSelectionChange: ((Row?) -> Void)?

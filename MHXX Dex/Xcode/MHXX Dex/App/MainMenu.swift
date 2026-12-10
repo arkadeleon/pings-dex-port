@@ -20,6 +20,9 @@ import AppKit
     func selectGameLanguage(_ sender: NSMenuItem)
     func goBack(_ sender: Any?)
     func goForward(_ sender: Any?)
+    func focusSidebar(_ sender: Any?)
+    func focusList(_ sender: Any?)
+    func focusDetail(_ sender: Any?)
     /// Shows the current list's filter popover.
     func showFilter(_ sender: Any?)
     /// Opens the sender's `DestinationBox` in a new tab or window.
@@ -134,6 +137,10 @@ enum MainMenu {
         let menu = NSMenu(title: String(localized: "Go"))
         menu.addItem(item(String(localized: "Back"), #selector(DexActions.goBack(_:)), "["))
         menu.addItem(item(String(localized: "Forward"), #selector(DexActions.goForward(_:)), "]"))
+        menu.addItem(.separator())
+        menu.addItem(item(String(localized: "Focus Sidebar"), #selector(DexActions.focusSidebar(_:)), "1", [.command, .option]))
+        menu.addItem(item(String(localized: "Focus List"), #selector(DexActions.focusList(_:)), "2", [.command, .option]))
+        menu.addItem(item(String(localized: "Focus Detail"), #selector(DexActions.focusDetail(_:)), "3", [.command, .option]))
         return menu
     }
 

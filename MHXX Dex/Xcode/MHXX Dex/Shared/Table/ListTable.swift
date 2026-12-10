@@ -51,7 +51,7 @@ final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate
         self.id = id
         let fittedScrollView = fitsRows ? FittedScrollView() : nil
         fittedScrollView?.flexibleColumn = self.columns.nameColumn.map { NSUserInterfaceItemIdentifier($0.id) }
-        scrollView = fittedScrollView ?? NSScrollView()
+        scrollView = fittedScrollView ?? SwipeScrollView()
         super.init()
 
         tableView.style = .fullWidth

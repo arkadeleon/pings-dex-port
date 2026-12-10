@@ -9,8 +9,11 @@ import AppKit
 
 /// The source list of modules, grouped into titled sections.
 final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NSOutlineViewDelegate {
+    /// Called when the user presses Return or Right Arrow on a module row to move focus to the list.
+    var onFocusList: (() -> Void)?
+
     private let navigator: Navigator
-    private let outlineView = NSOutlineView()
+    private let outlineView = SidebarOutlineView()
     private var navigationTask: Task<Void, Never>?
 
     /// Outline items must keep their identity between calls, so sections and modules are
@@ -54,9 +57,10 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         outlineView.floatsGroupRows = false
         outlineView.dataSource = self
         outlineView.delegate = self
+        outlineView.onFocusList = { [weak self] in self?.onFocusList?() }
         outlineView.setAccessibilityLabel(String(localized: "Modules"))
 
-        let scrollView = NSScrollView()
+        let scrollView = SwipeScrollView()
         scrollView.documentView = outlineView
         scrollView.hasVerticalScroller = true
         scrollView.drawsBackground = false
@@ -82,6 +86,11 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         super.viewDidDisappear()
         navigationTask?.cancel()
         navigationTask = nil
+    }
+
+    /// Moves keyboard focus to the sidebar outline view.
+    func focus() {
+        view.window?.makeFirstResponder(outlineView)
     }
 
     private func select(_ module: Module) {
@@ -192,5 +201,21 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
             textField.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
         ])
         return cell
+    }
+}
+
+/// Source-list outline view that moves focus to the content list when pressing Return or Right
+/// Arrow on a module row, matching Mail and Notes.
+private final class SidebarOutlineView: NSOutlineView {
+    var onFocusList: (() -> Void)?
+
+    override func keyDown(with event: NSEvent) {
+        let isRightArrow = event.keyCode == 124
+        let isReturn = event.keyCode == 36 || event.keyCode == 76
+        if (isRightArrow || isReturn), selectedRow >= 0, !isExpandable(item(atRow: selectedRow)) {
+            onFocusList?()
+            return
+        }
+        super.keyDown(with: event)
     }
 }

@@ -31,7 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        openWindow()
+        if windowControllers.isEmpty && NSDocumentController.shared.documents.isEmpty {
+            openWindow()
+        }
     }
 
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
@@ -72,6 +74,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                 newWindow.cascadeTopLeft(from: frontWindow.cascadeTopLeft(from: topLeft))
             }
             controller.showWindow(nil)
+        }
+        return controller
+    }
+
+    /// Creates and registers a main window controller for AppKit state restoration.
+    /// AppKit positions, tabs, and orders the returned window after decoding its restorable state.
+    func restoreMainWindow(withIdentifier identifier: NSUserInterfaceItemIdentifier) -> MainWindowController {
+        let controller = MainWindowController(identifier: identifier)
+        windowControllers.append(controller)
+        controller.onClose = { [weak self, unowned controller] in
+            self?.windowControllers.removeAll { $0 === controller }
         }
         return controller
     }

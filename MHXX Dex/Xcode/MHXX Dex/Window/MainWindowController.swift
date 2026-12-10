@@ -16,11 +16,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     var onClose: (() -> Void)?
 
     private let splitViewController = NSSplitViewController()
+    private let sidebarViewController: SidebarViewController
     private let listContainer = ContainerViewController()
     private let detailContainer = ContainerViewController()
 
     /// Each visited module's screens, kept so their state survives switching modules.
     private var moduleControllers: [Module: ModuleController] = [:]
+    /// Search text decoded by state restoration, applied when each module is first visited.
+    private var restoredSearchTexts: [Module: String] = [:]
     private var currentController: ModuleController? {
         didSet { current.listState = currentController?.listState }
     }
@@ -33,8 +36,12 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     private var lastHandledLinkNavigations: [Module: Int] = [:]
     private var observationTasks: [Task<Void, Never>] = []
 
-    init(destination: Destination = Destination(module: .monster)) {
+    init(
+        destination: Destination = Destination(module: .monster),
+        identifier: NSUserInterfaceItemIdentifier? = nil
+    ) {
         navigator = Navigator(destination: destination)
+        sidebarViewController = SidebarViewController(navigator: navigator)
 
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1100, height: 700),
@@ -44,9 +51,16 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         )
         window.contentMinSize = NSSize(width: 900, height: 480)
         window.toolbarStyle = .unified
+        window.isRestorable = true
+        window.restorationClass = MainWindowRestoration.self
+        window.identifier = identifier ?? NSUserInterfaceItemIdentifier("MainWindow-\(UUID().uuidString)")
+        window.autorecalculatesKeyViewLoop = true
         super.init(window: window)
 
-        let sidebar = NSSplitViewItem(sidebarWithViewController: SidebarViewController(navigator: navigator))
+        sidebarViewController.onFocusList = { [weak self] in
+            self?.focusList(nil)
+        }
+        let sidebar = NSSplitViewItem(sidebarWithViewController: sidebarViewController)
         sidebar.minimumThickness = 180
         sidebar.maximumThickness = 280
         let list = NSSplitViewItem(contentListWithViewController: listContainer)
@@ -84,9 +98,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             }) { [weak self] visit in
                 self?.handle(visit)
             },
+            observeChanges({ [navigator] in navigator.destination }) { [weak self] _ in
+                self?.window?.invalidateRestorableState()
+            },
             observeChanges({ [current] in current.listState?.searchText ?? "" }) { [weak self] searchText in
-                guard let searchField = self?.searchItem?.searchField, searchField.stringValue != searchText else { return }
-                searchField.stringValue = searchText
+                if let searchField = self?.searchItem?.searchField, searchField.stringValue != searchText {
+                    searchField.stringValue = searchText
+                }
+                self?.window?.invalidateRestorableState()
             },
             observeChanges({ [current] in current.listState?.countSubtitle ?? "" }) { [weak self] subtitle in
                 self?.window?.subtitle = subtitle
@@ -111,6 +130,62 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         onClose?()
     }
 
+    // MARK: State Restoration
+
+    private static let restorableStateKey = "dexWindowState"
+
+    func window(_ window: NSWindow, willEncodeRestorableState state: NSCoder) {
+        var searchTexts: [String: String] = [:]
+        for (module, text) in restoredSearchTexts where !text.isEmpty {
+            searchTexts[module.rawValue] = text
+        }
+        for (module, controller) in moduleControllers {
+            if let text = controller.listState?.searchText, !text.isEmpty {
+                searchTexts[module.rawValue] = text
+            } else {
+                searchTexts.removeValue(forKey: module.rawValue)
+            }
+        }
+        let lastEntryIDs = Dictionary(uniqueKeysWithValues: navigator.savedLastEntryIDs.map { ($0.key.rawValue, $0.value) })
+        let snapshot = RestorableWindowState(
+            destination: navigator.destination,
+            backHistory: navigator.backHistory,
+            forwardHistory: navigator.forwardHistory,
+            lastEntryIDs: lastEntryIDs,
+            searchTexts: searchTexts
+        )
+        if let data = try? JSONEncoder().encode(snapshot) {
+            state.encode(data as NSData, forKey: Self.restorableStateKey)
+        }
+    }
+
+    func window(_ window: NSWindow, didDecodeRestorableState state: NSCoder) {
+        guard let data = state.decodeObject(of: NSData.self, forKey: Self.restorableStateKey) as Data?,
+              let snapshot = try? JSONDecoder().decode(RestorableWindowState.self, from: data) else {
+            return
+        }
+        restoredSearchTexts = Dictionary(uniqueKeysWithValues: snapshot.searchTexts.compactMap { key, value in
+            guard let module = Module(rawValue: key), !value.isEmpty else { return nil }
+            return (module, value)
+        })
+        let lastEntryIDs: [Module: Int] = Dictionary(uniqueKeysWithValues: snapshot.lastEntryIDs.compactMap { key, value in
+            guard let module = Module(rawValue: key) else { return nil }
+            return (module, value)
+        })
+        navigator.restore(
+            destination: snapshot.destination,
+            backHistory: snapshot.backHistory,
+            forwardHistory: snapshot.forwardHistory,
+            lastEntryIDs: lastEntryIDs
+        )
+        show(snapshot.destination.module)
+        if let savedSearch = restoredSearchTexts.removeValue(forKey: snapshot.destination.module),
+           let listState = currentController?.listState {
+            listState.searchText = savedSearch
+            searchItem?.searchField.stringValue = savedSearch
+        }
+    }
+
     // MARK: Modules
 
     private func handle(_ visit: ModuleVisit) {
@@ -123,8 +198,16 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     }
 
     private func show(_ module: Module) {
-        let controller = moduleControllers[module] ?? makeModuleController(for: module, navigator: navigator)
-        moduleControllers[module] = controller
+        let controller: ModuleController
+        if let existing = moduleControllers[module] {
+            controller = existing
+        } else {
+            controller = makeModuleController(for: module, navigator: navigator)
+            if let savedSearch = restoredSearchTexts.removeValue(forKey: module) {
+                controller.listState?.searchText = savedSearch
+            }
+            moduleControllers[module] = controller
+        }
         currentController = controller
 
         listContainer.show(controller.listViewController)
@@ -184,6 +267,59 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     /// Go ▸ Forward (⌘]).
     @objc func goForward(_ sender: Any?) {
         navigator.goForward()
+    }
+
+    /// Go ▸ Focus Sidebar (⌥⌘1).
+    @objc func focusSidebar(_ sender: Any?) {
+        if let sidebarItem = splitViewController.splitViewItems.first, sidebarItem.isCollapsed {
+            splitViewController.toggleSidebar(nil)
+        }
+        sidebarViewController.focus()
+    }
+
+    /// Go ▸ Focus List (⌥⌘2).
+    @objc func focusList(_ sender: Any?) {
+        guard let target = firstFocusableListView(in: listContainer.view) else { return }
+        window?.makeFirstResponder(target)
+        if let tableView = target as? NSTableView, tableView.selectedRowIndexes.isEmpty, tableView.numberOfRows > 0 {
+            tableView.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false)
+        }
+    }
+
+    /// Go ▸ Focus Detail (⌥⌘3).
+    @objc func focusDetail(_ sender: Any?) {
+        guard let target = firstFocusableDetailView(in: detailContainer.view) else { return }
+        window?.makeFirstResponder(target)
+    }
+
+    private func firstFocusableListView(in root: NSView) -> NSView? {
+        if let table = firstVisibleView(ofType: NSTableView.self, in: root) {
+            return table
+        }
+        return firstVisibleView(ofType: NSControl.self, in: root) { $0.isEnabled && $0.acceptsFirstResponder }
+    }
+
+    private func firstFocusableDetailView(in root: NSView) -> NSView? {
+        if let stack = firstVisibleView(ofType: DetailStackView.self, in: root) {
+            return stack
+        }
+        if let table = firstVisibleView(ofType: NSTableView.self, in: root) {
+            return table
+        }
+        return firstVisibleView(ofType: NSControl.self, in: root) { $0.isEnabled && $0.acceptsFirstResponder }
+    }
+
+    private func firstVisibleView<T: NSView>(ofType type: T.Type, in root: NSView, matching predicate: (T) -> Bool = { _ in true }) -> T? {
+        guard !root.isHidden else { return nil }
+        if let match = root as? T, predicate(match) {
+            return match
+        }
+        for subview in root.subviews {
+            if let found = firstVisibleView(ofType: type, in: subview, matching: predicate) {
+                return found
+            }
+        }
+        return nil
     }
 
     /// Edit ▸ Find ▸ Find… (⌘F) moves to the toolbar's search field.
@@ -247,6 +383,15 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     func controlTextDidChange(_ notification: Notification) {
         guard let searchField = notification.object as? NSSearchField else { return }
         currentController?.listState?.searchText = searchField.stringValue
+    }
+
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        guard control === searchItem?.searchField else { return false }
+        if commandSelector == #selector(NSResponder.moveDown(_:)) || commandSelector == #selector(NSResponder.insertNewline(_:)) {
+            focusList(nil)
+            return true
+        }
+        return false
     }
 
     // MARK: NSToolbarDelegate
@@ -324,4 +469,30 @@ private final class CurrentList {
 private nonisolated struct ModuleVisit: Equatable, Sendable {
     let module: Module
     let linkCount: Int
+}
+
+/// Encoded into each main window's restorable state so windows and tabs reopen with their
+/// module, selection, history, and search queries intact.
+private nonisolated struct RestorableWindowState: Codable, Sendable {
+    let destination: Destination
+    let backHistory: [Destination]
+    let forwardHistory: [Destination]
+    let lastEntryIDs: [String: Int]
+    let searchTexts: [String: String]
+}
+
+/// Recreates main windows (and their tab groups) during macOS window state restoration.
+@objc final class MainWindowRestoration: NSObject, NSWindowRestoration {
+    static func restoreWindow(
+        withIdentifier identifier: NSUserInterfaceItemIdentifier,
+        state: NSCoder,
+        completionHandler: @escaping (NSWindow?, (any Error)?) -> Void
+    ) {
+        guard let appDelegate = NSApp.delegate as? AppDelegate else {
+            completionHandler(nil, nil)
+            return
+        }
+        let controller = appDelegate.restoreMainWindow(withIdentifier: identifier)
+        completionHandler(controller.window, nil)
+    }
 }

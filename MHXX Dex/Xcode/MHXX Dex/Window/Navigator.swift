@@ -9,7 +9,7 @@ import Foundation
 import Observation
 
 /// What a window shows: a module, and the entry selected in it.
-nonisolated struct Destination: Hashable, Sendable {
+nonisolated struct Destination: Hashable, Codable, Sendable {
     var module: Module
     /// The selected entry's ID in the module's own table, such as `Itm_ID` for items.
     var entryID: Int?
@@ -46,6 +46,25 @@ final class Navigator {
     init(destination: Destination = Destination(module: .monster)) {
         self.destination = destination
         lastEntryIDs[destination.module] = destination.entryID
+    }
+
+    /// Each module's last selected entry ID, for window state restoration.
+    var savedLastEntryIDs: [Module: Int] {
+        lastEntryIDs
+    }
+
+    /// Restores a window's navigation state from state restoration without triggering cross-link
+    /// filter resets.
+    func restore(
+        destination: Destination,
+        backHistory: [Destination],
+        forwardHistory: [Destination],
+        lastEntryIDs: [Module: Int]
+    ) {
+        self.lastEntryIDs = lastEntryIDs
+        self.backHistory = Array(backHistory.suffix(Self.historyLimit))
+        self.forwardHistory = Array(forwardHistory.suffix(Self.historyLimit))
+        self.destination = destination
     }
 
     /// How many explicit cross-link navigations have targeted `module` in this window.

@@ -9,7 +9,7 @@ import AppKit
 
 /// A detail pane's scrolling column of views, such as a header, stats and titled sections,
 /// each as wide as the pane.
-final class DetailStackView: NSScrollView {
+final class DetailStackView: SwipeScrollView {
     private let stackView = NSStackView()
 
     init() {
@@ -56,6 +56,43 @@ final class DetailStackView: NSScrollView {
         // The top is above zero by the inset that keeps content clear of the toolbar.
         contentView.scroll(to: NSPoint(x: 0, y: -contentView.contentInsets.top))
         reflectScrolledClipView(contentView)
+    }
+
+    /// Scrolls to the bottom of the detail pane.
+    func scrollToBottom() {
+        guard let documentView else { return }
+        let maxY = max(-contentView.contentInsets.top, documentView.bounds.height - contentView.bounds.height)
+        contentView.scroll(to: NSPoint(x: 0, y: maxY))
+        reflectScrolledClipView(contentView)
+    }
+
+    private func scrollLine(by deltaY: CGFloat) {
+        guard let documentView else { return }
+        let minY = -contentView.contentInsets.top
+        let maxY = max(minY, documentView.bounds.height - contentView.bounds.height)
+        let targetY = min(max(contentView.bounds.origin.y + deltaY, minY), maxY)
+        contentView.scroll(to: NSPoint(x: 0, y: targetY))
+        reflectScrolledClipView(contentView)
+    }
+
+    override var acceptsFirstResponder: Bool { true }
+
+    override func keyDown(with event: NSEvent) {
+        switch event.keyCode {
+        case 126: scrollLine(by: -48) // Up
+        case 125: scrollLine(by: 48)  // Down
+        case 116: pageUp(nil)         // Page Up
+        case 121: pageDown(nil)       // Page Down
+        case 115: scrollToTop()       // Home
+        case 119: scrollToBottom()    // End
+        case 49:                      // Space / Shift+Space
+            if event.modifierFlags.contains(.shift) {
+                pageUp(nil)
+            } else {
+                pageDown(nil)
+            }
+        default: super.keyDown(with: event)
+        }
     }
 }
 

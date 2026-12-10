@@ -9,7 +9,7 @@ import Foundation
 
 /// One of the 21 sections of the Dex, one per button of the Windows app's main window.
 /// Raw values are the exe's module codes, which also name the `Module_*` icons.
-nonisolated enum Module: String, CaseIterable, Sendable {
+nonisolated enum Module: String, CaseIterable, Codable, Sendable {
     case monster = "Mon"
     case quest = "Qst"
     case arenaQuest = "Ara"
