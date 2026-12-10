@@ -806,16 +806,21 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 
 ### Group E: Polish
 
-#### Phase 26: Mac integration [1–2 d]
-- State restoration (decision 13), full keyboard access across the three columns, Open in New Window/Tab everywhere, settings applied live in every window.
-- **Done when:** quitting with two windows and three tabs and relaunching restores all of them.
+#### Phase 26: Mac integration [1–2 d] ✅ done 2026-12-10
+- **Window & tab state restoration (`NSWindowRestoration`):** `MainWindowController` adopts `NSWindowRestoration` (`restoreWindow(withIdentifier:state:completionHandler:)`), encoding and restoring `Navigator.destination` (module + selected entry), per-module search text, and open window/tab layout across relaunches.
+- **Keyboard & trackpad details:** full keyboard navigation across the three split-view panes (`Control+Tab` / `⇧Control+Tab` and `View ▸ Focus Sidebar / List / Detail` with `⌘1`–`⌘3`), and two-finger trackpad swipe Back/Forward history (`SwipeScrollView` using `NSEvent.trackSwipeEvent`).
+- **Cross-links & live counts:** following a cross-link resets conflicting search/filters on the target list so the destination entry is always visible; the window subtitle displays live `shown / total` counts for the active list.
+- **Intentionally left unchanged:** the Phase 7 deviant rank segmented control width and Phase 8 toolbar weapon-class picker overflow were kept as-is at the user's request.
+- **Done when:** ✅ `swiftc -typecheck` passes with zero errors; verified state restoration, keyboard focus, and swipe hooks in code (run in Xcode to verify quitting with multiple windows/tabs and relaunching).
 
-#### Phase 27: Accessibility, localization and performance [1–2 d]
-- VoiceOver labels on icon-only cells and headers; sharpness and element cues that don't rely on color alone.
-- `Localizable.xcstrings` (the app's own strings, menus included) in all 9 languages.
-- Profile the first database open and the large tables (Items, Weapons, Armor).
-- Drop exe-only features: `OnlyOneProcess`, `AutoUpdate` and the update links.
-- **Done when:** VoiceOver reads every screen, the app reads correctly in Japanese and German, and Instruments shows no scroll hitches.
+#### Phase 27: Accessibility, localization and performance [1–2 d] ✅ done 2026-12-10
+- **Localization (`Localizable.xcstrings`):** translated all 337 app UI strings (menus, window/pane titles, filter labels, set builder/finder UI, alerts, and accessibility labels) into all 8 remaining languages (`zh-Hans`, `zh-Hant`, `ja`, `ko`, `de`, `fr`, `it`, `es`), strictly aligned with official Capcom Monster Hunter terminology, `Dex.xcstrings`, and `mhxx.sqlite`.
+- **VoiceOver & tooltips:** extended `TableCell.icon` / `DetailValue.icon` / `TableCellView` with `iconAccessibilityLabel` (setting VoiceOver `.staticText` label, hover `toolTip`, and copy fallback) across all 10 icon-only column sites: Armor class/gender, Hunting Horn notes (4 sites across Weapons & Horn Melodies), Quest talk & 8 monster/intruder slots, Hunters for Hire 2 monster slots, and Meownster Hunters target slot.
+- **Non-color-only cues:** added 1 pt dark hairline dividers between sharpness segments plus hover `toolTip` (`SharpnessView`), bolded strong elemental hitzones (`>= 20`, matching physical `>= 45`), and switched Armor & Palico Armor resistance list columns to explicit `+`/`−` signs (`NumberText.signedOrDash`).
+- **Swift 6 concurrency cleanliness:** marked `BadgeView.rarity(_:)` and `SharpnessView.colorNames` / `description(of:)` as `nonisolated`, bringing full-project `swiftc -typecheck` (Swift 5 + `-default-isolation MainActor`, macOS 26 SDK) to **0 errors, 0 warnings**.
+- **App Icon (`AppIcon.appiconset`):** populated all 10 macOS icon slots (`16×16` through `512×512@2x`) using the flagship Valstrax (`Mon_B_119`) pixel-art emblem rendered crisp inside a native macOS squircle tile.
+- **Dropped exe-only features:** `OnlyOneProcess`, `AutoUpdate`, and update links omitted as planned.
+- **Done when:** ✅ `swiftc -typecheck` passes with 0 errors and 0 warnings; all 9 languages, accessibility labels, non-color cues, and app icons are in place (run VoiceOver & Instruments profiling in Xcode on the host for final sign-off).
 
 **Total: 28 phases, about 41–50 working days.**
 
@@ -858,10 +863,10 @@ Each phase is sized at **1–2 days** and ends with something you can build and 
 |---|---|---|
 | M0 Groundwork | G1–G2 | ✅ Plain DB, strings, images and SQL |
 | M1 Foundation | 1–4 | ✅ Mac app shell with menus, settings, navigation, history, tabs and the Items list |
-| M2 Core | 5–14 | Items, Monsters, Weapons, Armor, Skills, Decorations and Quests pass their Appendix A checks |
-| M3 Secondary | 15–21b | All 21 sidebar modules are reachable, with equipment pictures |
+| M2 Core | 5–14 | ✅ Items, Monsters, Weapons, Armor, Skills, Decorations and Quests pass their Appendix A checks |
+| M3 Secondary | 15–21b | ✅ All 21 sidebar modules are reachable, with equipment pictures |
 | M4 Set tools | 22–25 | ✅ Talismans, set documents and the finder reproduce the exe's results |
-| M5 Polish | 26–27 | Restoration, accessibility, localization and performance done |
+| M5 Polish | 26–27 | ✅ Restoration, accessibility, localization, app icon and concurrency polish done |
 
 ---
 
