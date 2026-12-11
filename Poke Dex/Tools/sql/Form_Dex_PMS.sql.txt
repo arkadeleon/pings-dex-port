@@ -1,0 +1,19 @@
+# TypeDef 13 (k) — Form_Dex_PMS
+
+## Method 0x060000ab
+  'SELECT PM_ID, A.PM_ID_Dex1 AS PM_ID_Dex1, PM_Name FROM (SELECT PM_ID, PM_ID_Dex1 FROM DB_PM_Basic) AS A, (SELECT PM_ID_Dex1, PM_Name_'
+  ' AS PM_Name FROM ID_PM_Name'
+  ' OR PM_ID_Dex1 = '
+  ' WHERE PM_Name_'
+  " LIKE '%"
+  " WHERE PM_Name_0 LIKE '%"
+  " OR PM_Name_1 LIKE '%"
+  " OR PM_Name_2 LIKE '%"
+  " OR PM_Name_3 LIKE '%"
+  " OR PM_Name_4 LIKE '%"
+  " OR PM_Name_5 LIKE '%"
+  " OR PM_Name_6 LIKE '%"
+  " OR PM_Name_7 LIKE '%"
+  " OR PM_Name_8 LIKE '%"
+  ') AS B WHERE A.PM_ID_Dex1 = B.PM_ID_Dex1 ORDER BY A.PM_ID_Dex1, PM_ID'
+

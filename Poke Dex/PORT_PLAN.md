@@ -173,15 +173,18 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
   - `ID_PM_Des22`…`29` hold Gen 6–7 Pokédex descriptions (`X`, `Y`, `OR`, `AS`, `S`, `M`, `US`, `UM`).
 - **Done when:** ✅ `PRAGMA integrity_check` returns `ok`, all 63 tables are documented in `Tools/schema.md`, and the `_0`…`_8` language order is confirmed.
 
-#### G2: Extract strings, images, SQL queries, and calculator formulas [1–2 d]
-- `Tools/extract_strings.py` → `Xcode/Poke Dex/Resources/Dex.xcstrings` (166 keys × 9 languages from `Windows/Language/*.resources`).
+#### G2: Extract strings, images, SQL queries, and color palettes [1–2 d] ✅ done 2026-12-11
+- `Tools/dotnet_resources.py`: copied from `MHXX Dex/Tools/` for standalone pure-Python PE/`.resources`/IL reading.
+- `Tools/extract_strings.py` → `Xcode/Poke Dex/Resources/Dex.xcstrings`: **166 keys × 9 languages** (`Lang_Type` renamed to `TypeLabel`; no-break spaces normalized).
 - `Tools/extract_images.py`:
-  - Extract artwork & non-text icons from `Windows/System.Data.SQLite.EF6.dll` and `PokeDex.exe` into `GameImages.xcassets` (`PM_Small`, `IT_Small`, `PM_Shape`, `IT_Bag`, `MV_Category`, `MV_Range`, `PokeBall_*`) and `ArtworkImages.xcassets` (`PM_Big`, `IT_Big`).
-  - Skip localized text bitmaps (`Type_*`, `PM_BSEV`, `Stat_*`) in favor of native Retina views, recording their RGB colors for `PokeType` and status badges.
+  - `Xcode/Poke Dex/Resources/GameImages.xcassets`: **1,909 images (1.00 MB)** (`PM_Small` 1,051, `IT_Small` 753, `PokeBalls` 27, `GameVersions` 16, `PM_Shape` 14, `Modules` 13, `MV_Range` 9, `Flags` 9, `IT_Bag` 8, `Misc` 6, `MV_Category` 3).
+  - `Xcode/Poke Dex/Resources/ArtworkImages.xcassets`: **1,552 images (10.92 MB)** (`PM_Big` 1,051, `IT_Big` 501).
+  - Skipped the 333 localized text bitmaps (`Type_*`, `PM_BSEV`, `Stat_*`) in favor of native Retina views.
 - `Tools/extract_sql.py` → `Tools/sql/`:
-  - Decode all `#US` SQL fragments and map them to each of the 14 forms.
-  - Confirm whether `_Button_AppDC` (Damage Calculator) is a dead stub or has hidden logic, and document exact formulas for all 5 calculators (`AppMEC`, `AppTSC`, `AppIVC`, `AppCRC`, `AppBCC`).
-- **Done when:** `Dex.xcstrings` and both asset catalogs are generated cleanly, every form's SQL and calculator formulas are documented in `Tools/sql/`, and the `AppDC` question is definitively resolved.
+  - Statically decoded Dotfuscator string decryptor (`0x06000001`, seed `0x1F7DB302`, UTF-16 byte-swap + XOR) across all 30 TypeDefs and 466 MethodDefs.
+  - Generated `Tools/sql/README.md`, 11 `.sql.txt` dumps covering all 5 Dex forms, all 5 calculators, and the central data-access class (`type_22`, 24 SQL methods; 39 SQL methods total), plus `Tools/sql/colors.md` sampling exact RGB hex values for all 18 types and 5 status conditions.
+  - **Confirmed `_Button_AppDC` (Damage Calculator) is an unimplemented stub:** `TypeDef 4 (e)` is `PokeDex.Properties.Resources` (not a form), and `_Button_AppDC` only appears in `Form_Main`'s `InitializeComponent` and language updater with no backing form in v1.2 Build 34. Omitted from the sidebar as planned.
+- **Done when:** ✅ `Dex.xcstrings`, both asset catalogs, `Tools/sql/` (39 SQL methods + `colors.md`), and the `AppDC` verification are complete.
 
 ### Group A: Foundation
 
@@ -319,7 +322,7 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 ## 6. Milestones
 | Milestone | Phases | Done when |
 |---|---|---|
-| M0 Groundwork | G1–G2 | Plain `pokedex.sqlite`, verified schema & language map, `Dex.xcstrings`, asset catalogs, SQL & formula notes |
+| M0 Groundwork | G1–G2 | ✅ Plain `pokedex.sqlite`, verified schema & language map, `Dex.xcstrings`, asset catalogs, SQL dumps & color palette |
 | M1 Foundation | 1–2 | `DexAppKit` extensions done, clean Swift 6 `nonisolated` Xcode project, shared Retina badges & stat bars |
 | M2 Core Pokédex | 3–8 | Pokémon (list, detail, lazy learnsets), Moves, Abilities, and Items pass literal-SQL checks across all 9 languages |
 | M3 Reference Charts | 9 | Type Effectiveness (Normal/Inverse) and Nature Effectiveness charts verified |

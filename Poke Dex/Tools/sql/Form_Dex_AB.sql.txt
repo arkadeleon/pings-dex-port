@@ -1,0 +1,27 @@
+# TypeDef 16 (d) — Form_Dex_AB
+
+## Method 0x060000d0
+  'SELECT A.AB_ID AS AB_ID, AB_Name, Gen_ID, A.AB_Trigger_ID AS Trigger_ID, Trigger_Name, A.AB_Target_ID AS Target_ID, Target_Name, A.AB_EffectOn_ID AS EffectOn_ID, EffectOn_Name FROM (SELECT * FROM DB_AB_Basic WHERE AB_ID <> -1'
+  " AND ( AB_Name_0 LIKE '%"
+  " OR AB_Name_1 LIKE '%"
+  " OR AB_Name_2 LIKE '%"
+  " OR AB_Name_3 LIKE '%"
+  " OR AB_Name_4 LIKE '%"
+  " OR AB_Name_5 LIKE '%"
+  " OR AB_Name_6 LIKE '%"
+  " OR AB_Name_7 LIKE '%"
+  " OR AB_Name_8 LIKE '%"
+  ') AS A, (SELECT AB_ID, AB_Name_'
+  ' AS AB_Name FROM ID_AB_Name WHERE AB_ID <> -1'
+  ' AND AB_Trigger_ID = '
+  ' AND ( AB_Name_'
+  " LIKE '%"
+  ' AND AB_EffectOn_ID = '
+  ' OR AB_ID = '
+  ' AND AB_Target_ID = '
+  ' AND Gen_ID '
+  ') AS B, (SELECT AB_Trigger_ID, AB_Trigger_'
+  ' AS Trigger_Name FROM ID_AB_Trigger) AS D, (SELECT AB_Target_ID, AB_Target_'
+  ' AS Target_Name FROM ID_AB_Target) AS E, (SELECT AB_EffectOn_ID, AB_EffectOn_'
+  ' AS EffectOn_Name FROM ID_AB_EffectOn) AS F WHERE A.AB_ID = B.AB_ID AND A.AB_Trigger_ID = D.AB_Trigger_ID AND A.AB_Target_ID = E.AB_Target_ID AND A.AB_EffectOn_ID = F.AB_EffectOn_ID ORDER BY A.AB_ID'
+

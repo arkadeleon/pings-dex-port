@@ -1,0 +1,51 @@
+# TypeDef 9 (n) — Form_Dex_IT
+
+## Method 0x06000065
+  'SELECT A.IT_ID AS IT_ID, IT_Name, IT_Bag_ID, IT_IsInGen1, IT_IsInGen1_Text, IT_IsInGen2, IT_IsInGen2_Text, IT_IsInGen3, IT_IsInGen3_Text, IT_IsInGen4, IT_IsInGen4_Text, IT_IsInGen5, IT_IsInGen5_Text, IT_IsInGen6, IT_IsInGen6_Text, IT_IsInGen7, IT_IsInGen7_Text, IT_IsInBattle, IsInBattle_Text, IT_IsOutBattle, IsOutBattle_Text, IT_IsOneTime, IsOneTime_Text, IT_IsHeldEffect, IsHeldEffect_Text, IT_IsEvolveRelated, IsEvolveRelated_Text FROM (SELECT * FROM DB_IT_Basic WHERE IT_IsValid = 1'
+  ' AND IT_Bag_ID <> 5'
+  ' AND IT_Bag_ID <> 1'
+  ' AND IT_Bag_ID <> 8'
+  ' AND ( IT_Name_'
+  " LIKE '%"
+  ' AND IT_IsInGen6 = '
+  ' AND IT_IsOneTime = '
+  ' AND IT_IsInGen1 = '
+  ' AND IT_IsInGen5 = '
+  ' AND IT_IsInGen4 = '
+  ' AND IT_IsInGen7 = '
+  " AND ( IT_Name_0 LIKE '%"
+  " OR IT_Name_1 LIKE '%"
+  " OR IT_Name_2 LIKE '%"
+  " OR IT_Name_3 LIKE '%"
+  " OR IT_Name_4 LIKE '%"
+  " OR IT_Name_5 LIKE '%"
+  " OR IT_Name_6 LIKE '%"
+  " OR IT_Name_7 LIKE '%"
+  " OR IT_Name_8 LIKE '%"
+  ' AND IT_IsOutBattle = '
+  ' AND IT_IsInBattle = '
+  ' AND IT_IsEvolveRelated = '
+  ' AND IT_IsHeldEffect = '
+  ' AND IT_Bag_ID <> 7'
+  ' AND IT_IsInGen2 = '
+  ' OR IT_ID = '
+  ' AND IT_IsInGen3 = '
+  ' AND IT_Bag_ID <> 6'
+  ' AND IT_Bag_ID <> 2'
+  ' AND IT_Bag_ID <> 3'
+  ' ) AS A, (SELECT IT_ID, IT_Name_'
+  ' AS IT_Name FROM ID_IT_Name WHERE IT_ID <> 0'
+  ') AS B, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IT_IsInGen1_Text FROM ID_ID_Flag) AS C, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IT_IsInGen2_Text FROM ID_ID_Flag) AS D, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IT_IsInGen3_Text FROM ID_ID_Flag) AS E, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IT_IsInGen4_Text FROM ID_ID_Flag) AS F, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IT_IsInGen5_Text FROM ID_ID_Flag) AS G, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IT_IsInGen6_Text FROM ID_ID_Flag) AS H, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IT_IsInGen7_Text FROM ID_ID_Flag) AS I, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IsInBattle_Text FROM ID_ID_Flag) AS J, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IsOutBattle_Text FROM ID_ID_Flag) AS K, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IsOneTime_Text FROM ID_ID_Flag) AS L, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IsHeldEffect_Text FROM ID_ID_Flag) AS M, (SELECT ID_Flag_ID, ID_Flag_'
+  ' AS IsEvolveRelated_Text FROM ID_ID_Flag) AS N WHERE A.IT_ID = B.IT_ID AND A.IT_IsInGen1 = C.ID_Flag_ID AND A.IT_IsInGen2 = D.ID_Flag_ID AND A.IT_IsInGen3 = E.ID_Flag_ID AND A.IT_IsInGen4 = F.ID_Flag_ID AND A.IT_IsInGen5 = G.ID_Flag_ID AND A.IT_IsInGen6 = H.ID_Flag_ID AND A.IT_IsInGen7 = I.ID_Flag_ID AND A.IT_IsInBattle = J.ID_Flag_ID AND A.IT_IsOutBattle = K.ID_Flag_ID AND A.IT_IsOneTime = L.ID_Flag_ID AND A.IT_IsHeldEffect = M.ID_Flag_ID AND A.IT_IsEvolveRelated = N.ID_Flag_ID ORDER BY A.IT_ID'
+

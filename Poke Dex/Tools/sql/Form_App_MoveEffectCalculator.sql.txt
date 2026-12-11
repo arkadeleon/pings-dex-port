@@ -1,0 +1,9 @@
+# TypeDef 14 (j) — Form_App_MoveEffectCalculator
+
+## Method 0x060000c0
+  ' AND PM_AdvVSType'
+  'SELECT A.PM_ID AS PM_ID, A.PM_ID_Dex1 AS PM_ID_Dex1, PM_Name, Type1_ID, Type2_ID, AB_ID, Ability FROM (SELECT PM_ID, PM_ID_Dex1, Type1_ID, Type2_ID FROM DB_PM_Basic) AS A, (SELECT PM_ID_Dex1, PM_Name_'
+  ' AS PM_Name FROM ID_PM_Name) AS B, (SELECT PM_ID, Ability_ID FROM DB_PM_AdvVSType WHERE PM_ID>0'
+  ') AS C, (SELECT AB_ID, AB_Name_'
+  ' AS Ability FROM ID_AB_Name) AS D WHERE A.PM_ID_Dex1 = B.PM_ID_Dex1 AND C.Ability_ID = D.AB_ID AND A.PM_ID = C.PM_ID ORDER BY A.PM_ID_Dex1, A.PM_ID'
+

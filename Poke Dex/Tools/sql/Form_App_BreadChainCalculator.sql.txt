@@ -1,0 +1,29 @@
+# TypeDef 17 (g) — Form_App_BreadChainCalculator
+
+## Method 0x060000e6
+  'SELECT A.PM_ID AS PM_ID, B.PM_ID_Dex1 AS PM_ID_Dex1, PM_Name, PM_EggGroup1, PM_EggGroup2, LV_Name FROM (SELECT PM_ID, LV_ID FROM DB_PM_MV'
+  ' WHERE MV_ID = '
+  ') AS A, (SELECT PM_ID_Dex1, PM_Name_'
+  ' AS PM_Name FROM ID_PM_Name) AS B, (SELECT PM_ID, PM_ID_Dex1, PM_EggGroup1_ID, PM_EggGroup2_ID FROM DB_PM_Basic WHERE PM_GenderRatio_ID <> 1 AND PM_GenderRatio_ID <> 8'
+  ' ) AS C, (SELECT LV_ID, LV_Name_'
+  ' AS LV_Name FROM ID_LV_Name) AS D, (SELECT PM_EggGroup_ID, PM_EggGroup_'
+  ' AS PM_EggGroup1 FROM ID_PM_EggGroup) AS E, (SELECT PM_EggGroup_ID, PM_EggGroup_'
+  ' AS PM_EggGroup2 FROM ID_PM_EggGroup) AS F WHERE A.PM_ID = C.PM_ID AND B.PM_ID_Dex1 = C.PM_ID_Dex1 AND A.LV_ID = D.LV_ID AND C.PM_EggGroup1_ID = E.PM_EggGroup_ID AND C.PM_EggGroup2_ID = F.PM_EggGroup_ID ORDER BY B.PM_ID_Dex1, A.PM_ID'
+
+## Method 0x060000e7
+  'SELECT PM_ID, A.PM_ID_Dex1 AS PM_ID_Dex1, PM_Name FROM (SELECT PM_ID, PM_ID_Dex1 FROM DB_PM_Basic) AS A, (SELECT PM_ID_Dex1, PM_Name_'
+  ' AS PM_Name FROM ID_PM_Name'
+  ' OR A.PM_ID_Dex1 = '
+  ' WHERE PM_Name_'
+  " LIKE '%"
+  " WHERE ( PM_Name_0 LIKE '%"
+  " OR PM_Name_1 LIKE '%"
+  " OR PM_Name_2 LIKE '%"
+  " OR PM_Name_3 LIKE '%"
+  " OR PM_Name_4 LIKE '%"
+  " OR PM_Name_5 LIKE '%"
+  " OR PM_Name_6 LIKE '%"
+  " OR PM_Name_7 LIKE '%"
+  " OR PM_Name_8 LIKE '%"
+  ') AS B WHERE A.PM_ID_Dex1 = B.PM_ID_Dex1 ORDER BY A.PM_ID_Dex1, PM_ID'
+

@@ -1,0 +1,151 @@
+# TypeDef 7 (i) — Form_Dex_PM
+
+## Method 0x06000038
+  'SELECT A.MV_ID AS MV_ID, MV_Name, Type_ID, MV_Category_ID, MV_Power, MV_Accuracy, MV_PP, MV_Range_ID, MV_Priority FROM (SELECT MV_ID, Type_ID, MV_Category_ID, MV_Power, MV_Accuracy, MV_PP, MV_Range_ID, MV_Priority FROM DB_MV_Basic) AS A, (SELECT MV_ID, MV_Name_'
+  ' AS MV_Name FROM ID_MV_Name'
+  ' OR MV_ID = '
+  ' WHERE ( MV_Name_'
+  " LIKE '%"
+  " WHERE ( MV_Name_0 LIKE '%"
+  " OR MV_Name_1 LIKE '%"
+  " OR MV_Name_2 LIKE '%"
+  " OR MV_Name_3 LIKE '%"
+  " OR MV_Name_4 LIKE '%"
+  " OR MV_Name_5 LIKE '%"
+  " OR MV_Name_6 LIKE '%"
+  " OR MV_Name_7 LIKE '%"
+  " OR MV_Name_8 LIKE '%"
+  ') AS B WHERE A.MV_ID = B.MV_ID ORDER BY A.MV_ID'
+
+## Method 0x06000039
+  ' AND BS_SPATK '
+  ' AND PM_Shape_ID <> 8'
+  ' AND PM_Exp '
+  ' AND BS_DEF '
+  ' AND (Type1_ID = 1 OR Type2_ID = 1)'
+  ' OR PM_ID_Dex1 = '
+  ' AND PM_GenderRatio_ID = '
+  ' AND (PM_ID <> -1'
+  ' ) AS I, (SELECT ID_Color_ID, ID_Color_'
+  ' AS PM_Color FROM ID_ID_Color) AS J, (SELECT PM_Forme_ID, PM_Forme_'
+  ' AS PM_Forme FROM ID_PM_Forme) AS L, (SELECT PM_ID, PM_EvoStage_ID, PM_EvoType_ID FROM DB_PM_Evo WHERE PM_ID <> 0'
+  ' AND EV_SPATK '
+  ' AND (Type1_ID = 13 OR Type2_ID = 13)'
+  ' AND (Type1_ID = 5 OR Type2_ID = 5)'
+  ' AND (Type1_ID = 2 OR Type2_ID = 2)'
+  ' AND PM_Shape_ID <> 1'
+  ' WHERE PM_Name_'
+  " LIKE '%"
+  ' AND PM_Color_ID = '
+  ' AND (PM_EvoStage_Max <> 1 AND PM_EvoStage_ID <> PM_EvoStage_Max)'
+  ' AND (Type1_ID = 3 OR Type2_ID = 3)'
+  ' AND EV_DEF '
+  ' AND EV_TTL '
+  ' AND EV_HP '
+  ') AS A, (SELECT PM_ID_Dex1, PM_Name_'
+  ' AS PM_Name FROM ID_PM_Name'
+  ' AND ( PM_EggGroup1_ID = '
+  ' OR PM_EggGroup2_ID = '
+  ' AND BS_TTL '
+  ' AND (Type1_ID = 15 OR Type2_ID = 15)'
+  ' AND (Type1_ID = 16 OR Type2_ID = 16)'
+  ' AND PM_Shape_ID <> 6'
+  ' AND (PM_EvoStage_Max = 1 OR PM_EvoStage_ID = PM_EvoStage_Max)'
+  ' AND PM_Shape_ID <> 11'
+  ' AND PM_Exp100 '
+  ' AND ( PM_EggGroup1_ID = '
+  ' OR PM_EggGroup2_ID = '
+  ' AND (Type1_ID = 11 OR Type2_ID = 11)'
+  ' AND (Type1_ID = 10 OR Type2_ID = 10)'
+  'SELECT A.PM_ID AS PM_ID, A.PM_ID_Dex1 AS PM_ID_Dex1, PM_ID_Gen, PM_Name, PM_Forme, PM_Des22, PM_Des23, PM_Des24, PM_Des25, PM_Des26, PM_Des27, PM_Des28, PM_Des29, Type1_ID, Type2_ID, Ability1, Ability2, AbilityH, PM_EggGroup1, PM_EggGroup2, PM_GenderRatio, PM_Species, PM_Color, PM_Shape_ID, PM_CatchRate, PM_HatchCycle, PM_BaseTameness, PM_Exp, PM_Exp100, PM_Height, PM_Weight, PM_EvoStage, PM_EvoType, BS_HP, BS_ATK, BS_DEF, BS_SPATK, BS_SPDEF, BS_SPD, BS_TTL, EV_HP, EV_ATK, EV_DEF, EV_SPATK, EV_SPDEF, EV_SPD, EV_TTL FROM (SELECT PM_ID, PM_ID_Dex1, PM_ID_Dex'
+  ' AS PM_ID_Gen, PM_Forme_ID, PM_Des_ID22, PM_Des_ID26, PM_Des_ID28, Type1_ID, Type2_ID, Ability1_ID, Ability2_ID, AbilityH_ID, PM_EggGroup1_ID, PM_EggGroup2_ID, PM_GenderRatio_ID, PM_Species_ID, PM_Color_ID, PM_Shape_ID, PM_CatchRate, PM_HatchCycle, PM_BaseTameness, PM_Exp, PM_Exp100, PM_Height_'
+  ' AS PM_Weight, BS_HP, BS_ATK, BS_DEF, BS_SPATK, BS_SPDEF, BS_SPD, BS_TTL, EV_HP, EV_ATK, EV_DEF, EV_SPATK, EV_SPDEF, EV_SPD, EV_TTL FROM DB_PM_Basic WHERE PM_ID_Dex'
+  ' AND PM_ID_Dex'
+  ' AND PM_Shape_ID <> 10'
+  ' AND (Type1_ID = 17 OR Type2_ID = 17)'
+  ' AND (Type1_ID = 9 OR Type2_ID = 9)'
+  ' AND BS_HP'
+  ' AND (Type1_ID = 7 OR Type2_ID = 7)'
+  " WHERE ( PM_Name_0 LIKE '%"
+  " OR PM_Name_1 LIKE '%"
+  " OR PM_Name_2 LIKE '%"
+  " OR PM_Name_3 LIKE '%"
+  " OR PM_Name_4 LIKE '%"
+  " OR PM_Name_5 LIKE '%"
+  " OR PM_Name_6 LIKE '%"
+  " OR PM_Name_7 LIKE '%"
+  " OR PM_Name_8 LIKE '%"
+  ' AND BS_SPD '
+  ' AND PM_Shape_ID <> 14'
+  ' AND BS_SPDEF '
+  ' AND EV_ATK '
+  ' AND (PM_Forme_ID <> -1 AND PM_Forme_ID <> 96 AND PM_Forme_ID <> 97 AND PM_Forme_ID <> 98 AND PM_Forme_ID <> 186)'
+  ' AND (Type1_ID = 4 OR Type2_ID = 4)'
+  ' AND BS_ATK '
+  ') AS M, (SELECT PM_EvoStage_ID, PM_EvoStage_'
+  ' AS PM_EvoStage FROM ID_PM_EvoStage) AS N, (SELECT PM_EvoType_ID, PM_EvoType_'
+  ' AS PM_EvoType FROM ID_PM_EvoType) AS O, (SELECT PM_Des_ID, PM_Des_'
+  ' AS PM_Des22 FROM ID_PM_Des22) AS P, (SELECT PM_Des_ID, PM_Des_'
+  ' AS PM_Des23 FROM ID_PM_Des23) AS Q, (SELECT PM_Des_ID, PM_Des_'
+  ' AS PM_Des24 FROM ID_PM_Des24) AS R, (SELECT PM_Des_ID, PM_Des_'
+  ' AS PM_Des25 FROM ID_PM_Des25) AS S, (SELECT PM_Des_ID, PM_Des_'
+  ' AS PM_Des26 FROM ID_PM_Des26) AS T, (SELECT PM_Des_ID, PM_Des_'
+  ' AS PM_Des27 FROM ID_PM_Des27) AS U, (SELECT PM_Des_ID, PM_Des_'
+  ' AS PM_Des28 FROM ID_PM_Des28) AS V, (SELECT PM_Des_ID, PM_Des_'
+  ' AS PM_Des29 FROM ID_PM_Des29) AS W'
+  ' AND PM_Shape_ID <> 4'
+  ' AND (Type1_ID = 12 OR Type2_ID = 12)'
+  ' AND A.PM_ID = V.PM_ID'
+  ' AND (Type1_ID = 18 OR Type2_ID = 18)'
+  ' AND (PM_Forme_ID = 186)'
+  ' AND PM_Weight_'
+  ' AND ( Ability1_ID = '
+  ' OR Ability2_ID = '
+  ' OR AbilityH_ID = '
+  ' AND PM_Species_'
+  ' AND PM_Shape_ID <> 13'
+  ' AND PM_Shape_ID <> 5'
+  ' AND PM_EvoType_ID = '
+  ' AND PM_Shape_ID <> 2'
+  ') GROUP BY PM_ID HAVING COUNT(PM_ID) = '
+  ' AND (Type1_ID = 6 OR Type2_ID = 6)'
+  ' AND PM_HatchCycle '
+  ' AND PM_Shape_ID <> 12'
+  ', (SELECT PM_ID FROM (SELECT DISTINCT PM_ID, MV_ID FROM DB_PM_MV'
+  ' WHERE MV_ID = 0'
+  ' OR MV_ID = '
+  ' AND (Type1_ID = 8 OR Type2_ID = 8)'
+  ' AND EV_SPDEF '
+  ' AND PM_CatchRate '
+  ' AND PM_Height_'
+  ' AND PM_Shape_ID <> 3'
+  ') AS B, (SELECT AB_ID, AB_Name_'
+  ' AS Ability1 FROM ID_AB_Name) AS C, (SELECT AB_ID, AB_Name_'
+  ' AS Ability2 FROM ID_AB_Name) AS D, (SELECT AB_ID, AB_Name_'
+  ' AS AbilityH FROM ID_AB_Name) AS E, (SELECT PM_EggGroup_ID, PM_EggGroup_'
+  ' AS PM_EggGroup1 FROM ID_PM_EggGroup) AS F, (SELECT PM_EggGroup_ID, PM_EggGroup_'
+  ' AS PM_EggGroup2 FROM ID_PM_EggGroup) AS G, (SELECT PM_GenderRatio_ID, PM_GenderRatio_'
+  ' AS PM_GenderRatio FROM ID_PM_GenderRatio) AS H, (SELECT PM_Species_ID, PM_Species_'
+  ' AS PM_Species FROM ID_PM_Species WHERE PM_Species_ID <> -1'
+  ' AND PM_Forme_ID = -1'
+  ' AND PM_BaseTameness '
+  ' AND (PM_Forme_ID = 96 OR PM_Forme_ID = 97 OR PM_Forme_ID = 98)'
+  ' AND PM_Shape_ID <> 7'
+  ' WHERE A.PM_ID_Dex1 = B.PM_ID_Dex1 AND A.Ability1_ID = C.AB_ID AND A.Ability2_ID = D.AB_ID AND A.AbilityH_ID = E.AB_ID AND A.PM_EggGroup1_ID = F.PM_EggGroup_ID AND A.PM_EggGroup2_ID = G.PM_EggGroup_ID AND A.PM_GenderRatio_ID = H.PM_GenderRatio_ID AND A.PM_Species_ID = I.PM_Species_ID AND A.PM_Color_ID = J.ID_Color_ID AND A.PM_Forme_ID = L.PM_Forme_ID AND A.PM_ID = M.PM_ID AND M.PM_EvoStage_ID = N.PM_EvoStage_ID AND M.PM_EvoType_ID = O.PM_EvoType_ID AND A.PM_Des_ID22 = P.PM_Des_ID AND A.PM_Des_ID22 = Q.PM_Des_ID AND A.PM_Des_ID22 = R.PM_Des_ID AND A.PM_Des_ID22 = S.PM_Des_ID AND A.PM_Des_ID26 = T.PM_Des_ID AND A.PM_Des_ID26 = U.PM_Des_ID AND A.PM_Des_ID28 = V.PM_Des_ID AND A.PM_Des_ID28 = W.PM_Des_ID'
+  ' AND (Type1_ID = 14 OR Type2_ID = 14)'
+  ' AND EV_SPD '
+  ' AND PM_Shape_ID <> 9'
+  ' ORDER BY A.PM_ID_Gen, A.PM_ID'
+
+## Method 0x06000052
+  'SELECT A.MV_ID AS MV_ID, MV_Name, Type_ID, MV_Category_ID, MV_Power, MV_Accuracy, MV_PP, MV_Range_ID, MV_Priority FROM (SELECT MV_ID, Type_ID, MV_Category_ID, MV_Power, MV_Accuracy, MV_PP, MV_Range_ID, MV_Priority FROM DB_MV_Basic) AS A, (SELECT MV_ID, MV_Name_'
+  ' AS MV_Name FROM ID_MV_Name WHERE MV_ID = 0'
+  ') AS B WHERE A.MV_ID = B.MV_ID ORDER BY A.MV_ID'
+  ' OR MV_ID = '
+
+## Method 0x06000053
+  ') AS B WHERE A.MV_ID = B.MV_ID ORDER BY A.MV_ID'
+  'SELECT A.MV_ID AS MV_ID, MV_Name, Type_ID, MV_Category_ID, MV_Power, MV_Accuracy, MV_PP, MV_Range_ID, MV_Priority FROM (SELECT MV_ID, Type_ID, MV_Category_ID, MV_Power, MV_Accuracy, MV_PP, MV_Range_ID, MV_Priority FROM DB_MV_Basic) AS A, (SELECT MV_ID, MV_Name_'
+  ' AS MV_Name FROM ID_MV_Name WHERE MV_ID = 0'
+  ' OR MV_ID = '
+

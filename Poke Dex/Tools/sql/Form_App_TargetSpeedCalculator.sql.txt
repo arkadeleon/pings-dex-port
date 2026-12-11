@@ -1,0 +1,7 @@
+# TypeDef 12 (b) — Form_App_TargetSpeedCalculator
+
+## Method 0x06000093
+  'SELECT A.PM_ID AS PM_ID, A.PM_ID_Dex1 AS PM_ID_Dex1, PM_Name, Type1_ID, Type2_ID, BS_SPD FROM (SELECT PM_ID, PM_ID_Dex1, Type1_ID, Type2_ID, BS_SPD FROM DB_PM_Basic WHERE BS_SPD >= '
+  ') AS A, (SELECT PM_ID_Dex1, PM_Name_'
+  ' AS PM_Name FROM ID_PM_Name) AS B WHERE A.PM_ID_Dex1 = B.PM_ID_Dex1 ORDER BY A.PM_ID_Dex1, A.PM_ID'
+
