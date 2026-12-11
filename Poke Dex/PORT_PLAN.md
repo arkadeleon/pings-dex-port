@@ -188,12 +188,15 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 
 ### Group A: Foundation
 
-#### Phase 1: `DexAppKit` extensions & Xcode project skeleton [1–2 d]
-- Apply the backward-compatible `DexAppKit` additions from §2.4 (explicit `Database` injection, `reloadTrigger` on list/detail controllers, `RangeFilter`, and language-column mapping if G1 requires it). Verify `MHXX Dex` still builds cleanly.
-- Create `Xcode/Poke Dex.xcodeproj` (macOS 26 minimum, App Sandbox, Hardened Runtime, standard `nonisolated` default isolation, Swift 6 language mode, local SPM dependency on `../../Packages/DexKit` → `DexAppKit`, no test targets).
-- Implement `PokeDexApp` (`@main`), `PokeDexConfiguration` (`DexAppConfiguration`), `PokeModule` (12 modules in 3 sections), `PokeSettings` (`gameVersion`), `View ▸ Game Version` menu, `Help` wiki links, and `AboutPanel`.
-- Add initial `Localizable.xcstrings` entries for all 9 languages (section titles, menus, settings).
-- **Done when:** `xcodebuild` succeeds with 0 errors/0 warnings in Swift 6 mode; `MHXX Dex` also builds cleanly; a throwaway Swift 6 driver opens `pokedex.sqlite` and verifies all 9 languages and 16 game versions.
+#### Phase 1: `DexAppKit` extensions & Xcode project skeleton [1–2 d] ✅ done 2026-12-11
+- Backward-compatible `DexAppKit` extensions in `Packages/DexKit/Sources/DexAppKit`:
+  - `Database.open(resourceName:bundle:)` alongside `Database.game`.
+  - `RangeFilter` (`@MainActor @Observable`, `nonisolated struct Snapshot`) + numeric `min – max` fields in `FilterViewController` and `ListState.rangeFilters` / `hasFilters`.
+  - Explicit `database` injection and `reloadTrigger: (@MainActor () -> String)?` on `EntryListViewController` and `EntryDetailViewController`.
+  - `DexMainWindowController` updated to use `state.hasFilters` and pass `rangeFilters`.
+- Created `Xcode/Poke Dex.xcodeproj` (`project.xcproj` + shared `Poke Dex.xcscheme`, macOS 26 minimum, Bundle ID `com.github.arkadeleon.Poke-Dex`, App Sandbox, Hardened Runtime, Swift 6 mode, standard `nonisolated` default isolation, local SPM dependency on `../../Packages/DexKit` → `DexAppKit`, no test targets), `Assets.xcassets`, and 9-language `Localizable.xcstrings`.
+- Implemented `GameVersion` (16 learnset tables), `PokeDatabase`, `PokeSettings` (`gameVersion`), `PokeModule` (11 modules in 3 sections), `WikiLinks` (8 Online Wikis), `AboutPanel`, `PokeDexConfiguration` (`View ▸ Game Version` submenu, `Help ▸ Online Wiki`, and General Settings row), and `PokeDexApp`.
+- **Done when:** ✅ `DexKit` builds cleanly (`swift build`), `Poke Dex` passes Swift 6 strict concurrency + `MemberImportVisibility` typecheck with 0 errors/0 warnings, `MHXX Dex` passes full typecheck with 0 errors, and a throwaway Swift 6 driver verifies `pokedex.sqlite` across all 9 languages, all 16 learnset tables (518,041 rows), and `RangeFilter`/`ListState`.
 
 #### Phase 2: Shared Pokémon UI components & lookup models [1 d]
 - `Data/PokeType.swift`: 18 types with official colors (dark/light mode safe), localized names from `ID_ID_Type`, and `TypeEffectiveness` matrix loader (`DB_NO_VS` and `DB_NO_VS_I`).

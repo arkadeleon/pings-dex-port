@@ -49,6 +49,8 @@ public final class EntryListViewController<Row>: NSViewController {
     private let navigator: DexNavigator
     private let state: ListState
     private let settings: DexSettings
+    private let database: Result<Database, DatabaseError>
+    private let reloadTrigger: (@MainActor () -> String)?
     private var table: ListTable<Row> { configuration.table }
     private var moduleID: DexModuleID { configuration.moduleID }
     private let emptyState = EmptyStateView()
@@ -57,11 +59,20 @@ public final class EntryListViewController<Row>: NSViewController {
     private var loadTask: Task<Void, Never>?
     private var loadError: (any Error)?
 
-    public init(_ configuration: Configuration, navigator: DexNavigator, state: ListState, settings: DexSettings = .shared) {
+    public init(
+        _ configuration: Configuration,
+        navigator: DexNavigator,
+        state: ListState,
+        settings: DexSettings = .shared,
+        database: Result<Database, DatabaseError> = Database.game,
+        reloadTrigger: (@MainActor () -> String)? = nil
+    ) {
         self.configuration = configuration
         self.navigator = navigator
         self.state = state
         self.settings = settings
+        self.database = database
+        self.reloadTrigger = reloadTrigger
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -97,11 +108,17 @@ public final class EntryListViewController<Row>: NSViewController {
     public override func viewWillAppear() {
         super.viewWillAppear()
         observationTasks = [
-            observeChanges({ [settings] in settings.gameLanguage }) { [weak self] language in
-                self?.load(language)
+            observeChanges({ [settings, reloadTrigger] in
+                ListReloadKey(language: settings.gameLanguage, extra: reloadTrigger?())
+            }) { [weak self] key in
+                self?.load(key.language)
             },
             observeChanges({ [state] in
-                ListQuery(searchText: state.searchText, selections: state.filterGroups.map(\.selection))
+                ListQuery(
+                    searchText: state.searchText,
+                    selections: state.filterGroups.map(\.selection),
+                    ranges: state.rangeFilters.map(\.snapshot)
+                )
             }) { [weak self] _ in
                 self?.applyQuery()
             },
@@ -123,9 +140,10 @@ public final class EntryListViewController<Row>: NSViewController {
     private func load(_ language: GameLanguage) {
         loadTask?.cancel()
         let load = configuration.load
+        let databaseResult = database
         loadTask = Task { [weak self] in
             do {
-                let database = try Database.game.get()
+                let database = try databaseResult.get()
                 let rows = try await load(database, language)
                 guard let self, !Task.isCancelled else { return }
                 loadError = nil
@@ -169,8 +187,15 @@ public final class EntryListViewController<Row>: NSViewController {
     }
 }
 
+/// Reload key combining game data language with an optional module-specific trigger (e.g. game version).
+private struct ListReloadKey: Equatable, Sendable {
+    let language: GameLanguage
+    let extra: String?
+}
+
 /// A list's search and filter selections, compared to skip re-filtering when nothing changed.
 private struct ListQuery: Equatable, Sendable {
     let searchText: String
     let selections: [Set<Int>]
+    let ranges: [RangeFilter.Snapshot]
 }

@@ -84,6 +84,8 @@ public final class EntryDetailViewController: NSViewController {
     private let errorTitle: String
     private let navigator: DexNavigator
     private let settings: DexSettings
+    private let database: Result<Database, DatabaseError>
+    private let reloadTrigger: (@MainActor () -> String)?
 
     private let stackView = DetailStackView()
     private let emptyState = EmptyStateView(title: String(localized: "No Selection"))
@@ -110,6 +112,8 @@ public final class EntryDetailViewController: NSViewController {
         navigator: DexNavigator,
         errorTitle: String,
         settings: DexSettings = .shared,
+        database: Result<Database, DatabaseError> = Database.game,
+        reloadTrigger: (@MainActor () -> String)? = nil,
         load: @escaping Load
     ) {
         self.moduleID = moduleID
@@ -118,6 +122,8 @@ public final class EntryDetailViewController: NSViewController {
         self.errorTitle = errorTitle
         self.navigator = navigator
         self.settings = settings
+        self.database = database
+        self.reloadTrigger = reloadTrigger
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -213,8 +219,12 @@ public final class EntryDetailViewController: NSViewController {
     public override func viewWillAppear() {
         super.viewWillAppear()
         observationTasks = [
-            observeChanges({ [navigator, settings] in
-                EntryDetailRequest(destination: navigator.destination, language: settings.gameLanguage)
+            observeChanges({ [navigator, settings, reloadTrigger] in
+                EntryDetailRequest(
+                    destination: navigator.destination,
+                    language: settings.gameLanguage,
+                    extra: reloadTrigger?()
+                )
             }) { [weak self] request in
                 // Leaving the module keeps the entry, so coming back doesn't reload it.
                 guard let self, request.destination.moduleID == moduleID else { return }
@@ -249,9 +259,10 @@ public final class EntryDetailViewController: NSViewController {
             return
         }
         let load = load
+        let databaseResult = database
         loadTask = Task { [weak self] in
             do {
-                let database = try Database.game.get()
+                let database = try databaseResult.get()
                 let detail = try await load(database, request.language, entryID)
                 guard let self, !Task.isCancelled else { return }
                 let isSameEntry = shownRequest?.destination.entryID == entryID
@@ -305,4 +316,5 @@ public final class EntryDetailViewController: NSViewController {
 private struct EntryDetailRequest: Equatable, Sendable {
     let destination: DexDestination
     let language: GameLanguage
+    let extra: String?
 }

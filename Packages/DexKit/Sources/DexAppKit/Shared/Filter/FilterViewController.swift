@@ -7,18 +7,22 @@
 
 import AppKit
 
-/// The filter popover's content: one titled row of checkboxes or a pop-up per group, then Reset.
-public final class FilterViewController: NSViewController {
+/// The filter popover's content: one titled row of checkboxes or a pop-up per group,
+/// optional numeric range rows, then Reset.
+public final class FilterViewController: NSViewController, NSTextFieldDelegate {
     private let groups: [FilterGroup]
+    private let rangeFilters: [RangeFilter]
     private let settings: DexSettings
     /// Each group's controls, with the option value each one stands for.
     private var checkboxes: [[(button: NSButton, value: Int)]] = []
     private var popUps: [NSPopUpButton?] = []
+    private var rangeFields: [(min: NSTextField, max: NSTextField)] = []
 
     private static let checkboxesPerRow = 5
 
-    public init(groups: [FilterGroup], settings: DexSettings = .shared) {
+    public init(groups: [FilterGroup], rangeFilters: [RangeFilter] = [], settings: DexSettings = .shared) {
         self.groups = groups
+        self.rangeFilters = rangeFilters
         self.settings = settings
         super.init(nibName: nil, bundle: nil)
     }
@@ -101,6 +105,24 @@ public final class FilterViewController: NSViewController {
             }
         }
 
+        for (index, filter) in rangeFilters.enumerated() {
+            let title = NSTextField(labelWithString: filter.title + ":")
+            let minField = makeRangeField(
+                placeholder: filter.bounds.map { String($0.lowerBound) } ?? String(localized: "Min"),
+                tag: index * 2
+            )
+            let dash = NSTextField(labelWithString: "–")
+            let maxField = makeRangeField(
+                placeholder: filter.bounds.map { String($0.upperBound) } ?? String(localized: "Max"),
+                tag: index * 2 + 1
+            )
+            let pair = NSStackView(views: [minField, dash, maxField])
+            pair.spacing = 6
+            pair.alignment = .firstBaseline
+            rangeFields.append((minField, maxField))
+            rows.append([title, pair])
+        }
+
         let reset = NSButton(title: String(localized: "Reset", table: "Dex"), target: self, action: #selector(reset(_:)))
         rows.append([NSGridCell.emptyContentView, reset])
 
@@ -123,6 +145,17 @@ public final class FilterViewController: NSViewController {
         self.view = view
     }
 
+    private func makeRangeField(placeholder: String, tag: Int) -> NSTextField {
+        let field = NSTextField()
+        field.placeholderString = placeholder
+        field.alignment = .right
+        field.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        field.tag = tag
+        field.delegate = self
+        field.widthAnchor.constraint(equalToConstant: 64).isActive = true
+        return field
+    }
+
     /// Shows each group's selection. AppKit runs this again when a selection changes, such as
     /// after Reset.
     public override func viewWillLayout() {
@@ -134,6 +167,30 @@ public final class FilterViewController: NSViewController {
             if let popUp = popUps[index] {
                 popUp.selectItem(withTag: group.selection.first ?? Int.min)
             }
+        }
+        for (index, filter) in rangeFilters.enumerated() {
+            let fields = rangeFields[index]
+            let minText = filter.minValue.map(String.init) ?? ""
+            if fields.min.stringValue != minText && fields.min.currentEditor() == nil {
+                fields.min.stringValue = minText
+            }
+            let maxText = filter.maxValue.map(String.init) ?? ""
+            if fields.max.stringValue != maxText && fields.max.currentEditor() == nil {
+                fields.max.stringValue = maxText
+            }
+        }
+    }
+
+    public func controlTextDidChange(_ notification: Notification) {
+        guard let field = notification.object as? NSTextField else { return }
+        let index = field.tag / 2
+        guard rangeFilters.indices.contains(index) else { return }
+        let text = field.stringValue.trimmingCharacters(in: .whitespaces)
+        let parsed = text.isEmpty ? nil : Int(text)
+        if field.tag.isMultiple(of: 2) {
+            rangeFilters[index].minValue = parsed
+        } else {
+            rangeFilters[index].maxValue = parsed
         }
     }
 
@@ -154,5 +211,6 @@ public final class FilterViewController: NSViewController {
 
     @objc private func reset(_ sender: Any?) {
         groups.forEach { $0.reset() }
+        rangeFilters.forEach { $0.reset() }
     }
 }

@@ -344,10 +344,11 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
 
     /// View ▸ Filter… and the toolbar's filter button.
     @objc public func showFilter(_ sender: Any?) {
-        guard let groups = currentController?.listState?.filterGroups, !groups.isEmpty, let filterItem else { return }
+        guard let state = currentController?.listState, state.hasFilters, let filterItem else { return }
         let popover = NSPopover()
         popover.behavior = .transient
-        popover.contentViewController = currentController?.makeFilterViewController() ?? FilterViewController(groups: groups)
+        popover.contentViewController = currentController?.makeFilterViewController()
+            ?? FilterViewController(groups: state.filterGroups, rangeFilters: state.rangeFilters)
         popover.show(relativeTo: filterItem)
     }
 
@@ -385,7 +386,7 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
         case #selector(goForward(_:)): navigator.canGoForward
         case #selector(focusDetail(_:)): !detailSplitItem.isCollapsed
         case #selector(performTextFinderAction(_:)): currentController?.listState != nil && searchItem != nil
-        case #selector(showFilter(_:)): !(currentController?.listState?.filterGroups.isEmpty ?? true) && filterItem != nil
+        case #selector(showFilter(_:)): (currentController?.listState?.hasFilters ?? false) && filterItem != nil
         default: true
         }
     }

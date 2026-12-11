@@ -186,13 +186,21 @@ extension Database {
         configuredBundle = bundle
     }
 
-    /// The bundled game database, opened on first use and shared by every window.
-    public static let game: Result<Database, DatabaseError> = Result { () throws(DatabaseError) in
-        guard let url = configuredBundle.url(forResource: configuredResourceName, withExtension: "sqlite") else {
-            throw .notFound("\(configuredResourceName).sqlite")
+    /// Opens a bundled SQLite database by resource name.
+    public static func open(resourceName: String, bundle: Bundle = .main) -> Result<Database, DatabaseError> {
+        Result { () throws(DatabaseError) in
+            guard let url = bundle.url(forResource: resourceName, withExtension: "sqlite") else {
+                throw .notFound("\(resourceName).sqlite")
+            }
+            return try Database(url: url)
         }
-        return try Database(url: url)
     }
+
+    /// The bundled game database, opened on first use and shared by every window.
+    public static let game: Result<Database, DatabaseError> = open(
+        resourceName: configuredResourceName,
+        bundle: configuredBundle
+    )
 }
 
 /// Owns an SQLite connection and its cached statements, and closes them when released.

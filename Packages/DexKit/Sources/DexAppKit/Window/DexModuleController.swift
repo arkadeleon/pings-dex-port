@@ -66,19 +66,27 @@ public final class ListState {
     public var searchText = ""
     /// The filter's groups. A module may change them, as Weapons does for each class.
     public var filterGroups: [FilterGroup]
+    /// Optional numeric range filters (such as Base Stats or Move Power).
+    public var rangeFilters: [RangeFilter]
     /// The number of rows passing the current search and filter, and the total loaded rows.
     public var shownCount = 0
     public var totalCount = 0
     /// Extra reset work beyond the active `filterGroups`, such as Weapons' per-class filters.
     @ObservationIgnored public var onReset: (() -> Void)?
 
-    public init(filterGroups: [FilterGroup] = []) {
+    public init(filterGroups: [FilterGroup] = [], rangeFilters: [RangeFilter] = []) {
         self.filterGroups = filterGroups
+        self.rangeFilters = rangeFilters
+    }
+
+    /// Whether the module has any filter controls to present in the filter popover.
+    public var hasFilters: Bool {
+        !filterGroups.isEmpty || !rangeFilters.isEmpty
     }
 
     /// Whether the filter hides any rows; the toolbar's filter button is filled while it does.
     public var isFiltering: Bool {
-        filterGroups.contains(where: \.isActive)
+        filterGroups.contains(where: \.isActive) || rangeFilters.contains(where: \.isActive)
     }
 
     /// The window subtitle summarizing the list's shown and total rows.
@@ -101,6 +109,9 @@ public final class ListState {
         searchText = ""
         for group in filterGroups {
             group.reset()
+        }
+        for filter in rangeFilters {
+            filter.reset()
         }
         onReset?()
     }
