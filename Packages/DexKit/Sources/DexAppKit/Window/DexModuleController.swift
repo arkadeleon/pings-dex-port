@@ -14,18 +14,16 @@ public enum DexModuleLayout {
     /// Standard 3-pane layout: sidebar + content list + detail pane.
     case masterDetail(list: NSViewController, detail: NSViewController)
     /// 2-pane layout: sidebar + single full-width pane (for calculators, builders, or reference tables).
-    case singlePane(content: NSViewController)
+    /// Set `extendsUnderTitlebar` to `true` for full-bleed scrolling views (`NSScrollView`) that
+    /// automatically adjust content insets under the unified toolbar.
+    case singlePane(content: NSViewController, extendsUnderTitlebar: Bool = false)
 }
 
 /// A module's screens in one window. The window creates it on the first visit and keeps it,
 /// so the list's search, filter, sort and scroll position survive switching modules.
 @MainActor
 public protocol DexModuleController: AnyObject {
-    /// The list pane (used by the default `.masterDetail` layout).
-    var listViewController: NSViewController { get }
-    /// The detail pane (used by the default `.masterDetail` layout).
-    var detailViewController: NSViewController { get }
-    /// The pane layout. Defaults to `.masterDetail(list: listViewController, detail: detailViewController)`.
+    /// The pane layout for this module.
     var layout: DexModuleLayout { get }
     /// The list's search and filter, or `nil` when the module has neither.
     var listState: ListState? { get }
@@ -36,9 +34,6 @@ public protocol DexModuleController: AnyObject {
 }
 
 public extension DexModuleController {
-    var layout: DexModuleLayout {
-        .masterDetail(list: listViewController, detail: detailViewController)
-    }
     var listState: ListState? { nil }
     var toolbarAccessory: ToolbarAccessory? { nil }
     func makeFilterViewController() -> NSViewController? { nil }
@@ -120,12 +115,12 @@ public final class ListState {
 /// A module whose screens aren't built yet.
 @MainActor
 public final class PlaceholderModuleController: DexModuleController {
-    public let listViewController: NSViewController
-    public let detailViewController: NSViewController = NoSelectionViewController()
+    private let contentViewController: NSViewController
+    public var layout: DexModuleLayout { .singlePane(content: contentViewController) }
     public let listState: ListState? = nil
 
     public init(title: String) {
-        listViewController = ModulePlaceholderViewController(title: title)
+        contentViewController = ModulePlaceholderViewController(title: title)
     }
 }
 
@@ -133,26 +128,45 @@ public final class PlaceholderModuleController: DexModuleController {
 /// detail items hold one each, so switching modules swaps children instead of split items.
 public final class ContainerViewController: NSViewController {
     public private(set) var child: NSViewController?
+    private var childRespectsSafeArea = false
+    private var topConstraint: NSLayoutConstraint?
 
     public override func loadView() {
         view = NSView()
     }
 
-    public func show(_ newChild: NSViewController) {
-        guard newChild !== child else { return }
+    public func show(_ newChild: NSViewController, respectsSafeArea: Bool = false) {
+        if newChild === child {
+            if childRespectsSafeArea != respectsSafeArea {
+                topConstraint?.isActive = false
+                let top = newChild.view.topAnchor.constraint(
+                    equalTo: respectsSafeArea ? view.safeAreaLayoutGuide.topAnchor : view.topAnchor
+                )
+                top.isActive = true
+                topConstraint = top
+                childRespectsSafeArea = respectsSafeArea
+            }
+            return
+        }
         if let child {
             child.view.removeFromSuperview()
             child.removeFromParent()
         }
+        topConstraint = nil
         addChild(newChild)
         newChild.view.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(newChild.view)
+        let top = newChild.view.topAnchor.constraint(
+            equalTo: respectsSafeArea ? view.safeAreaLayoutGuide.topAnchor : view.topAnchor
+        )
         NSLayoutConstraint.activate([
-            newChild.view.topAnchor.constraint(equalTo: view.topAnchor),
+            top,
             newChild.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             newChild.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             newChild.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
+        topConstraint = top
+        childRespectsSafeArea = respectsSafeArea
         child = newChild
     }
 }

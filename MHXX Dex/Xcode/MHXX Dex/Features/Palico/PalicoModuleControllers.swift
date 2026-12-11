@@ -35,6 +35,7 @@ final class PalicoWeaponModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .palicoWeapon, sections: PalicoWeapon.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Palico Weapon")
     ) { database, language, id throws(DatabaseError) in
@@ -109,6 +110,7 @@ final class PalicoArmorModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .palicoArmor, sections: PalicoArmor.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Palico Armor Piece")
     ) { database, language, id throws(DatabaseError) in

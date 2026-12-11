@@ -13,8 +13,6 @@ import DexAppKit
 final class TargetSpeedModuleController: DexModuleController {
     private let contentViewController: TargetSpeedViewController
 
-    var listViewController: NSViewController { contentViewController }
-    let detailViewController: NSViewController = NoSelectionViewController()
     var layout: DexModuleLayout { .singlePane(content: contentViewController) }
     let listState: ListState?
 

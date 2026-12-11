@@ -13,9 +13,7 @@ import DexAppKit
 final class NatureEffectivenessModuleController: DexModuleController {
     private let contentViewController: NatureEffectivenessViewController
 
-    var listViewController: NSViewController { contentViewController }
-    let detailViewController: NSViewController = NoSelectionViewController()
-    var layout: DexModuleLayout { .singlePane(content: contentViewController) }
+    var layout: DexModuleLayout { .singlePane(content: contentViewController, extendsUnderTitlebar: true) }
     let listState: ListState?
 
     init(database: Result<Database, DatabaseError> = PokeDatabase.shared) {

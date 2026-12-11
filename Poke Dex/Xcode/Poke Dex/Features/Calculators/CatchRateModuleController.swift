@@ -13,8 +13,6 @@ import DexAppKit
 final class CatchRateModuleController: DexModuleController {
     private let contentViewController: CatchRateViewController
 
-    var listViewController: NSViewController { contentViewController }
-    let detailViewController: NSViewController = NoSelectionViewController()
     var layout: DexModuleLayout { .singlePane(content: contentViewController) }
     let listState: ListState?
 

@@ -13,9 +13,7 @@ import DexAppKit
 final class TypeEffectivenessModuleController: DexModuleController {
     private let contentViewController: TypeEffectivenessViewController
 
-    var listViewController: NSViewController { contentViewController }
-    let detailViewController: NSViewController = NoSelectionViewController()
-    var layout: DexModuleLayout { .singlePane(content: contentViewController) }
+    var layout: DexModuleLayout { .singlePane(content: contentViewController, extendsUnderTitlebar: true) }
 
     init(database: Result<Database, DatabaseError> = PokeDatabase.shared) {
         self.contentViewController = TypeEffectivenessViewController(database: database)

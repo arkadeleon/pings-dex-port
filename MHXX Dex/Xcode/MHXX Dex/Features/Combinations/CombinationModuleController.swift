@@ -53,6 +53,7 @@ final class CombinationModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .combination, sections: [], navigator: navigator, errorTitle: String(localized: "Can’t Load Combination")
     ) { database, language, id throws(DatabaseError) in

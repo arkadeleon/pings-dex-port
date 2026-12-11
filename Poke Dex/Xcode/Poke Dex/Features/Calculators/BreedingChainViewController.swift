@@ -105,7 +105,7 @@ final class BreedingChainViewController: NSViewController {
         root.addSubview(table.scrollView)
 
         NSLayoutConstraint.activate([
-            controlsBox.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor, constant: 12),
+            controlsBox.topAnchor.constraint(equalTo: root.topAnchor, constant: 12),
             controlsBox.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
             controlsBox.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
 

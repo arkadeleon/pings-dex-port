@@ -13,8 +13,6 @@ import DexAppKit
 final class MoveEffectivenessModuleController: DexModuleController {
     private let contentViewController: MoveEffectivenessViewController
 
-    var listViewController: NSViewController { contentViewController }
-    let detailViewController: NSViewController = NoSelectionViewController()
     var layout: DexModuleLayout { .singlePane(content: contentViewController) }
     let listState: ListState?
 

@@ -32,6 +32,7 @@ final class ArmorModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = ArmorDetailViewController(navigator: navigator)
 
     init(navigator: Navigator) {

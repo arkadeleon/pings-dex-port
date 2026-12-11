@@ -16,8 +16,6 @@ final class BreedingChainModuleController: NSObject, DexModuleController {
     private var versionObservationTask: Task<Void, Never>?
     private weak var versionPopUp: NSPopUpButton?
 
-    var listViewController: NSViewController { contentViewController }
-    let detailViewController: NSViewController = NoSelectionViewController()
     var layout: DexModuleLayout { .singlePane(content: contentViewController) }
     let listState: ListState?
 

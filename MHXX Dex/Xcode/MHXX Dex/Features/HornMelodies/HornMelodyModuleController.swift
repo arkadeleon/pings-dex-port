@@ -32,6 +32,7 @@ final class HornMelodyModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .hornMelody, sections: HornMelody.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Horn Melody")
     ) { database, language, id throws(DatabaseError) in

@@ -33,6 +33,7 @@ final class HuntersForHireModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .huntersForHire, sections: HunterForHireQuest.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Quest")
     ) { database, language, id throws(DatabaseError) in

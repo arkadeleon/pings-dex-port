@@ -11,8 +11,8 @@ import DexAppKit
 /// Sidebar entry for Armor Set Builder (`Asb`): provides a launcher to create, open,
 /// and reopen `.mhxxset` `NSDocument` windows and manage My Talismans.
 final class ArmorSetBuilderModuleController: ModuleController {
-    let listViewController: NSViewController = ArmorSetBuilderLauncherViewController()
-    let detailViewController: NSViewController = NoSelectionViewController()
+    private let contentViewController = ArmorSetBuilderLauncherViewController()
+    var layout: DexModuleLayout { .singlePane(content: contentViewController) }
     let listState: ListState? = nil
 }
 
@@ -108,7 +108,7 @@ private final class ArmorSetBuilderLauncherViewController: NSViewController, NST
             icon.widthAnchor.constraint(equalToConstant: 32),
             icon.heightAnchor.constraint(equalToConstant: 32),
 
-            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 28),
+            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 28),
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
 

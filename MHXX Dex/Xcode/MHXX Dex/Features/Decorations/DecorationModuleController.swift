@@ -50,6 +50,7 @@ final class DecorationModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .decoration, sections: Decoration.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Decoration")
     ) { database, language, id throws(DatabaseError) in

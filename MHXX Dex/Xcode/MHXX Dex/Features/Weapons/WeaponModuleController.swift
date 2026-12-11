@@ -16,6 +16,7 @@ final class WeaponModuleController: ModuleController {
 
     private lazy var weaponListViewController = WeaponListViewController(navigator: navigator, state: listState!, filters: filters)
     var listViewController: NSViewController { weaponListViewController }
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = WeaponDetailViewController(navigator: navigator)
 
     var toolbarAccessory: ToolbarAccessory? {

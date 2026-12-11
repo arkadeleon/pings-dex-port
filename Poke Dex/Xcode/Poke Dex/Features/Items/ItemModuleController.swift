@@ -21,6 +21,7 @@ final class ItemModuleController: DexModuleController {
 
     private(set) lazy var listViewController: NSViewController = makeListViewController()
     private(set) lazy var detailViewController: NSViewController = makeDetailViewController()
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
 
     init(navigator: DexNavigator) {
         self.navigator = navigator

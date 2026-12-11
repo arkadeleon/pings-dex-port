@@ -33,6 +33,7 @@ final class LocationModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = LocationDetailViewController(navigator: navigator)
 
     init(navigator: Navigator) {

@@ -38,6 +38,7 @@ final class KinsectModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .kinsect, sections: Kinsect.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Kinsect")
     ) { database, language, id throws(DatabaseError) in

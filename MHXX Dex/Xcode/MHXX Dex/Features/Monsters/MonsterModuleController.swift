@@ -35,6 +35,7 @@ final class MonsterModuleController: ModuleController {
         state: listState!
     )
     private(set) lazy var detailViewController: NSViewController = MonsterDetailViewController(navigator: navigator)
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
 
     init(navigator: Navigator) {
         self.navigator = navigator

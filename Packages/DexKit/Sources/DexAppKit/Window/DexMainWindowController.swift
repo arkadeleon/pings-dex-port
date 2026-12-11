@@ -124,6 +124,9 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
                     ? image?.withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [.controlAccentColor]))
                     : image
             },
+            observeChanges({ [current] in current.listState?.hasFilters ?? false }) { [weak self] hasFilters in
+                self?.filterItem?.isHidden = !hasFilters
+            },
         ]
     }
 
@@ -219,10 +222,10 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
         switch controller.layout {
         case .masterDetail(let list, let detail):
             detailSplitItem.isCollapsed = false
-            listContainer.show(list)
-            detailContainer.show(detail)
-        case .singlePane(let content):
-            listContainer.show(content)
+            listContainer.show(list, respectsSafeArea: false)
+            detailContainer.show(detail, respectsSafeArea: false)
+        case .singlePane(let content, let extendsUnderTitlebar):
+            listContainer.show(content, respectsSafeArea: !extendsUnderTitlebar)
             detailSplitItem.isCollapsed = true
         }
 
@@ -230,14 +233,18 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
         window?.title = moduleTitle
         window?.subtitle = controller.listState?.countSubtitle ?? ""
 
-        // The search field shows this module's search, and is off where there's nothing to search.
-        if let searchField = searchItem?.searchField {
+        // The search and filter items appear only for modules that support them.
+        let hasSearch = controller.listState != nil
+        if let searchItem {
+            searchItem.isHidden = !hasSearch
+            let searchField = searchItem.searchField
             searchField.stringValue = controller.listState?.searchText ?? ""
-            searchField.isEnabled = controller.listState != nil
-            searchField.placeholderString = controller.listState != nil
+            searchField.isEnabled = hasSearch
+            searchField.placeholderString = hasSearch
                 ? String(localized: "Search \(moduleTitle)")
                 : String(localized: "Search")
         }
+        filterItem?.isHidden = !(controller.listState?.hasFilters ?? false)
         if let accessoryItem {
             showAccessory(controller.toolbarAccessory, in: accessoryItem)
         }
@@ -436,6 +443,7 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
         case Self.filterItemIdentifier:
             let item = button(itemIdentifier, label: String(localized: "Filter", table: "Dex"), symbol: "line.3.horizontal.decrease", action: #selector(showFilter(_:)), isNavigational: false)
             if flag {
+                item.isHidden = !(currentController?.listState?.hasFilters ?? false)
                 filterItem = item
             }
             return item
@@ -449,14 +457,16 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
             return item
         case Self.searchItemIdentifier:
             let item = NSSearchToolbarItem(itemIdentifier: itemIdentifier)
+            let hasSearch = currentController?.listState != nil
             item.searchField.delegate = self
-            item.searchField.isEnabled = currentController?.listState != nil
+            item.searchField.isEnabled = hasSearch
             item.searchField.stringValue = currentController?.listState?.searchText ?? ""
             let moduleTitle = configuration.descriptor(for: navigator.destination.moduleID)?.title ?? navigator.destination.moduleID.rawValue
-            item.searchField.placeholderString = currentController?.listState != nil
+            item.searchField.placeholderString = hasSearch
                 ? String(localized: "Search \(moduleTitle)")
                 : String(localized: "Search")
             if flag {
+                item.isHidden = !hasSearch
                 searchItem = item
             }
             return item

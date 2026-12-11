@@ -31,6 +31,7 @@ final class QuestModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .quest, sections: QuestDetail.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Quest")
     ) { database, language, id throws(DatabaseError) in

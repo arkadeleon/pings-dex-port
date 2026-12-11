@@ -25,6 +25,8 @@ final class MoveModuleController: NSObject, DexModuleController {
         navigator: navigator
     )
 
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
+
     var toolbarAccessory: ToolbarAccessory? {
         makeVersionToolbarAccessory()
     }

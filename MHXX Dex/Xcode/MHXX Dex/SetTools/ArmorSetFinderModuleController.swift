@@ -15,6 +15,7 @@ final class ArmorSetFinderModuleController: ModuleController {
 
     let listViewController: NSViewController
     let detailViewController: NSViewController
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     let listState: ListState? = nil
 
     init() {

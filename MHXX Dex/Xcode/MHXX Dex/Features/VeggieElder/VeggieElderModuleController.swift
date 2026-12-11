@@ -38,6 +38,7 @@ final class VeggieElderModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .veggieElder, sections: [], navigator: navigator, errorTitle: String(localized: "Can’t Load Trade")
     ) { database, language, id throws(DatabaseError) in

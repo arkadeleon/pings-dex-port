@@ -29,6 +29,7 @@ final class BowgunAmmoModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = WeaponDetailViewController(navigator: navigator, module: .bowgunAmmo)
 
     init(navigator: Navigator) {

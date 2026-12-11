@@ -55,6 +55,7 @@ final class MeownsterModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .meownsterHunters, sections: MeownsterReward.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Reward")
     ) { database, language, id throws(DatabaseError) in

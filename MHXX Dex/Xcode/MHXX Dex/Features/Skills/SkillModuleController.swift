@@ -37,6 +37,7 @@ final class SkillModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
         module: .skill, sections: SkillTree.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Skill Tree")
     ) { database, language, id throws(DatabaseError) in

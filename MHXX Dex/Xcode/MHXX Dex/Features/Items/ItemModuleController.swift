@@ -40,6 +40,7 @@ final class ItemModuleController: ModuleController {
         navigator: navigator,
         state: listState!
     )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = ItemDetailViewController(navigator: navigator)
 
     init(navigator: Navigator) {
