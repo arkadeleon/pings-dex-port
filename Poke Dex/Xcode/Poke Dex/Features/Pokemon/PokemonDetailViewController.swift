@@ -331,10 +331,13 @@ final class PokemonDetailViewController: NSViewController {
         if let shapeName = detail.shapeIconName, let shapeImage = NSImage(named: shapeName) {
             shapeView.image = shapeImage
             shapeView.isHidden = false
-            shapeView.toolTip = String(localized: "Shape", table: "Dex")
+            let shapeTitle = String(localized: "Shape", table: "Dex")
+            shapeView.toolTip = shapeTitle
+            shapeView.setAccessibilityLabel(shapeTitle)
         } else {
             shapeView.image = nil
             shapeView.isHidden = true
+            shapeView.setAccessibilityLabel(nil)
         }
 
         nameField.stringValue = detail.displayName

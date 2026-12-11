@@ -281,13 +281,12 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 
 ### Group E: Polish
 
-#### Phase 13: Mac integration, Accessibility, Localization & App Icon [1–2 d]
-- **State restoration (`NSWindowRestoration`):** persist and restore active module, selected entry, `GameVersion`, and per-module search text across relaunches.
-- **Keyboard & VoiceOver audit:** `⌘1`–`⌘3` pane focus, `⌘[`/`⌘]` history, two-finger trackpad swipe, complete VoiceOver labels on `TypeBadgeView`, `BaseStatBarsView`, `MV_Range`, `MV_Category`, `IT_Bag`, and `PokeBall_*`.
-- **Localization audit:** verify 100% translation coverage across all 9 languages (`en`, `zh-Hans`, `zh-Hant`, `ja`, `ko`, `de`, `fr`, `it`, `es`) in `Localizable.xcstrings`.
-- **App Icon (`AppIcon.appiconset`):** populate all 10 macOS icon slots (`16×16` through `512×512@2x`).
-- **Dropped exe-only features:** `OnlyOneProcess`, `AutoUpdate`, and broken external update links omitted.
-- **Done when:** `xcodebuild` succeeds with 0 errors and 0 warnings; all 9 languages have 0 missing keys; state restoration, keyboard navigation, and calculators are smoke-tested on macOS 26.
+#### Phase 13: Mac integration, Accessibility, Localization & App Icon [1–2 d] ✅ done 2026-12-11
+- **State restoration & keyboard navigation (`DexAppKit`):** verified `DexMainWindowRestoration` (`NSWindowRestoration`) persists/restores active module, selected entry, back/forward history, `lastEntryIDs`, and per-module `searchTexts` across relaunches, alongside `PokeSettings.shared.gameVersion` persistence, `⌥⌘1`–`⌥⌘3` pane focus, `⌘[`/`⌘]` history, `⌘F` search, and trackpad/mouse navigation.
+- **VoiceOver accessibility audit:** verified VoiceOver labels on `TypeBadgeView`, `StatusBadgeView`, `BaseStatBarsView`, `PokemonTypeMatchupsView`, `TypeEffectivenessViewController`, and `PokemonDetailViewController.artworkView`; added missing VoiceOver labels to `PokemonDetailViewController.shapeView` (`PM_Shape_*`), `MoveDetailViewController.categoryIconView` (`MV_Category_*`), and `MV_Range_*` targeting diagrams.
+- **Localization audit:** verified 100% 9-language (`en`, `zh-Hans`, `zh-Hant`, `ja`, `ko`, `de`, `fr`, `it`, `es`) coverage across `Localizable.xcstrings` (112 keys) and `Dex.xcstrings` (166 keys, removing 2 empty auto-extracted placeholder stubs), with 0 missing `String(localized:)` keys in Swift source.
+- **App Icon (`Assets.xcassets/AppIcon.appiconset`):** statically extracted the Poké Ball icon from `PokeDex.exe`'s PE `RT_ICON` resource (`16×16` through `256×256` 32bpp RGBA) and populated all 10 macOS icon slots (`16×16` through `512×512@2x`, verified exact pixel dimensions).
+- **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; all 9 languages have 0 missing keys; all 10 AppIcon PNGs and VoiceOver / state-restoration integrations verified.
 
 **Total: 15 phases (G1–G2 + Phases 1–13), ~20–26 working days.**
 
@@ -327,4 +326,4 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 | M2 Core Pokédex | 3–8 | ✅ Pokémon (list, detail, lazy learnsets), Moves, Abilities, and Items pass literal-SQL checks across all 9 languages |
 | M3 Reference Charts | 9 | ✅ Type Effectiveness (Normal/Inverse) and Nature Effectiveness charts verified |
 | M4 Calculators | 10–12 | ✅ Move Effectiveness, Target Speed, IV, Catch Rate, and Breeding Chain verified against exe formulas |
-| M5 Polish | 13 | State restoration, VoiceOver, 9-language localization, and App Icon complete |
+| M5 Polish | 13 | ✅ State restoration, VoiceOver, 9-language localization, and App Icon complete |

@@ -299,6 +299,7 @@ final class MoveDetailViewController: NSViewController {
         nameField.stringValue = move.name
         typeBadgeView.configure(type: move.type, name: move.typeName)
         categoryIconView.image = NSImage(named: move.category.iconName)
+        categoryIconView.setAccessibilityLabel(move.categoryName)
         categoryField.stringValue = move.categoryName
 
         var rows: [(label: String, value: NSView)] = [
@@ -340,6 +341,7 @@ final class MoveDetailViewController: NSViewController {
         let imageView = NSImageView()
         imageView.image = NSImage(named: "MV_Range_\(rangeID)")
         imageView.imageScaling = .scaleProportionallyUpOrDown
+        imageView.setAccessibilityLabel("\(String(localized: "Range", table: "Dex")) #\(rangeID)")
         imageView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             imageView.widthAnchor.constraint(equalToConstant: 48),
