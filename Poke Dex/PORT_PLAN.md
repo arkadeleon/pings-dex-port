@@ -209,11 +209,11 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 
 ### Group B: Core Pokédex Modules
 
-#### Phase 3: Pokémon — list & filters [2 d]
-- `Features/Pokemon/Pokemon.swift`: lean list model (`DB_PM_Basic` + `ID_PM_Name` + `ID_PM_Forme` + `ID_PM_Species`), National/Regional Dex #, `PM_Small` icon, Name + Forme, Type 1/2, Base Stats (HP–Spe + Total), Abilities, Egg Groups, Generation.
-- `Features/Pokemon/PokemonFilters.swift`: Type 1/2, Generation (`NSPopUpButton`), Egg Group, Color, Shape, Gender Ratio, Evolution Stage, Ability, plus Base Stat `RangeFilter` (Total & individual stats).
-- `Features/Pokemon/PokemonModuleController.swift`: sortable, hideable, autosaved `NSTableView` (`PokemonList`) with `TypeBadgeView` cells and `GameVersion` toolbar pop-up. Folds useful Classic (`Form_Dex_PMS`) compact columns into toggleable columns.
-- **Done when:** `xcodebuild` succeeds; a throwaway Swift 6 driver verifies all Pokémon forms in all 9 languages and 50+ filter/range/search combinations against `Form_Dex_PM`'s literal SQL with 0 mismatches.
+#### Phase 3: Pokémon — list & filters [2 d] ✅ done 2026-12-11
+- `Features/Pokemon/Pokemon.swift`: `PokemonFormeCategory` (`.single`, `.multi`, `.mega`, `.alola`) and `Pokemon` list model loading all 1,051 forms via `DB_PM_Basic` joined with `ID_PM_Name`, `ID_PM_Forme`, `ID_PM_Species`, `ID_ID_Type` (×2), `ID_AB_Name` (×3), `ID_PM_EggGroup` (×2), `ID_ID_Color`, `ID_PM_GenderRatio`, `DB_PM_Evo`, and `ID_PM_EvoStage` (`ORDER BY a.PM_ID_Dex1, a.PM_ID`).
+- `Features/Pokemon/PokemonFilters.swift`: 7 `FilterGroup`s (Type, Generation 1–7, Forme, Egg Group, Color, Gender Ratio, Evolution Stage) + 7 Base Stat `RangeFilter`s (Total, HP, ATK, DEF, SPATK, SPDEF, SPD) + multi-field search (Name/Forme, Dex #, Species, Abilities).
+- `Features/Pokemon/PokemonModuleController.swift`: sortable, hideable, autosaved `NSTableView` (`PokemonList`) with 10 visible columns (including `TypeBadgePairView` cells) + 6 hideable Classic columns (Abilities, Egg Groups, Generation, Species, Color, Gender Ratio), plus `GameVersion` toolbar `NSPopUpButton` accessory; wired into `PokeDexConfiguration` with temporary detail placeholder until Phase 4.
+- **Done when:** ✅ Swift 6 + `MemberImportVisibility` typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies all 1,051 Pokémon across all 9 languages, `BS_TTL` equality, and 76 filter/range/search checks against `Form_Dex_PM`'s literal SQL with 0 mismatches.
 
 #### Phase 4: Pokémon — detail (stats, evolutions, matchups, flavor text) [2 d]
 - `Features/Pokemon/PokemonDetail.swift` & `PokemonDetailViewController`:

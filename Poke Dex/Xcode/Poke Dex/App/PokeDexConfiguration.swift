@@ -70,8 +70,13 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
     }
 
     func makeModuleController(for moduleID: DexModuleID, navigator: DexNavigator) -> any DexModuleController {
-        let title = PokeModule(moduleID: moduleID)?.title ?? moduleID.rawValue
-        return PlaceholderModuleController(title: title)
+        guard let module = PokeModule(moduleID: moduleID) else {
+            return PlaceholderModuleController(title: moduleID.rawValue)
+        }
+        return switch module {
+        case .pokemon: PokemonModuleController(navigator: navigator)
+        default: PlaceholderModuleController(title: module.title)
+        }
     }
 
     // MARK: - View ▸ Game Version
