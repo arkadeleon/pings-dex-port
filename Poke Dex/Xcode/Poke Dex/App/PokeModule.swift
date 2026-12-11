@@ -130,7 +130,7 @@ extension EntryDetailViewController {
         sections: [DetailSectionSpec],
         navigator: DexNavigator,
         errorTitle: String,
-        settings: DexSettings = .shared,
+        settings: DexSettings? = nil,
         reloadTrigger: (@MainActor () -> String)? = nil,
         load: @escaping Load
     ) {
@@ -139,7 +139,7 @@ extension EntryDetailViewController {
             sections: sections,
             navigator: navigator,
             errorTitle: errorTitle,
-            settings: settings,
+            settings: settings ?? .shared,
             database: PokeDatabase.shared,
             reloadTrigger: reloadTrigger,
             load: load

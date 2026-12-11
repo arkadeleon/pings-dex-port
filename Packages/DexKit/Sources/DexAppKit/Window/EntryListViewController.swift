@@ -63,14 +63,14 @@ public final class EntryListViewController<Row>: NSViewController {
         _ configuration: Configuration,
         navigator: DexNavigator,
         state: ListState,
-        settings: DexSettings = .shared,
+        settings: DexSettings? = nil,
         database: Result<Database, DatabaseError> = Database.game,
         reloadTrigger: (@MainActor () -> String)? = nil
     ) {
         self.configuration = configuration
         self.navigator = navigator
         self.state = state
-        self.settings = settings
+        self.settings = settings ?? .shared
         self.database = database
         self.reloadTrigger = reloadTrigger
         super.init(nibName: nil, bundle: nil)

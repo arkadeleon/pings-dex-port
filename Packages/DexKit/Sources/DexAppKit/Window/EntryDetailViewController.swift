@@ -111,7 +111,7 @@ public final class EntryDetailViewController: NSViewController {
         sections: [DetailSectionSpec],
         navigator: DexNavigator,
         errorTitle: String,
-        settings: DexSettings = .shared,
+        settings: DexSettings? = nil,
         database: Result<Database, DatabaseError> = Database.game,
         reloadTrigger: (@MainActor () -> String)? = nil,
         load: @escaping Load
@@ -121,7 +121,7 @@ public final class EntryDetailViewController: NSViewController {
         self.load = load
         self.errorTitle = errorTitle
         self.navigator = navigator
-        self.settings = settings
+        self.settings = settings ?? .shared
         self.database = database
         self.reloadTrigger = reloadTrigger
         super.init(nibName: nil, bundle: nil)

@@ -65,11 +65,11 @@ public final class EntryTreeListViewController<Row>: NSViewController {
     private var loadTask: Task<Void, Never>?
     private var loadError: (any Error)?
 
-    public init(_ configuration: Configuration, navigator: DexNavigator, state: ListState, settings: DexSettings = .shared) {
+    public init(_ configuration: Configuration, navigator: DexNavigator, state: ListState, settings: DexSettings? = nil) {
         self.configuration = configuration
         self.navigator = navigator
         self.state = state
-        self.settings = settings
+        self.settings = settings ?? .shared
         super.init(nibName: nil, bundle: nil)
     }
 

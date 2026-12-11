@@ -244,12 +244,12 @@ public final class TableCellView: NSTableCellView {
 
         var constraints = [
             textField.centerYAnchor.constraint(equalTo: centerYAnchor),
-            linkButton.leadingAnchor.constraint(equalTo: textField.trailingAnchor, constant: 4),
             linkButton.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -2),
             linkButton.centerYAnchor.constraint(equalTo: centerYAnchor),
         ]
         // Without a link, the text runs to the cell's edge, so right-aligned numbers stay aligned.
         textFieldTrailing = textField.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2)
+        linkButtonLeading = linkButton.leadingAnchor.constraint(equalTo: textField.trailingAnchor, constant: 4)
         textFieldTrailing.isActive = true
         if hasIcon {
             let imageView = PixelImageView()
@@ -334,7 +334,13 @@ public final class TableCellView: NSTableCellView {
     /// Follows the cell's link; `nil` for a cell without one.
     public var followLink: (() -> Void)? {
         didSet {
-            textFieldTrailing.isActive = followLink == nil
+            if followLink != nil {
+                textFieldTrailing.isActive = false
+                linkButtonLeading.isActive = true
+            } else {
+                linkButtonLeading.isActive = false
+                textFieldTrailing.isActive = true
+            }
             linkButton.setAccessibilityLabel(String(localized: "Show \(textField?.stringValue ?? "")"))
             updateLinkButton()
         }
@@ -342,6 +348,7 @@ public final class TableCellView: NSTableCellView {
 
     private let linkButton = NSButton()
     private var textFieldTrailing: NSLayoutConstraint!
+    private var linkButtonLeading: NSLayoutConstraint!
     private var isPointerInside = false {
         didSet { updateLinkButton() }
     }

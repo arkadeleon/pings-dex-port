@@ -20,10 +20,10 @@ public final class FilterViewController: NSViewController, NSTextFieldDelegate {
 
     private static let checkboxesPerRow = 5
 
-    public init(groups: [FilterGroup], rangeFilters: [RangeFilter] = [], settings: DexSettings = .shared) {
+    public init(groups: [FilterGroup], rangeFilters: [RangeFilter] = [], settings: DexSettings? = nil) {
         self.groups = groups
         self.rangeFilters = rangeFilters
-        self.settings = settings
+        self.settings = settings ?? .shared
         super.init(nibName: nil, bundle: nil)
     }
 

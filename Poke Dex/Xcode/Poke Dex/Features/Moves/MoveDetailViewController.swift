@@ -101,11 +101,11 @@ final class MoveDetailViewController: NSViewController {
 
     init(
         navigator: DexNavigator,
-        settings: DexSettings = .shared,
+        settings: DexSettings? = nil,
         database: Result<Database, DatabaseError> = PokeDatabase.shared
     ) {
         self.navigator = navigator
-        self.settings = settings
+        self.settings = settings ?? .shared
         self.database = database
         super.init(nibName: nil, bundle: nil)
     }

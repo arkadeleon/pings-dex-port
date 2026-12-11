@@ -30,18 +30,18 @@ public final class DexAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemVa
         additionalTabs: configuration.makeAdditionalSettingsTabs()
     )
 
-    public init(configuration: any DexAppConfiguration, settings: DexSettings = .shared) {
+    public init(configuration: any DexAppConfiguration, settings: DexSettings? = nil) {
         self.configuration = configuration
-        self.settings = settings
+        self.settings = settings ?? .shared
         super.init()
     }
 
     /// Starts the app without a main nib: the database, menu, and windows are configured in code.
-    public static func run(configuration: any DexAppConfiguration, settings: DexSettings = .shared) -> Never {
+    public static func run(configuration: any DexAppConfiguration, settings: DexSettings? = nil) -> Never {
         Database.configureGameDatabase(resourceName: configuration.databaseResourceName, bundle: configuration.databaseBundle)
         configuration.setupBeforeLaunch()
         let application = NSApplication.shared
-        let delegate = DexAppDelegate(configuration: configuration, settings: settings)
+        let delegate = DexAppDelegate(configuration: configuration, settings: settings ?? .shared)
         application.delegate = delegate
         application.run()
         fatalError("NSApplication.run() returned unexpectedly")
