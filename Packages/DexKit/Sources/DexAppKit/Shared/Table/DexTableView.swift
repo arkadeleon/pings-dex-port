@@ -9,6 +9,7 @@ import AppKit
 
 /// The app's standard row commands, shared by its table and outline views: Copy, opening a
 /// row with a double-click or Return, and a context menu for the clicked row.
+@MainActor
 public protocol RowCommands: NSTableView {
     /// The tab-separated text of the given rows, for Copy and for dragging.
     var textForRows: ((IndexSet) -> String)? { get }

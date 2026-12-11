@@ -9,6 +9,7 @@ import Foundation
 import Observation
 
 /// Universal Dex settings shared across every window and persisted in user defaults.
+@MainActor
 @Observable
 public final class DexSettings {
     public static let shared = DexSettings()

@@ -11,6 +11,7 @@ import AppKit
 ///
 /// Each app configures a `DexAppConfiguration` and calls `DexAppDelegate.run(configuration:)`
 /// from its `@main` entry point.
+@MainActor
 public final class DexAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     public static var shared: DexAppDelegate? {
         NSApp.delegate as? DexAppDelegate

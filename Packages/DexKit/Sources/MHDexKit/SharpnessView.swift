@@ -8,7 +8,7 @@
 import AppKit
 
 /// A melee weapon's sharpness gauge.
-public nonisolated struct Sharpness: Hashable, Sendable {
+public struct Sharpness: Hashable, Sendable {
     /// Lengths of red, orange, yellow, green, blue, white and purple, in game units.
     public let segments: [Int]
 

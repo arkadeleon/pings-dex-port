@@ -8,7 +8,7 @@
 import Foundation
 
 /// Identifies a module within a Dex application (for example, `"Mon"` or `"DexPM"`).
-public nonisolated struct DexModuleID: RawRepresentable, Hashable, Codable, Sendable, ExpressibleByStringLiteral {
+public struct DexModuleID: RawRepresentable, Hashable, Codable, Sendable, ExpressibleByStringLiteral {
     public let rawValue: String
 
     public init(rawValue: String) {
@@ -21,7 +21,7 @@ public nonisolated struct DexModuleID: RawRepresentable, Hashable, Codable, Send
 }
 
 /// Static display metadata for a module shown in the sidebar and window title.
-public nonisolated struct DexModuleDescriptor: Hashable, Sendable {
+public struct DexModuleDescriptor: Hashable, Sendable {
     public let id: DexModuleID
     public let title: String
     public let iconName: String
@@ -34,7 +34,7 @@ public nonisolated struct DexModuleDescriptor: Hashable, Sendable {
 }
 
 /// A titled group of modules in the sidebar.
-public nonisolated struct DexSidebarSection: Hashable, Sendable {
+public struct DexSidebarSection: Hashable, Sendable {
     public let title: String
     public let modules: [DexModuleDescriptor]
 
@@ -45,7 +45,7 @@ public nonisolated struct DexSidebarSection: Hashable, Sendable {
 }
 
 /// What a window shows: a module, and the entry selected in it.
-public nonisolated struct DexDestination: Hashable, Codable, Sendable {
+public struct DexDestination: Hashable, Codable, Sendable {
     public var moduleID: DexModuleID
     /// The selected entry's ID in the module's own table, such as `Itm_ID` for items.
     public var entryID: Int?

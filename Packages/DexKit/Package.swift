@@ -9,7 +9,6 @@
 import PackageDescription
 
 let sharedSwiftSettings: [SwiftSetting] = [
-    .defaultIsolation(MainActor.self),
     .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
     .enableUpcomingFeature("InferIsolatedConformances"),
     .enableUpcomingFeature("MemberImportVisibility"),

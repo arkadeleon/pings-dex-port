@@ -170,7 +170,7 @@ public final class EntryListViewController<Row>: NSViewController {
 }
 
 /// A list's search and filter selections, compared to skip re-filtering when nothing changed.
-private nonisolated struct ListQuery: Equatable, Sendable {
+private struct ListQuery: Equatable, Sendable {
     let searchText: String
     let selections: [Set<Int>]
 }

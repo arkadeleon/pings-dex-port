@@ -13,7 +13,7 @@ import Foundation
 /// columns disagree with their data: `DB_Wpn.Affinity` holds reals such as `0.15`, and
 /// `DB_ItmtoCbo.Qty` holds text such as `"2 ~ 4"`. The accessors convert between storage
 /// classes when no information is lost, and throw otherwise.
-public nonisolated struct Row: Sendable {
+public struct Row: Sendable {
     public let columns: Columns
     public let values: [SQLValue]
 
@@ -102,7 +102,7 @@ public nonisolated struct Row: Sendable {
 
 extension Row {
     /// The column names of one result set, shared by all of its rows.
-    public nonisolated final class Columns: Sendable {
+    public final class Columns: Sendable {
         public let names: [String]
         private let indices: [String: Int]
 
@@ -119,6 +119,6 @@ extension Row {
 }
 
 /// A type built from one result row.
-public nonisolated protocol RowDecodable: Sendable {
+public protocol RowDecodable: Sendable {
     init(row: Row) throws(DatabaseError)
 }

@@ -8,7 +8,7 @@
 import AppKit
 
 /// What a detail pane shows for one entry: a header, stats, and each section's rows.
-public nonisolated struct EntryDetail: Sendable {
+public struct EntryDetail: Sendable {
     public var iconName: String?
     public var title: String
     /// Small tags under the title, such as "Rare 5" or a Pokémon's type.
@@ -49,7 +49,7 @@ public nonisolated struct EntryDetail: Sendable {
 }
 
 /// A stat drawn as a custom view instead of plain text.
-public nonisolated enum DetailStatView: Sendable {
+public enum DetailStatView: Sendable {
     /// A row of 16 px game icons, such as a melody's notes or elemental types.
     case icons([String])
     /// A custom view built on the main actor; receives the stat's plain text for accessibility.
@@ -57,7 +57,7 @@ public nonisolated enum DetailStatView: Sendable {
 }
 
 /// One titled table of a detail pane.
-public nonisolated struct DetailSectionSpec: Sendable {
+public struct DetailSectionSpec: Sendable {
     public let id: String
     public let title: String
     public let columns: [DetailColumn]
@@ -302,7 +302,7 @@ public final class EntryDetailViewController: NSViewController {
 }
 
 /// What a detail pane shows, compared to skip reloading when nothing changed.
-private nonisolated struct EntryDetailRequest: Equatable, Sendable {
+private struct EntryDetailRequest: Equatable, Sendable {
     let destination: DexDestination
     let language: GameLanguage
 }

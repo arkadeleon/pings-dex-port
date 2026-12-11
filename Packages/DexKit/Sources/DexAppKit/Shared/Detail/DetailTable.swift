@@ -8,7 +8,7 @@
 import AppKit
 
 /// One cell value of a detail table row.
-public nonisolated enum DetailValue: Hashable, Sendable {
+public enum DetailValue: Hashable, Sendable {
     case text(String)
     /// A 16 px game icon followed by text, with an optional VoiceOver label when `text` is empty.
     case icon(String, String, accessibilityLabel: String? = nil)
@@ -43,7 +43,7 @@ public nonisolated enum DetailValue: Hashable, Sendable {
 }
 
 /// A row of a detail table: one value per column, and where its cells lead.
-public nonisolated struct DetailRow: Hashable, Sendable {
+public struct DetailRow: Hashable, Sendable {
     /// The row's position in the query's order, which keeps the selection through a sort.
     public let index: Int
     public let values: [DetailValue]
@@ -71,7 +71,7 @@ public nonisolated struct DetailRow: Hashable, Sendable {
 }
 
 /// One column of a detail table.
-public nonisolated struct DetailColumn: Sendable {
+public struct DetailColumn: Sendable {
     public let id: String
     public let title: String
     public var width: CGFloat
@@ -122,6 +122,7 @@ public nonisolated struct DetailColumn: Sendable {
 /// Linked cells show an arrow while the pointer is over them. A double-click opens the clicked
 /// cell's link, or else the row's main link; Return opens the main link. ⌘ opens it in a new
 /// tab. The context menu offers Open in New Tab and Open in New Window.
+@MainActor
 public final class DetailTable {
     private let table: ListTable<DetailRow>
     private let navigator: DexNavigator
@@ -227,6 +228,7 @@ public final class DetailTable {
 
 /// The tables of one detail pane, of which only the last one clicked keeps its selection, so
 /// the pane shows one selected row and Copy copies what's seen.
+@MainActor
 public final class DetailSelectionGroup {
     private var tables: [WeakTable] = []
 

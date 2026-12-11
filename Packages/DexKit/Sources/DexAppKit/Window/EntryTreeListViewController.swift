@@ -186,7 +186,7 @@ public final class EntryTreeListViewController<Row>: NSViewController {
 }
 
 /// The list's search and filter selections, compared to skip re-filtering when nothing changed.
-private nonisolated struct TreeListQuery: Equatable, Sendable {
+private struct TreeListQuery: Equatable, Sendable {
     let searchText: String
     let selections: [Set<Int>]
 }

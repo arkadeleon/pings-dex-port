@@ -9,6 +9,7 @@ import Foundation
 import Observation
 
 /// One group of a list's filter, like a group box of checkboxes or a combo box.
+@MainActor
 @Observable
 public final class FilterGroup {
     public nonisolated struct Option: Sendable {

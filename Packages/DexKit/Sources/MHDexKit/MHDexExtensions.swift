@@ -32,7 +32,7 @@ public extension TableCell {
 
 public extension DetailStatView {
     /// A melee or Palico sharpness gauge stat.
-    nonisolated static func sharpness(_ sharpness: Sharpness, maximumLength: Int) -> DetailStatView {
+    static func sharpness(_ sharpness: Sharpness, maximumLength: Int) -> DetailStatView {
         .custom { _ in
             let view = SharpnessView()
             view.maximumLength = maximumLength
@@ -42,7 +42,7 @@ public extension DetailStatView {
     }
 
     /// Five elemental resistances shaded for hunter or Palico armor.
-    nonisolated static func resistances(_ resistances: [Int], isPalico: Bool) -> DetailStatView {
+    static func resistances(_ resistances: [Int], isPalico: Bool) -> DetailStatView {
         .custom { _ in
             ResistanceShade.row(resistances, style: isPalico ? ResistanceShade.palicoStyle(for:) : ResistanceShade.style(for:))
         }

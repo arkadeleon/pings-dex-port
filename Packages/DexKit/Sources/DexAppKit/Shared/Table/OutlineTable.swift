@@ -12,6 +12,7 @@ import AppKit
 ///
 /// Sorting orders each row's children. While `isFlat`, such as while searching, the rows that
 /// pass `isIncluded` are listed without the tree, in source order or sorted.
+@MainActor
 public final class OutlineTable<Row>: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
     public let outlineView = DexOutlineView()
     public let scrollView: NSScrollView = SwipeScrollView()

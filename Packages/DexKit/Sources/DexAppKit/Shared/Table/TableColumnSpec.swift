@@ -82,7 +82,7 @@ public struct TableColumnSpec<Row> {
 }
 
 /// How a cell stands out from the others: a fill behind it, its text color and weight.
-public nonisolated struct TableCellStyle: Hashable, Sendable {
+public struct TableCellStyle: Hashable, Sendable {
     public var background: DexColor?
     /// The text color on `background`; the cell's usual color when `nil`.
     public var textColor: DexColor?
@@ -96,7 +96,7 @@ public nonisolated struct TableCellStyle: Hashable, Sendable {
 }
 
 /// A fixed sRGB color, as the original Windows apps' `Color.FromArgb` values give them.
-public nonisolated struct DexColor: Hashable, Sendable {
+public struct DexColor: Hashable, Sendable {
     public let red: UInt8
     public let green: UInt8
     public let blue: UInt8
@@ -170,7 +170,7 @@ public extension TableColumnSpec {
 }
 
 /// Number formats shared by tables and detail panes.
-public nonisolated enum NumberText {
+public enum NumberText {
     /// `1,000`, with 0 shown as an en dash.
     public static func dashForZero(_ value: Int) -> String {
         value == 0 ? "–" : value.formatted()

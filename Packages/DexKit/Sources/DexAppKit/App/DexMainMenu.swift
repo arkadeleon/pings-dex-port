@@ -8,6 +8,7 @@
 import AppKit
 
 /// Actions the Dex shell defines, sent to the first responder by menu items and toolbar buttons.
+@MainActor
 @objc public protocol DexActions {
     func newWindow(_ sender: Any?)
     func showSettingsWindow(_ sender: Any?)
@@ -29,6 +30,7 @@ import AppKit
 
 /// The main menu, built in code. Items send their actions to the first responder, so each
 /// is enabled only when something in the responder chain handles it.
+@MainActor
 public enum DexMainMenu {
     public static func make(extensions: DexMenuExtensions = DexMenuExtensions()) -> NSMenu {
         let mainMenu = NSMenu()

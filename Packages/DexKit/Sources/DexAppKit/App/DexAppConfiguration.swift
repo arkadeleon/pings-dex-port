@@ -10,19 +10,19 @@ import AppKit
 /// Optional menu items injected by a specific Dex app into the standard macOS menu bar.
 public struct DexMenuExtensions {
     /// Extra items inserted into File menu after New Tab (for example, document commands).
-    public var fileMenuItems: () -> [NSMenuItem]
+    public var fileMenuItems: @MainActor () -> [NSMenuItem]
     /// Extra items inserted into View menu after Game Data Language (for example, Game Version).
-    public var viewMenuItems: () -> [NSMenuItem]
+    public var viewMenuItems: @MainActor () -> [NSMenuItem]
     /// Extra items inserted into Window menu before Bring All to Front (for example, My Talisman).
-    public var windowMenuItems: () -> [NSMenuItem]
+    public var windowMenuItems: @MainActor () -> [NSMenuItem]
     /// Extra items inserted into Help menu (for example, online Wiki links).
-    public var helpMenuItems: () -> [NSMenuItem]
+    public var helpMenuItems: @MainActor () -> [NSMenuItem]
 
     public init(
-        fileMenuItems: @escaping () -> [NSMenuItem] = { [] },
-        viewMenuItems: @escaping () -> [NSMenuItem] = { [] },
-        windowMenuItems: @escaping () -> [NSMenuItem] = { [] },
-        helpMenuItems: @escaping () -> [NSMenuItem] = { [] }
+        fileMenuItems: @escaping @MainActor () -> [NSMenuItem] = { [] },
+        viewMenuItems: @escaping @MainActor () -> [NSMenuItem] = { [] },
+        windowMenuItems: @escaping @MainActor () -> [NSMenuItem] = { [] },
+        helpMenuItems: @escaping @MainActor () -> [NSMenuItem] = { [] }
     ) {
         self.fileMenuItems = fileMenuItems
         self.viewMenuItems = viewMenuItems
@@ -33,6 +33,7 @@ public struct DexMenuExtensions {
 
 /// The declarative app manifest that drives `DexAppDelegate`, `DexMainWindowController`,
 /// `DexSidebarViewController`, `DexMainMenu`, and `DexSettingsWindowController`.
+@MainActor
 public protocol DexAppConfiguration: AnyObject {
     /// The SQLite resource filename (without `.sqlite`) inside `databaseBundle`.
     var databaseResourceName: String { get }

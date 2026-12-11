@@ -11,7 +11,7 @@ import Foundation
 ///
 /// Localized columns end in a numeric suffix, so `Itm_Name_0` is English and `Itm_Name_3` is
 /// Japanese. The raw values are those suffixes, shared across all Ping's Dex databases.
-public nonisolated enum GameLanguage: Int, CaseIterable, Sendable {
+public enum GameLanguage: Int, CaseIterable, Sendable {
     case english = 0
     case simplifiedChinese = 1
     case traditionalChinese = 2

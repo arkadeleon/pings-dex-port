@@ -8,7 +8,7 @@
 import Foundation
 import SQLite3
 
-public nonisolated enum DatabaseError: Error, Equatable {
+public enum DatabaseError: Error, Equatable {
     case notFound(String)
     case open(String)
     case prepare(message: String, sql: String)
@@ -19,11 +19,11 @@ public nonisolated enum DatabaseError: Error, Equatable {
 }
 
 extension DatabaseError: LocalizedError {
-    public nonisolated var errorDescription: String? {
+    public var errorDescription: String? {
         String(localized: "The game data couldn’t be read.")
     }
 
-    public nonisolated var failureReason: String? {
+    public var failureReason: String? {
         switch self {
         case .notFound(let path):
             "Not found: \(path)"
@@ -187,7 +187,7 @@ extension Database {
     }
 
     /// The bundled game database, opened on first use and shared by every window.
-    public nonisolated static let game: Result<Database, DatabaseError> = Result { () throws(DatabaseError) in
+    public static let game: Result<Database, DatabaseError> = Result { () throws(DatabaseError) in
         guard let url = configuredBundle.url(forResource: configuredResourceName, withExtension: "sqlite") else {
             throw .notFound("\(configuredResourceName).sqlite")
         }
@@ -198,7 +198,7 @@ extension Database {
 /// Owns an SQLite connection and its cached statements, and closes them when released.
 ///
 /// `@unchecked Sendable` is sound because only the owning `Database` actor touches it.
-private nonisolated final class Connection: @unchecked Sendable {
+private final class Connection: @unchecked Sendable {
     let handle: OpaquePointer
     var statements: [String: OpaquePointer] = [:]
 
@@ -215,4 +215,4 @@ private nonisolated final class Connection: @unchecked Sendable {
 }
 
 /// Tells SQLite to copy bound text and blobs before `sqlite3_bind_*` returns.
-private nonisolated let sqliteTransient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+private let sqliteTransient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)

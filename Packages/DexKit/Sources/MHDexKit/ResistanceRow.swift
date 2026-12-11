@@ -10,7 +10,7 @@ import DexAppKit
 
 /// Monster Hunter elemental resistance shading: a ramp from −7 (red) to +7 (green), with 0
 /// left unshaded so it remains legible in both light and dark appearances.
-public nonisolated enum ResistanceShade {
+public enum ResistanceShade {
     private static let ramp: [DexColor] = [
         DexColor(249, 92, 123), DexColor(254, 140, 127), DexColor(252, 170, 127), DexColor(255, 195, 127),
         DexColor(255, 255, 104), DexColor(255, 235, 150), DexColor(255, 246, 204),

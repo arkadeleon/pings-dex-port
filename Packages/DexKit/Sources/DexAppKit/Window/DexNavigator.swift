@@ -12,6 +12,7 @@ import Observation
 ///
 /// Like a browser, history records where the user went (another module or a cross-link),
 /// not every row they clicked: selecting in the list replaces the current destination.
+@MainActor
 @Observable
 public final class DexNavigator {
     public private(set) var destination: DexDestination {

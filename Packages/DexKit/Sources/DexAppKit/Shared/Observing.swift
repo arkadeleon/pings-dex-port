@@ -14,6 +14,7 @@ import Observation
 /// This is for side effects, such as running a query or changing a selection, which must not
 /// happen in AppKit's tracked layout methods. The owner keeps the task and cancels it when its
 /// view goes away.
+@MainActor
 public func observeChanges<Value: Equatable & Sendable>(
     _ value: @escaping @MainActor @Sendable () -> Value,
     _ body: @escaping @MainActor (Value) -> Void

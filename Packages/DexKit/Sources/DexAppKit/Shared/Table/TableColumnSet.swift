@@ -9,6 +9,7 @@ import AppKit
 
 /// A table's columns, and what lists and outlines do with them alike: set up the header,
 /// make cells, sort and copy rows.
+@MainActor
 public final class TableColumnSet<Row> {
     public let specs: [TableColumnSpec<Row>]
     /// The name column: the one that can't be hidden, or else the first. Type-select matches

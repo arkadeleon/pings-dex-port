@@ -483,14 +483,14 @@ private final class CurrentList {
 
 /// Pairs the shown module with its cross-link counter so link jumps reset filters even within
 /// the same module.
-private nonisolated struct ModuleVisit: Equatable, Sendable {
+private struct ModuleVisit: Equatable, Sendable {
     let moduleID: DexModuleID
     let linkCount: Int
 }
 
 /// Encoded into each main window's restorable state so windows and tabs reopen with their
 /// module, selection, history, and search queries intact.
-private nonisolated struct RestorableWindowState: Codable, Sendable {
+private struct RestorableWindowState: Codable, Sendable {
     let destination: DexDestination
     let backHistory: [DexDestination]
     let forwardHistory: [DexDestination]

@@ -10,6 +10,7 @@ import AppKit
 /// The table header's context menu, which shows and hides columns as in Finder's list view.
 /// Sortable tables also get Default Order, which clears the sort to show rows in the game's
 /// order again, since clicking a header only switches between ascending and descending.
+@MainActor
 public final class ColumnMenu: NSObject, NSMenuDelegate {
     private weak var tableView: NSTableView?
     /// Columns that must stay visible, such as the name column.

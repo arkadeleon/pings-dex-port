@@ -9,6 +9,7 @@ import AppKit
 
 /// A row's context menu: Open in New Tab and Open in New Window when the row leads somewhere,
 /// then Copy.
+@MainActor
 public func makeRowMenu(opening destination: DexDestination?, copyingFrom tableView: some RowCommands) -> NSMenu {
     let menu = NSMenu()
     if let destination {
@@ -30,6 +31,7 @@ public func makeRowMenu(opening destination: DexDestination?, copyingFrom tableV
 
 /// Follows a link from a row: in this window, recording history, or in a new tab when ⌘ is
 /// held, as in Safari.
+@MainActor
 public func open(_ destination: DexDestination, from view: NSView, navigator: DexNavigator) {
     if NSApp.currentEvent?.modifierFlags.contains(.command) == true {
         let item = NSMenuItem()
@@ -41,6 +43,7 @@ public func open(_ destination: DexDestination, from view: NSView, navigator: De
 }
 
 /// A `DexDestination` carried by a menu item's `representedObject`.
+@MainActor
 public final class DestinationBox: NSObject {
     public let destination: DexDestination
 

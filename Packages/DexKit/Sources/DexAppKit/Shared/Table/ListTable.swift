@@ -13,6 +13,7 @@ import AppKit
 /// - the sort and the columns' widths, order and visibility are autosaved;
 /// - type-select, Copy and drag use the cells' text;
 /// - rows are filtered by `isIncluded` without losing the selection.
+@MainActor
 public final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewDelegate {
     public let tableView = DexTableView()
     /// Encloses the table. A fitted table's scroll view is as tall as its rows and passes

@@ -9,6 +9,7 @@ import AppKit
 import Observation
 
 /// How a module arranges its content panes to the right of the sidebar.
+@MainActor
 public enum DexModuleLayout {
     /// Standard 3-pane layout: sidebar + content list + detail pane.
     case masterDetail(list: NSViewController, detail: NSViewController)
@@ -18,6 +19,7 @@ public enum DexModuleLayout {
 
 /// A module's screens in one window. The window creates it on the first visit and keeps it,
 /// so the list's search, filter, sort and scroll position survive switching modules.
+@MainActor
 public protocol DexModuleController: AnyObject {
     /// The list pane (used by the default `.masterDetail` layout).
     var listViewController: NSViewController { get }
@@ -44,6 +46,7 @@ public extension DexModuleController {
 
 /// A module's own toolbar control, with a menu that stands in for it when the toolbar is too
 /// narrow to show it.
+@MainActor
 public struct ToolbarAccessory {
     public let view: NSView
     public let label: String
@@ -57,6 +60,7 @@ public struct ToolbarAccessory {
 }
 
 /// A list's search text, filter groups, and row counts, driven by the window's toolbar.
+@MainActor
 @Observable
 public final class ListState {
     public var searchText = ""
@@ -103,6 +107,7 @@ public final class ListState {
 }
 
 /// A module whose screens aren't built yet.
+@MainActor
 public final class PlaceholderModuleController: DexModuleController {
     public let listViewController: NSViewController
     public let detailViewController: NSViewController = NoSelectionViewController()
