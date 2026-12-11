@@ -248,13 +248,12 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 
 ### Group C: Reference Charts
 
-#### Phase 9: Type Effectiveness & Nature Effectiveness charts [1–2 d]
-- **Type Effectiveness** (`Form_Other_VSEffectiveness`, `.singlePane`):
-  - Interactive 18×18 matrix (`DB_NO_VS` Normal Battle / `DB_NO_VS_I` Inverse Battle, toggled by a 2-segment `NSSegmentedControl`).
-  - Hover/click row & column highlighting, clear color + numeric badges (`2×`, `½×`, `0×`) that don't rely on color alone, and optional dual-type defender selector to inspect combined multipliers (`4×`, `2×`, `½×`, `¼×`, `0×`).
-- **Nature Effectiveness** (`Form_Other_NTEffectiveness`, `.singlePane`):
-  - Full 25-nature table (`DB_NO_NT` + `ID_NT_Name`) showing Increased Stat (+10%, tinted + `+` sign), Decreased Stat (−10%, tinted + `−` sign), Liked/Disliked Berry Flavor, and Neutral indicator, sortable by name or affected stat.
-- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies all 324 Normal + 324 Inverse multipliers and all 25 natures in all 9 languages against `DB_NO_VS`, `DB_NO_VS_I`, and `DB_NO_NT`.
+#### Phase 9: Type Effectiveness & Nature Effectiveness charts [1–2 d] ✅ done 2026-12-11
+- `Data/Nature.swift`: `BerryFlavor` (`spicy`, `sour`, `sweet`, `dry`, `bitter`) and `Nature` model loading all 25 natures (`DB_NO_NT` joined with `ID_NT_Name` across all 9 languages) with increased/decreased stats (`+10%` / `−10%`), neutral status, and liked/disliked Berry flavors.
+- `Features/Charts/TypeEffectivenessViewController.swift` & `TypeEffectivenessModuleController.swift` (`.singlePane`): interactive 18×18 matrix (`DB_NO_VS` Normal / `DB_NO_VS_I` Inverse toggled by `NSSegmentedControl`), hover/click row & column highlighting, accessible color + numeric badges (`2×`, `½×`, `0×`), live matchup readout, and a **Dual-Type Defender Inspector** (`4×`, `2×`, `½×`, `¼×`, `0×`); reloads automatically on `GameLanguage` changes.
+- `Features/Charts/NatureEffectivenessViewController.swift` & `NatureEffectivenessModuleController.swift` (`.singlePane`): sortable, searchable, autosaved `ListTable<Nature>` (`NatureList`) displaying `#`, Name, Increased (`+10%`), Decreased (`−10%`), Liked/Disliked Berry flavors, and per-stat modifier columns (`ATK`…`SPD`), reloading on `GameLanguage` changes.
+- Wired `.typeEffectiveness` and `.natureEffectiveness` in `PokeDexConfiguration.swift` and added 16 9-language keys to `Localizable.xcstrings` (64 keys total).
+- **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies all 324 Normal + 324 Inverse multipliers, 18×9 localized type names, and all 25×9 natures (stat modifiers & Berry flavors) against `DB_NO_VS`, `DB_NO_VS_I`, and `DB_NO_NT` with 0 mismatches.
 
 ### Group D: Calculators (Pure `nonisolated` Engines + `.singlePane` UI)
 
@@ -324,6 +323,6 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 | M0 Groundwork | G1–G2 | ✅ Plain `pokedex.sqlite`, verified schema & language map, `Dex.xcstrings`, asset catalogs, SQL dumps & color palette |
 | M1 Foundation | 1–2 | ✅ `DexAppKit` extensions done, clean Swift 6 `nonisolated` Xcode project, shared Retina badges & stat bars |
 | M2 Core Pokédex | 3–8 | ✅ Pokémon (list, detail, lazy learnsets), Moves, Abilities, and Items pass literal-SQL checks across all 9 languages |
-| M3 Reference Charts | 9 | Type Effectiveness (Normal/Inverse) and Nature Effectiveness charts verified |
+| M3 Reference Charts | 9 | ✅ Type Effectiveness (Normal/Inverse) and Nature Effectiveness charts verified |
 | M4 Calculators | 10–12 | Move Effectiveness, Target Speed, IV, Catch Rate, and Breeding Chain verified against exe formulas |
 | M5 Polish | 13 | State restoration, VoiceOver, 9-language localization, and App Icon complete |
