@@ -257,12 +257,13 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 
 ### Group D: Calculators (Pure `nonisolated` Engines + `.singlePane` UI)
 
-#### Phase 10: Move Effectiveness & Target Speed Calculators [1–2 d]
-- **Move Effectiveness Calculator (`Form_App_MoveEffectCalculator`):**
-  - Pick 1–4 attacking move types (or pick a Pokémon's moveset) and compute offensive coverage across all existing Pokémon / type combinations (how many hit super-effectively, neutrally, resisted, or immune), with clickable results cross-linking to **Pokémon**.
-- **Target Speed Calculator (`Form_App_TargetSpeedCalculator`):**
-  - Input target Pokémon, Level, IV, EV, Nature, Stat Stage (−6…+6), Held Item (Choice Scarf, Iron Ball, etc.), Ability (Swift Swim, Chlorophyll, Unburden, etc.), and Field (Tailwind, Paralysis, Trick Room) → computes exact effective Speed and lists all Pokémon that outspeed/underspeed/tie it under configurable opponent builds.
-- **Done when:** `xcodebuild` succeeds; a throwaway Swift 6 driver verifies both pure engines against `Form_App_MoveEffectCalculator` and `Form_App_TargetSpeedCalculator` formulas from G2 across edge cases (truncation/rounding order, neutral vs boosting natures, Trick Room, immunities).
+#### Phase 10: Move Effectiveness & Target Speed Calculators [1–2 d] ✅ done 2026-12-11
+- `Features/Calculators/MoveEffectivenessCalculator.swift`: pure `nonisolated` `MoveEffectivenessEngine` + `MoveCoverageTarget.loadAll(in:language:)` loading all 2,304 `(Pokémon, Ability)` profiles from `DB_PM_AdvVSType` (or 1,051 deduplicated Pokémon forms when abilities are off / Inverse Battle is active) to evaluate best attacking multipliers across 1–4 chosen move types.
+- `Features/Calculators/MoveEffectivenessViewController.swift` & `MoveEffectivenessModuleController.swift` (`.singlePane`): 4 move-type pickers, Normal/Inverse toggle, Include Abilities checkbox, 5-segment coverage filter bar (`All`, `Super Effective`, `Neutral`, `Resisted`, `No Effect` with live counts & percentages), and sortable/searchable `ListTable<MoveCoverageEntry>` (`MoveEffectivenessResults`) cross-linking to **Pokémon** and **Abilities**.
+- `Features/Calculators/TargetSpeedCalculator.swift`: pure `nonisolated` `SpeedCalculatorEngine` (Gen 3–7 Speed stat formula, stat stages `−6…+6`, Choice Scarf / Quick Powder / Iron Ball, Swift Swim / Chlorophyll / Unburden / Quick Feet / Slow Start, Tailwind, Paralysis, Trick Room, and `minimumBaseSpeed`) + `SpeedPokemon.loadAll(in:language:)` loading all 1,051 forms.
+- `Features/Calculators/TargetSpeedViewController.swift` & `TargetSpeedModuleController.swift` (`.singlePane`): target Pokémon preset or custom Base Speed, Level/IV/EV steppers, Nature/Stage/Item/Ability/Field controls, configurable Opponent Benchmark, live Effective Speed & Min Base Speed readouts, turn-order filter segments (`All`, `Moves First`, `Speed Tie`, `Moves After`), and sortable/searchable `ListTable<SpeedComparisonRow>` (`TargetSpeedResults`) cross-linking to **Pokémon**.
+- Wired `.moveEffectiveness` and `.speedCalculator` in `PokeDexConfiguration.swift` and added 22 9-language keys to `Localizable.xcstrings` (86 keys total).
+- **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies 2,304 ability-aware & 1,051 base-type coverage evaluations (including Wonder Guard Shedinja & Inverse Battle) and exact Speed/Trick Room/minimum-base-speed calculations across all 1,051 Pokémon with 0 mismatches.
 
 #### Phase 11: IV Calculator & Catch Rate Calculator [1–2 d]
 - **IV Calculator (`Form_App_IVCalculator`):**

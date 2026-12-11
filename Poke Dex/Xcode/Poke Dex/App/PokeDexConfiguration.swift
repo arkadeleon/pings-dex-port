@@ -80,6 +80,8 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
         case .item: ItemModuleController(navigator: navigator)
         case .typeEffectiveness: TypeEffectivenessModuleController()
         case .natureEffectiveness: NatureEffectivenessModuleController()
+        case .moveEffectiveness: MoveEffectivenessModuleController(navigator: navigator)
+        case .speedCalculator: TargetSpeedModuleController(navigator: navigator)
         default: PlaceholderModuleController(title: module.title)
         }
     }
