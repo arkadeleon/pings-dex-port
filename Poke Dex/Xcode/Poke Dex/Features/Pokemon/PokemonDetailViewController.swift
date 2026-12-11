@@ -17,6 +17,12 @@ final class PokemonDetailViewController: NSViewController {
         let language: GameLanguage
     }
 
+    private struct LearnsetRequest: Equatable, Sendable {
+        let pokemonID: Int?
+        let version: GameVersion
+        let language: GameLanguage
+    }
+
     private let navigator: DexNavigator
     private let settings: DexSettings
     private let database: Result<Database, DatabaseError>
@@ -62,6 +68,48 @@ final class PokemonDetailViewController: NSViewController {
         content: evolutionTable.view
     )
 
+    // Learnset (lazy per Pokémon + GameVersion)
+    private lazy var learnsetFilterControl: NSSegmentedControl = {
+        let control = NSSegmentedControl(
+            labels: LearnMethodCategory.allCases.map(\.title),
+            trackingMode: .selectOne,
+            target: self,
+            action: #selector(learnsetCategoryChanged)
+        )
+        control.selectedSegment = 0
+        control.controlSize = .small
+        return control
+    }()
+    private lazy var learnsetTable = DetailTable(
+        title: String(localized: "Learnset", table: "Dex"),
+        autosaveName: "PokemonDetailLearnset",
+        columns: [
+            .text("Method", title: String(localized: "Level", table: "Dex"), width: 78),
+            .name("Move", title: String(localized: "Move", table: "Dex"), width: 150),
+            .text("Type", title: String(localized: "TypeLabel", table: "Dex"), width: 72),
+            .text("Category", title: String(localized: "Category", table: "Dex"), width: 78),
+            .number("Power", title: String(localized: "Power", table: "Dex"), width: 46),
+            .number("Accuracy", title: String(localized: "Accuracy", table: "Dex"), width: 48),
+            .number("PP", title: String(localized: "PP", table: "Dex"), width: 40),
+        ],
+        navigator: navigator,
+        selectionGroup: selectionGroup
+    )
+    private lazy var learnsetContentStack: NSStackView = {
+        let stack = NSStackView(views: [learnsetFilterControl, learnsetTable.view])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 8
+        NSLayoutConstraint.activate([
+            learnsetTable.view.widthAnchor.constraint(equalTo: stack.widthAnchor),
+        ])
+        return stack
+    }()
+    private lazy var learnsetSection = DetailSectionView(
+        title: String(localized: "Learnset", table: "Dex"),
+        content: learnsetContentStack
+    )
+
     // Pokédex descriptions
     private let descriptionsGrid = StatsGridView()
     private lazy var descriptionsSection = DetailSectionView(
@@ -71,8 +119,11 @@ final class PokemonDetailViewController: NSViewController {
 
     private var observationTasks: [Task<Void, Never>] = []
     private var loadTask: Task<Void, Never>?
+    private var learnsetTask: Task<Void, Never>?
     private var shownRequest: LoadRequest?
+    private var shownLearnsetRequest: LearnsetRequest?
     private var currentDetail: PokemonDetail?
+    private var currentLearnset: [PokemonLearnsetEntry] = []
 
     init(
         navigator: DexNavigator,
@@ -116,6 +167,7 @@ final class PokemonDetailViewController: NSViewController {
             content: matchupsView
         ))
         stackView.addArrangedSubview(evolutionSection)
+        stackView.addArrangedSubview(learnsetSection)
         stackView.addArrangedSubview(descriptionsSection)
     }
 
@@ -193,9 +245,22 @@ final class PokemonDetailViewController: NSViewController {
             }) { [weak self] key in
                 guard let self, key.destination.moduleID == PokeModule.pokemon.moduleID else { return }
                 load(LoadRequest(pokemonID: key.destination.entryID, language: key.language))
+                loadLearnset(LearnsetRequest(
+                    pokemonID: key.destination.entryID,
+                    version: PokeSettings.shared.gameVersion,
+                    language: key.language
+                ))
             },
-            observeChanges({ PokeSettings.shared.gameVersion }) { [weak self] _ in
-                self?.refreshDescriptions()
+            observeChanges({ PokeSettings.shared.gameVersion }) { [weak self] version in
+                guard let self else { return }
+                refreshDescriptions()
+                if navigator.destination.moduleID == PokeModule.pokemon.moduleID {
+                    loadLearnset(LearnsetRequest(
+                        pokemonID: navigator.destination.entryID,
+                        version: version,
+                        language: settings.gameLanguage
+                    ))
+                }
             },
         ]
     }
@@ -383,9 +448,78 @@ final class PokemonDetailViewController: NSViewController {
         descriptionsGrid.setRows(views: rows)
     }
 
+    private func loadLearnset(_ request: LearnsetRequest) {
+        guard request != shownLearnsetRequest else { return }
+        learnsetTask?.cancel()
+        guard let pokemonID = request.pokemonID else {
+            shownLearnsetRequest = request
+            currentLearnset = []
+            learnsetTable.setRows([])
+            updateSectionVisibility()
+            return
+        }
+
+        let databaseResult = database
+        learnsetTask = Task { [weak self] in
+            do {
+                let db = try databaseResult.get()
+                let entries = try await PokemonLearnsetEntry.load(
+                    pokemonID: pokemonID,
+                    version: request.version,
+                    in: db,
+                    language: request.language
+                )
+                guard let self, !Task.isCancelled else { return }
+                let keepsSelection = shownLearnsetRequest?.pokemonID == pokemonID
+                shownLearnsetRequest = request
+                currentLearnset = entries
+                applyLearnsetFilter(keepsSelection: keepsSelection)
+            } catch {
+                guard let self, !Task.isCancelled else { return }
+                shownLearnsetRequest = request
+                currentLearnset = []
+                learnsetTable.setRows([])
+                updateSectionVisibility()
+            }
+        }
+    }
+
+    @objc private func learnsetCategoryChanged() {
+        applyLearnsetFilter(keepsSelection: false)
+    }
+
+    private func applyLearnsetFilter(keepsSelection: Bool) {
+        let selectedCategory = LearnMethodCategory(rawValue: learnsetFilterControl.selectedSegment) ?? .all
+        let filtered = selectedCategory == .all
+            ? currentLearnset
+            : currentLearnset.filter { $0.methodCategory == selectedCategory }
+
+        let rows: [DetailRow] = filtered.enumerated().map { index, entry in
+            DetailRow(
+                index: index,
+                values: [
+                    .text(entry.methodText),
+                    .text(entry.moveName),
+                    .text(entry.typeName),
+                    entry.categoryIconName.map { .icon($0, entry.categoryName) } ?? .text(entry.categoryName),
+                    .dashedNumber(entry.power),
+                    .dashedNumber(entry.accuracy),
+                    .dashedNumber(entry.pp),
+                ],
+                links: [1: DexDestination(module: .move, entryID: entry.moveID)],
+                styles: [
+                    2: TableCellStyle(background: entry.type.dexColor, textColor: entry.type.dexForegroundColor, isBold: true),
+                ]
+            )
+        }
+        learnsetTable.setRows(rows, keepsSelection: keepsSelection)
+        updateSectionVisibility()
+    }
+
     private func updateSectionVisibility() {
         let hidesEmpty = settings.hidesEmptySections
         evolutionSection.isHidden = hidesEmpty && evolutionTable.isEmpty
+        learnsetSection.isHidden = hidesEmpty && currentLearnset.isEmpty
         descriptionsSection.isHidden = hidesEmpty && (currentDetail?.descriptions.isEmpty ?? true)
     }
 

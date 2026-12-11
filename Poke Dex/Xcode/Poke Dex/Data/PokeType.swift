@@ -86,11 +86,23 @@ enum PokeType: Int, CaseIterable, Hashable, Codable, Sendable {
 
     /// High-contrast foreground text color computed from relative sRGB luminance.
     var foregroundColor: NSColor {
-        let (r, g, b) = rgb
-        let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-        return luminance > 0.68
+        isLightBackground
             ? NSColor(srgbRed: 0.14, green: 0.14, blue: 0.14, alpha: 1)
             : .white
+    }
+
+    var dexColor: DexColor {
+        let (r, g, b) = rgb
+        return DexColor(UInt8((r * 255).rounded()), UInt8((g * 255).rounded()), UInt8((b * 255).rounded()))
+    }
+
+    var dexForegroundColor: DexColor {
+        isLightBackground ? DexColor(36, 36, 36) : .white
+    }
+
+    private var isLightBackground: Bool {
+        let (r, g, b) = rgb
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 0.68
     }
 
     /// Loads localized names for all 18 types from `ID_ID_Type`.

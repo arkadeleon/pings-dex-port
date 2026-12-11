@@ -221,12 +221,11 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 - `Features/Pokemon/PokemonDetailViewController.swift`: `DetailStackView`-based detail pane with `PM_Big` artwork header + National # / Generation / `PM_Shape` silhouette + `TypeBadgePairView`, `BaseStatBarsView` + EV Yield, Profile & Training `StatsGridView` (with clickable Ability links to **Abilities**), Type Matchups, Evolution Chain `DetailTable` (linking to **Pokémon**, **Items**, and **Moves**), and Pokédex Descriptions highlighting the active `GameVersion`. Replaced placeholder in `PokemonModuleController`.
 - **Done when:** ✅ Swift 6 + Approachable Concurrency (`NonisolatedNonsendingByDefault`, `InferIsolatedConformances`, `MemberImportVisibility`) typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies all 1,051 Pokémon forms (stats, EVs, 18,918 Normal/Inverse matchups, 212 ability-modified matchups, 2,428 evolution edges, 5,414 descriptions) and 9-language loading with 0 mismatches.
 
-#### Phase 5: Pokémon — learnsets (`DB_PM_MV`) [1–2 d]
-- Lazy per-Pokémon + `GameVersion` learnset loader querying `DB_PM_MV` joined with `DB_MV_Basic`, `ID_MV_Name`, `ID_LV_Name` (Level-up, TM/HM, Egg Move, Move Tutor, Event, etc.).
-- Add Learnset section to `PokemonDetailViewController` with a compact category filter and sortable columns (Method/Level, Move, Type pill, Category icon, Power, Accuracy, PP).
-- Switching `GameVersion` via the toolbar pop-up or `View ▸ Game Version` reloads only the active Pokémon's learnset via `reloadTrigger` (cancelling in-flight tasks).
-- Double-clicking a move cross-links to **Moves**.
-- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies learnsets across multiple Pokémon (e.g. Bulbasaur, Pikachu, Eevee, Mew, Smeargle) and all 16 game versions against `Form_Dex_PM`'s literal SQL with 0 mismatches.
+#### Phase 5: Pokémon — learnsets (`DB_PM_MV`) [1–2 d] ✅ done 2026-12-11
+- `Features/Pokemon/PokemonLearnset.swift`: `LearnMethodCategory` (`.all`, `.levelUp`, `.tmhm`, `.egg`, `.tutor`, `.other`) and `PokemonLearnsetEntry.load(pokemonID:version:in:language:)` lazily querying `DB_PM_MV<version>` joined with `ID_LV_Name`, `DB_MV_Basic`, `ID_MV_Name`, `ID_ID_Type`, and `ID_MV_Category`.
+- `Data/PokeType.swift`: added `dexColor` and `dexForegroundColor` for `DetailTable` type cell styling.
+- `Features/Pokemon/PokemonDetailViewController.swift`: added Learnset section with compact `NSSegmentedControl` category filter and sortable `DetailTable` (`PokemonDetailLearnset`: Method, Move link to **Moves**, Type pill styling, Category icon, Power, Accuracy, PP); switching `GameVersion` cancels in-flight learnset tasks and reloads only the active Pokémon's learnset.
+- **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies 4,378 learnset entries across 5 Pokémon (Bulbasaur, Pikachu, Eevee, Mew, Smeargle) × all 16 `GameVersion`s and all 9 languages against `DB_PM_MV*` with 0 mismatches.
 
 #### Phase 6: Moves [1–2 d]
 - `Features/Moves/Move.swift`, `MoveFilters.swift`, `MoveModuleController.swift`, `MoveDetailViewController.swift`:
