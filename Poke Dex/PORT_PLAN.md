@@ -161,14 +161,17 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 
 ### Groundwork
 
-#### G1: Decrypt the database and inspect schema [1–2 d]
-- Inspect the connection-string builder in `PokeDex.exe` (via `python3 -I`) to recover the real RC4 password behind the `DontStealMyWork!` decoy.
-- Write `Tools/decrypt_db.py` (pure Python, no Windows/.NET runtime) to decrypt `Windows/System.Data.SQLite.Linq.dll` and run `VACUUM INTO` → `Xcode/Poke Dex/Resources/pokedex.sqlite`.
-- Write `Tools/dump_schema.py` → `Tools/schema.md`:
-  - Record every table, column, row count, index, and primary key.
-  - Verify the exact `_0`…`_8` language column order.
-  - Verify `ID_ID_Game` IDs (the 16 learnset versions), `ID_PM_Des22`…`29` mapping, and `DB_PM_MV` row count & indexing.
-- **Done when:** `sqlite3 pokedex.sqlite "PRAGMA integrity_check;"` returns `ok`, all 55 referenced tables from §1.1 are present and documented in `Tools/schema.md`, and the `_0`…`_8` language order is confirmed.
+#### G1: Decrypt the database and inspect schema [1–2 d] ✅ done 2026-12-11
+- **Findings:**
+  - `Password=DontStealMyWork!` in the connection string is a decoy. The real RC4 password is assembled from three `int[]` `FieldRVA` arrays (`0x1a4000`, `0x1a4020`, `0x1a4038`): `Fxxk_0ff_u_A$$Hole!`.
+  - Codec: System.Data.SQLite legacy RC4, reset per 1,024-byte page, keyed by the first 16 bytes of SHA-1(UTF-8 password).
+- `Tools/decrypt_db.py`: pure Python, decrypts all 17,902 pages of `Windows/System.Data.SQLite.Linq.dll`; `VACUUM INTO` → `Xcode/Poke Dex/Resources/pokedex.sqlite` (18 MB, `PRAGMA integrity_check` = `ok`).
+- `Tools/dump_schema.py` → `Tools/schema.md`:
+  - **63 tables** (no indexes, views, or triggers): 1,051 Pokémon forms (`DB_PM_Basic`, 807 species in `ID_PM_Name`), 728 Moves (`DB_MV_Basic`), 234 Abilities (`DB_AB_Basic`), 959 Items (`DB_IT_Basic`), 1,051 Evolution rows (`DB_PM_Evo`), 2,304 ability-adjusted matchups (`DB_PM_AdvVSType`), 18×18 Normal/Inverse type matrices (`DB_NO_VS`, `DB_NO_VS_I`), 25 Natures (`DB_NO_NT`), and **16 separate per-version learnset tables** (`DB_PM_MV{1,4,5,7,8,10,12,13,15,16,18,20,22,24,26,28}`, 518,041 rows total).
+  - **Language suffix order confirmed:** `_0`…`_8` = `en, zh-CN, zh-TW, ja, ko, de, fr, it, es` (matches `DexAppKit`'s `GameLanguage` directly). Only 3 Korean lookup columns are empty (`ID_AB_EffectOn`, `ID_AB_Target`, `ID_AB_Trigger` `_4`), falling back to English.
+  - `DB_PM_Basic` height/weight columns store imperial (`_0`: inches, lbs) and metric (`_1`: meters, kg).
+  - `ID_PM_Des22`…`29` hold Gen 6–7 Pokédex descriptions (`X`, `Y`, `OR`, `AS`, `S`, `M`, `US`, `UM`).
+- **Done when:** ✅ `PRAGMA integrity_check` returns `ok`, all 63 tables are documented in `Tools/schema.md`, and the `_0`…`_8` language order is confirmed.
 
 #### G2: Extract strings, images, SQL queries, and calculator formulas [1–2 d]
 - `Tools/extract_strings.py` → `Xcode/Poke Dex/Resources/Dex.xcstrings` (166 keys × 9 languages from `Windows/Language/*.resources`).
