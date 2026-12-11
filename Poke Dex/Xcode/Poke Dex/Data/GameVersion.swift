@@ -5,6 +5,7 @@
 //  Created by Leon Li on 2026/12/11.
 //
 
+import DexAppKit
 import Foundation
 
 /// One of the 16 Pokémon game version groups that have a dedicated learnset table (`DB_PM_MV<id>`).
@@ -58,5 +59,24 @@ enum GameVersion: Int, CaseIterable, Codable, Sendable {
     /// Localized display name from the `Dex` string table (e.g. "Gen7 - Ultra Sun / Ultra Moon").
     var title: String {
         String(localized: String.LocalizationValue("GameID\(rawValue)"), table: "Dex")
+    }
+
+    /// Loads individual game version names (`1...29`) from `ID_ID_Game` for the given language.
+    static func databaseNames(
+        in database: Database,
+        language: GameLanguage
+    ) async throws(DatabaseError) -> [Int: String] {
+        let col = "ID_Game_\(language.rawValue)"
+        let rows = try await database.rows(
+            "SELECT ID_Game_ID, \(col), ID_Game_0 FROM ID_ID_Game WHERE ID_Game_ID > 0 ORDER BY ID_Game_ID"
+        )
+        var result: [Int: String] = [:]
+        for row in rows {
+            let id = try row.int("ID_Game_ID")
+            let localized = try row.optionalString(col)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let fallback = try row.optionalString("ID_Game_0") ?? ""
+            result[id] = (localized?.isEmpty == false) ? localized! : fallback
+        }
+        return result
     }
 }

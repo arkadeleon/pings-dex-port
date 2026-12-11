@@ -198,13 +198,14 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 - Implemented `GameVersion` (16 learnset tables), `PokeDatabase`, `PokeSettings` (`gameVersion`), `PokeModule` (11 modules in 3 sections), `WikiLinks` (8 Online Wikis), `AboutPanel`, `PokeDexConfiguration` (`View ▸ Game Version` submenu, `Help ▸ Online Wiki`, and General Settings row), and `PokeDexApp`.
 - **Done when:** ✅ `DexKit` builds cleanly (`swift build`), `Poke Dex` passes Swift 6 strict concurrency + `MemberImportVisibility` typecheck with 0 errors/0 warnings, `MHXX Dex` passes full typecheck with 0 errors, and a throwaway Swift 6 driver verifies `pokedex.sqlite` across all 9 languages, all 16 learnset tables (518,041 rows), and `RangeFilter`/`ListState`.
 
-#### Phase 2: Shared Pokémon UI components & lookup models [1 d]
-- `Data/PokeType.swift`: 18 types with official colors (dark/light mode safe), localized names from `ID_ID_Type`, and `TypeEffectiveness` matrix loader (`DB_NO_VS` and `DB_NO_VS_I`).
-- `Data/GameVersion.swift`: the 16 learnset versions from `ID_ID_Game`, grouped by generation, with localized names.
-- `Shared/TypeBadgeView.swift`: crisp Retina type pills (single or dual type) with accessible contrast and VoiceOver labels.
-- `Shared/BaseStatBarsView.swift`: native horizontal bar chart for HP / Atk / Def / SpA / SpD / Spe + Total (color-coded by stat tier, monospaced digits, VoiceOver descriptions).
-- `Shared/StatusBadgeView.swift`: native status pills (Burn, Freeze, Paralyze, Poison, Sleep).
-- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies `ID_ID_Type` (18 types × 9 languages), `DB_NO_VS` & `DB_NO_VS_I` (18×18 matrices), and `ID_ID_Game` (16 versions × 9 languages).
+#### Phase 2: Shared Pokémon UI components & lookup models [1 d] ✅ done 2026-12-11
+- `Data/PokeType.swift`: 18 types (`1...18`) with official RGB colors from `Tools/sql/colors.md`, automatic contrast foreground colors, `ID_ID_Type` localized loader, and `TypeEffectiveness` / `BattleRule` (`DB_NO_VS` & `DB_NO_VS_I`) single/dual-type multiplier evaluator.
+- `Data/GameVersion.swift`: added `databaseNames(in:language:)` loading `ID_ID_Game` (`1...29`) alongside the 16 learnset versions.
+- `Data/StatusCondition.swift`: 5 status conditions (`Burn`, `Freeze`, `Paralyze`, `Poison`, `Sleep`) with 9-language `Localizable.xcstrings` entries and badge colors.
+- `Shared/TypeBadgeView.swift`: native Retina `TypeBadgeView` + reusable `TypeBadgePairView` with VoiceOver labels.
+- `Shared/BaseStatBarsView.swift`: `PokeStat`, `BaseStats`, and native horizontal `BaseStatBarsView` (HP–Spe + Total, tier color-coding, monospaced digits, VoiceOver summary).
+- `Shared/StatusBadgeView.swift`: native Retina `StatusBadgeView` pill.
+- **Done when:** ✅ Swift 6 + `MemberImportVisibility` typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies `ID_ID_Type` (18 types × 9 languages), `DB_NO_VS` & `DB_NO_VS_I` (324 + 324 multipliers, 120 non-neutral each), `ID_ID_Game` (29 games / all 16 learnset IDs × 9 languages), and `BaseStats`.
 
 ### Group B: Core Pokédex Modules
 
@@ -326,7 +327,7 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 | Milestone | Phases | Done when |
 |---|---|---|
 | M0 Groundwork | G1–G2 | ✅ Plain `pokedex.sqlite`, verified schema & language map, `Dex.xcstrings`, asset catalogs, SQL dumps & color palette |
-| M1 Foundation | 1–2 | `DexAppKit` extensions done, clean Swift 6 `nonisolated` Xcode project, shared Retina badges & stat bars |
+| M1 Foundation | 1–2 | ✅ `DexAppKit` extensions done, clean Swift 6 `nonisolated` Xcode project, shared Retina badges & stat bars |
 | M2 Core Pokédex | 3–8 | Pokémon (list, detail, lazy learnsets), Moves, Abilities, and Items pass literal-SQL checks across all 9 languages |
 | M3 Reference Charts | 9 | Type Effectiveness (Normal/Inverse) and Nature Effectiveness charts verified |
 | M4 Calculators | 10–12 | Move Effectiveness, Target Speed, IV, Catch Rate, and Breeding Chain verified against exe formulas |

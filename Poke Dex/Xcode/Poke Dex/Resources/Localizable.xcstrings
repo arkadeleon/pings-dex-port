@@ -1,412 +1,702 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "A Mac port of Ping’s PokéDex" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Mac-Portierung von Ping’s PokéDex"
+  "sourceLanguage": "en",
+  "strings": {
+    "A Mac port of Ping’s PokéDex": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Mac-Portierung von Ping’s PokéDex"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Mac port of Ping’s PokéDex"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Mac port of Ping’s PokéDex"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una adaptación para Mac de Ping’s PokéDex"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una adaptación para Mac de Ping’s PokéDex"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un portage Mac de Ping’s PokéDex"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un portage Mac de Ping’s PokéDex"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un porting Mac di Ping’s PokéDex"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un porting Mac di Ping’s PokéDex"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ping’s PokéDex の Mac 移植版"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping’s PokéDex の Mac 移植版"
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ping’s PokéDex의 Mac 포팅 버전"
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping’s PokéDex의 Mac 포팅 버전"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ping’s PokéDex 的 Mac 移植版"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping’s PokéDex 的 Mac 移植版"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ping’s PokéDex 的 Mac 移植版"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping’s PokéDex 的 Mac 移植版"
           }
         }
       }
     },
-    "Calculators" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechner"
+    "Burn": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbrennung"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculators"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burn"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculadoras"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quemadura"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculatrices"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brûlure"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calcolatori"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scottatura"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "計算ツール"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やけど"
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계산기"
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화상"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "计算器"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灼伤"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "計算器"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灼傷"
           }
         }
       }
     },
-    "Game Version" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spielversion"
+    "Calculators": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechner"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Game Version"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculators"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versión del juego"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculadoras"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version du jeu"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculatrices"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versione di gioco"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calcolatori"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ゲームバージョン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計算ツール"
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "게임 버전"
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계산기"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "游戏版本"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计算器"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "遊戲版本"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計算器"
           }
         }
       }
     },
-    "Game Version:" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spielversion:"
+    "Freeze": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefroren"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Game Version:"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freeze"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versión del juego:"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Congelación"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version du jeu :"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gel"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versione di gioco:"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Congelamento"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ゲームバージョン："
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こおり"
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "게임 버전:"
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼음"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "游戏版本："
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰冻"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "遊戲版本："
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰凍"
           }
         }
       }
     },
-    "Localization" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokalisierung"
+    "Game Version": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielversion"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Localization"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game Version"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Localización"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión del juego"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Localisation"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version du jeu"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Localizzazione"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versione di gioco"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "翻訳協力"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲームバージョン"
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "번역"
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게임 버전"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本地化协助"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "游戏版本"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在地化協助"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遊戲版本"
           }
         }
       }
     },
-    "Pokédex" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokédex"
+    "Game Version:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielversion:"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokédex"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game Version:"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokédex"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión del juego:"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokédex"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version du jeu :"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokédex"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versione di gioco:"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ポケモン図鑑"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲームバージョン："
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "포켓몬 도감"
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게임 버전:"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "宝可梦图鉴"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "游戏版本："
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "寶可夢圖鑑"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遊戲版本："
           }
         }
       }
     },
-    "The original Dex is licensed under " : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der ursprüngliche Dex steht unter der Lizenz "
+    "Localization": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokalisierung"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The original Dex is licensed under "
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localization"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La Dex original está licenciada bajo "
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localización"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le Dex original est sous licence "
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localisation"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il Dex originale è concesso in licenza "
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localizzazione"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オリジナル版のライセンス："
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻訳協力"
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "원본 Dex의 라이선스: "
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "번역"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "原版图鉴采用以下许可协议："
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地化协助"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "原版圖鑑採用以下授權條款："
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在地化協助"
+          }
+        }
+      }
+    },
+    "Paralyze": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralyse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralyze"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parálisis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralysie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralisi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まひ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마비"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麻痹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麻痺"
+          }
+        }
+      }
+    },
+    "Poison": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergiftung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poison"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envenenamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empoisonnement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvelenamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どく"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "독"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中毒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中毒"
+          }
+        }
+      }
+    },
+    "Pokédex": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokédex"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokédex"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokédex"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokédex"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokédex"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポケモン図鑑"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포켓몬 도감"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宝可梦图鉴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寶可夢圖鑑"
+          }
+        }
+      }
+    },
+    "Sleep": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dormido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sommeil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ねむり"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠듦"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠"
+          }
+        }
+      }
+    },
+    "The original Dex is licensed under ": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der ursprüngliche Dex steht unter der Lizenz "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original Dex is licensed under "
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Dex original está licenciada bajo "
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Dex original est sous licence "
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Dex originale è concesso in licenza "
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オリジナル版のライセンス："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원본 Dex의 라이선스: "
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原版图鉴采用以下许可协议："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原版圖鑑採用以下授權條款："
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }
