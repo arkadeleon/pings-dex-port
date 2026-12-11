@@ -273,11 +273,11 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 - Wired `.ivCalculator` and `.catchRate` in `PokeDexConfiguration.swift` and added 9 9-language keys to `Localizable.xcstrings` (95 keys total).
 - **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies Shedinja HP = 1, Lv.1/Lv.50/Lv.100 exact stats, multi-level IV narrowing, Hidden Power types, all 27 Poké Balls × 9 languages, and Catch Rate probabilities with 0 mismatches.
 
-#### Phase 12: Breeding Chain Calculator [1–2 d]
-- **Breeding Chain Calculator (`Form_App_BreadChainCalculator`, titled "Breeding Chain"):**
-  - Pure `nonisolated` BFS / shortest-path graph solver over `DB_PM_Basic` (Egg Groups, Gender Ratio, Evolution families) and `DB_PM_MV` (for the active `GameVersion`): given a target Pokémon and 1–4 desired Egg Moves, finds the shortest valid breeding chains (direct parent → 2-step → multi-step chains) with exact learn methods at each step.
-  - Runs off the main thread in a cancellable `Task`, displaying chain steps as clickable cards/rows linking to **Pokémon** and **Moves**.
-- **Done when:** `xcodebuild` succeeds; a throwaway Swift 6 driver verifies known multi-step Egg Move chains (e.g. Belly Drum / Aqua Jet Azumarill, Wish Eevee, Stealth Rock / Leech Seed Ferrothorn) against `Form_App_BreadChainCalculator`'s logic and `DB_PM_MV`.
+#### Phase 12: Breeding Chain Calculator [1–2 d] ✅ done 2026-12-11
+- `Features/Calculators/BreedingChainCalculator.swift`: pure `nonisolated` `BreedingChainEngine` (shortest-path reverse BFS from target Pokémon across shared breedable Egg Groups, filtering out Mega, Female-only, Genderless, and Undiscovered/Ditto parents, enforcing male+female-capable intermediate bridges, and computing combined single-father matches for 2–4 selected Egg Moves) + `BreedingChainData` SQL loaders over `DB_PM_Basic` and `DB_PM_MV<version>` (`LV_ID = 301`).
+- `Features/Calculators/BreedingChainViewController.swift` & `BreedingChainModuleController.swift` (`.singlePane`, with `GameVersion` toolbar `NSPopUpButton` accessory): target Pokémon picker filtered to Pokémon with Egg Moves in the active version, Egg Groups readout, 1–3 Max Steps selector, 1–4 Egg Move pickers, cancellable off-main-thread BFS `Task` with spinner/status bar, and sortable/searchable `ListTable<BreedingChain>` (`BreedingChainResults`) cross-linking to **Pokémon** and **Moves**.
+- Wired `.breedingChain` in `PokeDexConfiguration.swift` (completing exhaustive routing across all 11 modules) and added 17 9-language keys to `Localizable.xcstrings` (112 keys total).
+- **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies single-step, 2-step bridge, and combined multi-move chains (Marill Belly Drum + Aqua Jet, Eevee Wish, Ferroseed Stealth Rock + Leech Seed) against `DB_PM_MV28` with all Egg Group & gender-ratio invariants holding.
 
 ### Group E: Polish
 
@@ -326,5 +326,5 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 | M1 Foundation | 1–2 | ✅ `DexAppKit` extensions done, clean Swift 6 `nonisolated` Xcode project, shared Retina badges & stat bars |
 | M2 Core Pokédex | 3–8 | ✅ Pokémon (list, detail, lazy learnsets), Moves, Abilities, and Items pass literal-SQL checks across all 9 languages |
 | M3 Reference Charts | 9 | ✅ Type Effectiveness (Normal/Inverse) and Nature Effectiveness charts verified |
-| M4 Calculators | 10–12 | Move Effectiveness, Target Speed, IV, Catch Rate, and Breeding Chain verified against exe formulas |
+| M4 Calculators | 10–12 | ✅ Move Effectiveness, Target Speed, IV, Catch Rate, and Breeding Chain verified against exe formulas |
 | M5 Polish | 13 | State restoration, VoiceOver, 9-language localization, and App Icon complete |

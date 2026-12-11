@@ -84,7 +84,7 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
         case .speedCalculator: TargetSpeedModuleController(navigator: navigator)
         case .ivCalculator: IVCalculatorModuleController(navigator: navigator)
         case .catchRate: CatchRateModuleController(navigator: navigator)
-        default: PlaceholderModuleController(title: module.title)
+        case .breedingChain: BreedingChainModuleController(navigator: navigator)
         }
     }
 
