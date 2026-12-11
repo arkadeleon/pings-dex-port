@@ -19,7 +19,7 @@ enum LearnMethodCategory: Int, CaseIterable, Hashable, Sendable {
 
     init(levelID: Int) {
         switch levelID {
-        case 1...100: self = .levelUp
+        case 0...100: self = .levelUp
         case 101...299: self = .tmhm
         case 301: self = .egg
         case 302: self = .tutor
@@ -36,6 +36,14 @@ enum LearnMethodCategory: Int, CaseIterable, Hashable, Sendable {
         case .tutor: String(localized: "Tutor")
         case .other: String(localized: "Other", table: "Dex")
         }
+    }
+
+    /// Formats a learn-method label from `ID_LV_Name`, falling back to `"Evolution"` for Gen 7's `LV_ID = 0`.
+    static func formatMethodText(_ raw: String, levelID: Int) -> String {
+        if !raw.isEmpty {
+            return raw
+        }
+        return levelID == 0 ? String(localized: "Evolution", table: "Dex") : "–"
     }
 }
 
@@ -77,7 +85,7 @@ struct PokemonLearnsetEntry: Identifiable, Hashable, Sendable {
             l.ID,
             l.LV_ID,
             l.MV_ID,
-            COALESCE(NULLIF(lv.LV_Name_\(l), ''), lv.LV_Name_0) AS LV_Name,
+            COALESCE(NULLIF(lv.LV_Name_\(l), ''), lv.LV_Name_0, '') AS LV_Name,
             COALESCE(NULLIF(mn.MV_Name_\(l), ''), mn.MV_Name_0) AS MV_Name,
             m.Type_ID,
             COALESCE(NULLIF(t.ID_Type_\(l), ''), t.ID_Type_0) AS Type_Name,
@@ -88,7 +96,7 @@ struct PokemonLearnsetEntry: Identifiable, Hashable, Sendable {
             m.MV_PP,
             m.MV_Priority
         FROM \(tableName) AS l
-        JOIN ID_LV_Name AS lv ON l.LV_ID = lv.LV_ID
+        LEFT JOIN ID_LV_Name AS lv ON l.LV_ID = lv.LV_ID
         JOIN DB_MV_Basic AS m ON l.MV_ID = m.MV_ID
         JOIN ID_MV_Name AS mn ON m.MV_ID = mn.MV_ID
         JOIN ID_ID_Type AS t ON m.Type_ID = t.ID_Type_ID
@@ -103,11 +111,13 @@ struct PokemonLearnsetEntry: Identifiable, Hashable, Sendable {
         for row in rows {
             let typeID = try row.int("Type_ID")
             guard let type = PokeType(rawValue: typeID) else { continue }
+            let levelID = try row.int("LV_ID")
+            let rawMethod = try row.string("LV_Name")
             entries.append(PokemonLearnsetEntry(
                 id: try row.int("ID"),
                 moveID: try row.int("MV_ID"),
-                levelID: try row.int("LV_ID"),
-                methodText: try row.string("LV_Name"),
+                levelID: levelID,
+                methodText: LearnMethodCategory.formatMethodText(rawMethod, levelID: levelID),
                 moveName: try row.string("MV_Name"),
                 type: type,
                 typeName: try row.string("Type_Name"),
