@@ -21,8 +21,8 @@ final class PokemonModuleController: NSObject, DexModuleController {
 
     private(set) lazy var listViewController: NSViewController = makeListViewController()
 
-    private(set) lazy var detailViewController: NSViewController = PlaceholderDetailViewController(
-        title: PokeModule.pokemon.title
+    private(set) lazy var detailViewController: NSViewController = PokemonDetailViewController(
+        navigator: navigator
     )
 
     var toolbarAccessory: ToolbarAccessory? {
@@ -214,25 +214,5 @@ final class PokemonModuleController: NSObject, DexModuleController {
         if let version = GameVersion(rawValue: sender.tag) {
             PokeSettings.shared.gameVersion = version
         }
-    }
-}
-
-/// Temporary detail placeholder for Phase 3 until Phase 4 adds `PokemonDetailViewController`.
-@MainActor
-private final class PlaceholderDetailViewController: NSViewController {
-    private let moduleTitle: String
-
-    init(title: String) {
-        self.moduleTitle = title
-        super.init(nibName: nil, bundle: nil)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func loadView() {
-        view = EmptyStateView(title: moduleTitle)
     }
 }

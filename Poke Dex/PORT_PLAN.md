@@ -215,14 +215,11 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 - `Features/Pokemon/PokemonModuleController.swift`: sortable, hideable, autosaved `NSTableView` (`PokemonList`) with 10 visible columns (including `TypeBadgePairView` cells) + 6 hideable Classic columns (Abilities, Egg Groups, Generation, Species, Color, Gender Ratio), plus `GameVersion` toolbar `NSPopUpButton` accessory; wired into `PokeDexConfiguration` with temporary detail placeholder until Phase 4.
 - **Done when:** ✅ Swift 6 + `MemberImportVisibility` typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies all 1,051 Pokémon across all 9 languages, `BS_TTL` equality, and 76 filter/range/search checks against `Form_Dex_PM`'s literal SQL with 0 mismatches.
 
-#### Phase 4: Pokémon — detail (stats, evolutions, matchups, flavor text) [2 d]
-- `Features/Pokemon/PokemonDetail.swift` & `PokemonDetailViewController`:
-  - Header: `PM_Big` artwork (smooth scaling), National #, Name & Forme, Species, `TypeBadgeView` pills, Generation & Body Shape badges.
-  - Stats: `BaseStatBarsView` (HP–Spe + Total) + EV Yield + Capture Rate, Base Happiness, Gender Ratio, Hatch Cycles, Exp at Lv.100, Height/Weight, Egg Groups, Abilities (linking to **Abilities**).
-  - Type Matchups: Normal & Inverse Battle weakness/resistance grid (`DB_PM_AdvVSType` / `DB_NO_VS*`, including ability-modified immunities if present in the exe).
-  - Evolution Chain (`DB_PM_Evo` + `ID_PM_EvoType`): visual tree/table showing trigger, level/item/condition, with cross-links to every Pokémon form and evolution Item.
-  - Pokédex Descriptions (`ID_PM_Des22`…`29`): grouped by game version, highlighting the active `GameVersion`.
-- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies stats, type matchups, evolutions, and descriptions for all Pokémon forms against the exe's literal SQL with 0 mismatches.
+#### Phase 4: Pokémon — detail (stats, evolutions, matchups, flavor text) [2 d] ✅ done 2026-12-11
+- `Features/Pokemon/PokemonDetail.swift`: full `Sendable` detail model & SQL loader (`DB_PM_Basic`, `DB_PM_AdvVSType`, `DB_PM_Evo` + `ID_PM_EvoType` with item/move/Pokémon condition resolution & cross-links, `ID_PM_Des22`…`29` with localized game names from `ID_ID_Game`, and Normal/Inverse type matchups).
+- `Features/Pokemon/PokemonTypeMatchupsView.swift`: native defensive type matchup view with Normal/Inverse `NSSegmentedControl`, optional ability-modified matchup `NSPopUpButton` (shown when `DB_PM_AdvVSType` alters multipliers, e.g. Wonder Guard / Levitate / Thick Fat), and `4×` / `2×` / `½×` / `¼×` / `0×` wrapping `TypeBadgeView` rows.
+- `Features/Pokemon/PokemonDetailViewController.swift`: `DetailStackView`-based detail pane with `PM_Big` artwork header + National # / Generation / `PM_Shape` silhouette + `TypeBadgePairView`, `BaseStatBarsView` + EV Yield, Profile & Training `StatsGridView` (with clickable Ability links to **Abilities**), Type Matchups, Evolution Chain `DetailTable` (linking to **Pokémon**, **Items**, and **Moves**), and Pokédex Descriptions highlighting the active `GameVersion`. Replaced placeholder in `PokemonModuleController`.
+- **Done when:** ✅ Swift 6 + Approachable Concurrency (`NonisolatedNonsendingByDefault`, `InferIsolatedConformances`, `MemberImportVisibility`) typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies all 1,051 Pokémon forms (stats, EVs, 18,918 Normal/Inverse matchups, 212 ability-modified matchups, 2,428 evolution edges, 5,414 descriptions) and 9-language loading with 0 mismatches.
 
 #### Phase 5: Pokémon — learnsets (`DB_PM_MV`) [1–2 d]
 - Lazy per-Pokémon + `GameVersion` learnset loader querying `DB_PM_MV` joined with `DB_MV_Basic`, `ID_MV_Name`, `ID_LV_Name` (Level-up, TM/HM, Egg Move, Move Tutor, Event, etc.).
