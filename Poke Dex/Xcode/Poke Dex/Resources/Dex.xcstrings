@@ -3601,9 +3601,6 @@
         }
       }
     },
-    "GameID%lld" : {
-
-    },
     "GameID1" : {
       "comment" : "Original resource key: Lang_GameID1",
       "extractionState" : "manual",
@@ -4563,9 +4560,6 @@
           }
         }
       }
-    },
-    "Gen%lld" : {
-
     },
     "Gen1" : {
       "comment" : "Original resource key: Lang_Gen1",

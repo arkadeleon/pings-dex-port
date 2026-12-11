@@ -58,7 +58,7 @@ enum GameVersion: Int, CaseIterable, Codable, Sendable {
 
     /// Localized display name from the `Dex` string table (e.g. "Gen7 - Ultra Sun / Ultra Moon").
     var title: String {
-        String(localized: String.LocalizationValue("GameID\(rawValue)"), table: "Dex")
+        Bundle.main.localizedString(forKey: "GameID\(rawValue)", value: nil, table: "Dex")
     }
 
     /// Loads individual game version names (`1...29`) from `ID_ID_Game` for the given language.

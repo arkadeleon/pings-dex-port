@@ -17,7 +17,7 @@ final class AbilityFilters {
         options: (3...7).map { gen in
             FilterGroup.Option(
                 value: gen,
-                title: String(localized: String.LocalizationValue("Gen\(gen)"), table: "Dex")
+                title: Bundle.main.localizedString(forKey: "Gen\(gen)", value: nil, table: "Dex")
             )
         },
         sortsByName: false

@@ -315,7 +315,7 @@ final class MoveDetailViewController: NSViewController {
         let tmhmEntries = move.tmhmByGeneration
         if !tmhmEntries.isEmpty {
             let text = tmhmEntries.map { entry in
-                let genTitle = String(localized: String.LocalizationValue("Gen\(entry.generation)"), table: "Dex")
+                let genTitle = Bundle.main.localizedString(forKey: "Gen\(entry.generation)", value: nil, table: "Dex")
                 return "\(genTitle): \(entry.label)"
             }.joined(separator: "  ·  ")
             let field = NSTextField(wrappingLabelWithString: text)

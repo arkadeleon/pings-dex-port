@@ -29,7 +29,7 @@ struct Ability: Identifiable, Hashable, Sendable {
     let description: String
 
     var generationTitle: String {
-        String(localized: String.LocalizationValue("Gen\(generation)"), table: "Dex")
+        Bundle.main.localizedString(forKey: "Gen\(generation)", value: nil, table: "Dex")
     }
 
     private static func selectSQL(language: GameLanguage, whereClause: String) -> String {

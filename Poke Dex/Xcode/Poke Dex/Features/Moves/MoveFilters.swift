@@ -35,7 +35,7 @@ final class MoveFilters {
         options: (1...7).map { gen in
             FilterGroup.Option(
                 value: gen,
-                title: String(localized: String.LocalizationValue("Gen\(gen)"), table: "Dex")
+                title: Bundle.main.localizedString(forKey: "Gen\(gen)", value: nil, table: "Dex")
             )
         },
         sortsByName: false

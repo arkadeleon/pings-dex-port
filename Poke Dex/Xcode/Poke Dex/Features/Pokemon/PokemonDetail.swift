@@ -141,7 +141,7 @@ struct PokemonDetail: Sendable {
     }
 
     var generationTitle: String {
-        String(localized: String.LocalizationValue("Gen\(generation)"), table: "Dex")
+        Bundle.main.localizedString(forKey: "Gen\(generation)", value: nil, table: "Dex")
     }
 
     var formattedHeight: String {

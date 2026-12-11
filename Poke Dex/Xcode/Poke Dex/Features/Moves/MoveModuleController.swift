@@ -64,13 +64,13 @@ final class MoveModuleController: NSObject, DexModuleController {
                             minWidth: 62,
                             cell: { move in
                                 .custom(text: move.typeName) { tableView in
-                                    let view = (tableView.makeView(withIdentifier: Self.typeCellIdentifier, owner: nil) as? TypeBadgeView)
+                                    let view = (tableView.makeView(withIdentifier: Self.typeCellIdentifier, owner: nil) as? TypeBadgePairView)
                                         ?? {
-                                            let created = TypeBadgeView()
+                                            let created = TypeBadgePairView()
                                             created.identifier = Self.typeCellIdentifier
                                             return created
                                         }()
-                                    view.configure(type: move.type, name: move.typeName)
+                                    view.configure(primary: move.type, secondary: nil, names: [move.type: move.typeName])
                                     return view
                                 }
                             },

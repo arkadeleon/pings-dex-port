@@ -601,7 +601,7 @@ private final class TypeMatrixGridView: NSView {
         for row in 0..<count where row % 2 == 1 {
             let y = Self.colHeaderHeight + CGFloat(row) * Self.cellHeight
             let rowRect = NSRect(x: 0, y: y, width: Self.totalWidth, height: Self.cellHeight)
-            NSColor.quaternarySystemFill.withAlphaComponent(0.35).setFill()
+            NSColor.labelColor.withAlphaComponent(0.035).setFill()
             rowRect.fill()
         }
 

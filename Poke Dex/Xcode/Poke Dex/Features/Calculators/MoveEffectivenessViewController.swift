@@ -148,7 +148,7 @@ final class MoveEffectivenessViewController: NSViewController {
         root.addSubview(table.scrollView)
 
         NSLayoutConstraint.activate([
-            controlsBox.topAnchor.constraint(equalTo: root.topAnchor, constant: 14),
+            controlsBox.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor, constant: 12),
             controlsBox.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
             controlsBox.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
 
@@ -454,21 +454,18 @@ final class MoveEffectivenessViewController: NSViewController {
             TableColumnSpec(
                 id: "bestMove",
                 title: String(localized: "Best Move Type"),
-                width: 100,
-                minWidth: 76,
-                alignment: .center,
+                width: 96,
+                minWidth: 72,
                 cell: { entry in
                     let names = typeNamesProvider()
-                    return .text(names[entry.bestAttackingType] ?? entry.bestAttackingType.englishName)
+                    let text = names[entry.bestAttackingType] ?? entry.bestAttackingType.englishName
+                    return .custom(text: text) { _ in
+                        let view = TypeBadgePairView()
+                        view.configure(primary: entry.bestAttackingType, secondary: nil, names: names)
+                        return view
+                    }
                 },
-                areInIncreasingOrder: { $0.bestAttackingType.rawValue < $1.bestAttackingType.rawValue },
-                style: { entry in
-                    TableCellStyle(
-                        background: entry.bestAttackingType.dexColor,
-                        textColor: entry.bestAttackingType.dexForegroundColor,
-                        isBold: true
-                    )
-                }
+                areInIncreasingOrder: { $0.bestAttackingType.rawValue < $1.bestAttackingType.rawValue }
             ),
             TableColumnSpec(
                 id: "multiplier",
