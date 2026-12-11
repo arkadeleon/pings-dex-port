@@ -234,11 +234,11 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 - `Features/Moves/MoveModuleController.swift` & `App/PokeDexConfiguration.swift`: sortable, hideable, autosaved `ListTable<Move>` (`MoveList`: 9 visible + 2 hideable columns, custom `TypeBadgeView` cell) + `GameVersion` toolbar `NSPopUpButton` accessory; wired `.move` module and updated 9-language `Localizable.xcstrings`.
 - **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies all 728 moves across all 9 languages, 48 filter/range/search checks against `Form_Dex_MV` SQL, and 23,419 learners across 5 moves × 16 `GameVersion`s with 0 mismatches.
 
-#### Phase 7: Abilities [1 d]
-- `Features/Abilities/Ability.swift`, `AbilityModuleController.swift`:
-  - List: #, Name, Generation, Effect On / Trigger / Target (`ID_AB_EffectOn`, `ID_AB_Trigger`, `ID_AB_Target`), Short Description. Search matches name and description.
-  - Detail (`EntryDetailViewController`): full description (`ID_AB_Des`), metadata tags, and **Pokémon with this Ability** (separating Slot 1, Slot 2, and Hidden Ability, cross-linking to **Pokémon**).
-- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies all abilities, filters, and Pokémon links in all 9 languages against `Form_Dex_AB`'s literal SQL with 0 mismatches.
+#### Phase 7: Abilities [1 d] ✅ done 2026-12-11
+- `Features/Abilities/Ability.swift`: `AbilitySlot` (`.slot1`, `.slot2`, `.hidden`), `Ability` model loading all 233 valid abilities (`DB_AB_Basic WHERE AB_ID <> -1` joined with `ID_AB_Name`, `ID_AB_Trigger`, `ID_AB_Target`, `ID_AB_EffectOn`, and `ID_AB_Des` with English fallback for empty Korean tag cells), and `AbilityBearer` querying `DB_PM_Basic` (`Ability1_ID`, `Ability2_ID`, `AbilityH_ID`).
+- `Features/Abilities/AbilityFilters.swift`: 4 `FilterGroup`s matching `Form_Dex_AB` (Generation 3–7 `.checkboxes`, Trigger 1–12 `.popUp`, Target 1–6 `.popUp`, Effect On 1–7 `.popUp`) + multi-field search (Name, Description, Trigger/Target/Effect On, ID).
+- `Features/Abilities/AbilityModuleController.swift` & `App/PokeDexConfiguration.swift`: sortable/autosaved `ListTable<Ability>` (`AbilityList`) + `EntryDetailViewController` displaying metadata stats, full description, and 3 separate `DetailTable` sections (`AbilityDetailSlot1`, `AbilityDetailSlot2`, `AbilityDetailHidden`) cross-linking to **Pokémon**; wired `.ability` module and added 9-language `Localizable.xcstrings` entries.
+- **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies all 233 abilities across all 9 languages, 33 filter/search checks against `Form_Dex_AB` SQL, and all 2,304 Pokémon bearer links (Slot 1 = 1,051, Slot 2 = 487, Hidden = 766) with 0 mismatches.
 
 #### Phase 8: Items [1–2 d]
 - `Features/Items/Item.swift`, `ItemFilters.swift`, `ItemModuleController.swift`:
