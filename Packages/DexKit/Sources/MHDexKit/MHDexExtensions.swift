@@ -21,7 +21,7 @@ public extension BadgeView {
 public extension TableCell {
     /// A sharpness gauge, or nothing for a weapon without one, drawn `maximumLength` units long.
     static func sharpness(_ sharpness: Sharpness?, maximumLength: Int = SharpnessView.defaultMaximumLength) -> TableCell {
-        .custom(text: sharpness.map(SharpnessView.description(of:)) ?? "") { tableView in
+        .custom(text: sharpness.map(SharpnessView.description(of:)) ?? "", fillsRow: true) { tableView in
             let cell = tableView.makeView(withIdentifier: SharpnessCellView.identifier, owner: nil) as? SharpnessCellView ?? SharpnessCellView()
             cell.sharpnessView.maximumLength = maximumLength
             cell.sharpnessView.sharpness = sharpness

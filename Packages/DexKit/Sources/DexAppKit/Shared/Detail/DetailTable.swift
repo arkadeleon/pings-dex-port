@@ -7,11 +7,26 @@
 
 import AppKit
 
+/// A colored pill badge rendered inside a `DetailTable` cell.
+public struct DetailBadge: Hashable, Sendable {
+    public let text: String
+    public let background: DexColor
+    public let textColor: DexColor
+
+    public init(text: String, background: DexColor, textColor: DexColor = .white) {
+        self.text = text
+        self.background = background
+        self.textColor = textColor
+    }
+}
+
 /// One cell value of a detail table row.
 public enum DetailValue: Hashable, Sendable {
     case text(String)
     /// A 16 px game icon followed by text, with an optional VoiceOver label when `text` is empty.
     case icon(String, String, accessibilityLabel: String? = nil)
+    /// One or more colored pill badges laid out horizontally.
+    case badges([DetailBadge])
     /// A count, right-aligned.
     case number(Int)
     /// A 0–1 fraction shown as a percentage, right-aligned.
@@ -25,6 +40,7 @@ public enum DetailValue: Hashable, Sendable {
         switch self {
         case .text(let text): text
         case .icon(_, let text, let accessibilityLabel): text.isEmpty ? (accessibilityLabel ?? "") : text
+        case .badges(let badges): badges.map(\.text).joined(separator: " / ")
         case .number(let value): value.formatted()
         case .percent(let fraction): fraction.formatted(.percent.precision(.fractionLength(0...1)))
         case .dashedNumber(let value): value > 0 ? value.formatted() : "–"
@@ -165,6 +181,7 @@ public final class DetailTable {
                     cell: { row in
                         switch row.values[index] {
                         case .icon(let name, let text, let accessibilityLabel): .icon(name, text: text, accessibilityLabel: accessibilityLabel)
+                        case .badges(let badges): .custom(text: badges.map(\.text).joined(separator: " / ")) { _ in DetailBadgeListView(badges: badges) }
                         case let value: .text(value.text)
                         }
                     },
@@ -181,16 +198,9 @@ public final class DetailTable {
         if let columnSpacing {
             tableView.intercellSpacing.width = columnSpacing
         }
-        table.linkAction = { [unowned self, unowned tableView] row, columnID in
-            guard let index = columnIDs.firstIndex(of: columnID), let link = row.links[index] else { return nil }
-            return { [navigator] in open(link, from: tableView, navigator: navigator) }
-        }
-        tableView.onOpen = { [unowned self, unowned tableView] row in
-            guard let link = link(at: row) else { return }
-            open(link, from: tableView, navigator: navigator)
-        }
-        tableView.menuForRow = { [unowned self, unowned tableView] row in
-            makeRowMenu(opening: link(at: row), copyingFrom: tableView)
+        table.bindLinks(to: navigator) { [columnIDs] row, columnID in
+            guard let index = columnIDs.firstIndex(of: columnID) else { return nil }
+            return row.links[index]
         }
         table.onSelectionChange = { [unowned self] _ in
             if table.tableView.numberOfSelectedRows > 0 {
@@ -198,18 +208,6 @@ public final class DetailTable {
             }
         }
         selectionGroup?.add(self)
-    }
-
-    /// The clicked cell's link when it has one, otherwise the row's main link.
-    private func link(at row: Int) -> DexDestination? {
-        let tableView = table.tableView
-        let detailRow = table.rows[row]
-        if tableView.clickedRow == row, tableView.tableColumns.indices.contains(tableView.clickedColumn),
-           let index = columnIDs.firstIndex(of: tableView.tableColumns[tableView.clickedColumn].identifier.rawValue),
-           let link = detailRow.links[index] {
-            return link
-        }
-        return detailRow.link
     }
 
     /// Replaces the rows. The selection is kept only for the same entry, such as after a
@@ -246,5 +244,45 @@ public final class DetailSelectionGroup {
 
     private struct WeakTable {
         weak var table: DetailTable?
+    }
+}
+
+/// Renders one or more `DetailBadge` pills horizontally inside a `DetailTable` cell.
+@MainActor
+private final class DetailBadgeListView: NSStackView {
+    init(badges: [DetailBadge]) {
+        super.init(frame: .zero)
+        orientation = .horizontal
+        alignment = .centerY
+        spacing = 4
+
+        for badge in badges {
+            let label = NSTextField(labelWithString: badge.text)
+            label.font = .systemFont(ofSize: NSFont.smallSystemFontSize - 1, weight: .semibold)
+            label.textColor = badge.textColor.nsColor
+            label.alignment = .center
+            label.lineBreakMode = .byTruncatingTail
+            label.translatesAutoresizingMaskIntoConstraints = false
+
+            let pill = NSView()
+            pill.wantsLayer = true
+            pill.layer?.backgroundColor = badge.background.nsColor.cgColor
+            pill.layer?.cornerRadius = 4
+            pill.translatesAutoresizingMaskIntoConstraints = false
+            pill.addSubview(label)
+
+            NSLayoutConstraint.activate([
+                label.leadingAnchor.constraint(equalTo: pill.leadingAnchor, constant: 6),
+                label.trailingAnchor.constraint(equalTo: pill.trailingAnchor, constant: -6),
+                label.topAnchor.constraint(equalTo: pill.topAnchor, constant: 1),
+                label.bottomAnchor.constraint(equalTo: pill.bottomAnchor, constant: -1),
+            ])
+            addArrangedSubview(pill)
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }

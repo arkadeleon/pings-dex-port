@@ -166,19 +166,11 @@ final class MoveEffectivenessViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        table.linkAction = { [weak self] entry, columnID in
-            guard let self else { return nil }
+        table.bindLinks(to: navigator) { entry, columnID in
             switch columnID {
-            case "name":
-                return { [weak self] in
-                    self?.navigator.go(to: DexDestination(module: .pokemon, entryID: entry.target.pokemonID))
-                }
-            case "ability" where entry.target.abilityID > 0:
-                return { [weak self] in
-                    self?.navigator.go(to: DexDestination(module: .ability, entryID: entry.target.abilityID))
-                }
-            default:
-                return nil
+            case "name": DexDestination(module: .pokemon, entryID: entry.target.pokemonID)
+            case "ability" where entry.target.abilityID > 0: DexDestination(module: .ability, entryID: entry.target.abilityID)
+            default: nil
             }
         }
 

@@ -14,14 +14,16 @@ public enum TableCell {
     /// `text` and supply `accessibilityLabel` for VoiceOver, tooltips and copying.
     case icon(String, text: String, accessibilityLabel: String? = nil)
     /// A custom table cell view rendered by a caller-provided factory, with plain text for copying and type-select.
-    case custom(text: String, makeView: @MainActor (NSTableView) -> NSView)
+    /// By default (`fillsRow: false`), the view is vertically centered at its intrinsic height and aligned
+    /// horizontally to the column's alignment. Pass `fillsRow: true` for custom views that manage full-row layout.
+    case custom(text: String, fillsRow: Bool = false, makeView: @MainActor (NSTableView) -> NSView)
 
     /// The text the cell shows, also used for copying and type-select.
     public var text: String {
         switch self {
         case .text(let text): text
         case .icon(_, let text, let accessibilityLabel): text.isEmpty ? (accessibilityLabel ?? "") : text
-        case .custom(let text, _): text
+        case .custom(let text, _, _): text
         }
     }
 }
@@ -121,6 +123,7 @@ public extension TableColumnSpec {
         _ id: String,
         title: String,
         width: CGFloat = 200,
+        minWidth: CGFloat = 80,
         isHideable: Bool = true,
         icon: ((Row) -> String)? = nil,
         _ text: @escaping (Row) -> String
@@ -129,7 +132,7 @@ public extension TableColumnSpec {
             id: id,
             title: title,
             width: width,
-            minWidth: 80,
+            minWidth: minWidth,
             isHideable: isHideable,
             cell: { row in icon.map { .icon($0(row), text: text(row)) } ?? .text(text(row)) },
             areInIncreasingOrder: { text($0).localizedStandardCompare(text($1)) == .orderedAscending }
@@ -137,11 +140,12 @@ public extension TableColumnSpec {
     }
 
     /// A right-aligned number column with grouping separators, showing 0 as "–".
-    static func number(_ id: String, title: String, width: CGFloat = 70, _ value: @escaping (Row) -> Int) -> TableColumnSpec {
+    static func number(_ id: String, title: String, width: CGFloat = 70, minWidth: CGFloat = 36, _ value: @escaping (Row) -> Int) -> TableColumnSpec {
         TableColumnSpec(
             id: id,
             title: title,
             width: width,
+            minWidth: minWidth,
             alignment: .right,
             isMonospacedDigits: true,
             cell: { .text(NumberText.dashForZero(value($0))) },
@@ -150,17 +154,18 @@ public extension TableColumnSpec {
     }
 
     /// A right-aligned database ID, such as the `#` column, without grouping separators.
-    static func identifier(_ id: String, title: String = "#", width: CGFloat = 40, _ value: @escaping (Row) -> Int) -> TableColumnSpec {
-        formattedNumber(id, title: title, width: width, value: { Double(value($0)) }, text: { String(value($0)) })
+    static func identifier(_ id: String, title: String = "#", width: CGFloat = 40, minWidth: CGFloat = 36, _ value: @escaping (Row) -> Int) -> TableColumnSpec {
+        formattedNumber(id, title: title, width: width, minWidth: minWidth, value: { Double(value($0)) }, text: { String(value($0)) })
     }
 
     /// A right-aligned number column whose text is formatted, such as a percentage, and which
     /// sorts by value.
-    static func formattedNumber(_ id: String, title: String, width: CGFloat = 70, value: @escaping (Row) -> Double, text: @escaping (Row) -> String) -> TableColumnSpec {
+    static func formattedNumber(_ id: String, title: String, width: CGFloat = 70, minWidth: CGFloat = 36, value: @escaping (Row) -> Double, text: @escaping (Row) -> String) -> TableColumnSpec {
         TableColumnSpec(
             id: id,
             title: title,
             width: width,
+            minWidth: minWidth,
             alignment: .right,
             isMonospacedDigits: true,
             cell: { .text(text($0)) },

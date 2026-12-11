@@ -119,19 +119,11 @@ final class BreedingChainViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        table.linkAction = { [weak self] row, columnID in
-            guard let self else { return nil }
+        table.bindLinks(to: navigator) { row, columnID in
             switch columnID {
-            case "move":
-                return { [weak self] in
-                    self?.navigator.go(to: DexDestination(module: .move, entryID: row.moveID))
-                }
-            case "father":
-                return { [weak self] in
-                    self?.navigator.go(to: DexDestination(module: .pokemon, entryID: row.initialFather.id))
-                }
-            default:
-                return nil
+            case "move": DexDestination(module: .move, entryID: row.moveID)
+            case "father": DexDestination(module: .pokemon, entryID: row.initialFather.id)
+            default: nil
             }
         }
 

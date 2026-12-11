@@ -103,8 +103,7 @@ final class AbilityModuleController: DexModuleController {
         let bearerColumns: [DetailColumn] = [
             .number("DexNo", title: "#", width: 46),
             .name("Pokemon", title: String(localized: "Pokemon", table: "Dex"), width: 180),
-            .text("Type1", title: String(localized: "TypeLabel", table: "Dex"), width: 72),
-            .text("Type2", title: "", width: 72),
+            .text("Types", title: String(localized: "TypeLabel", table: "Dex"), width: 132),
         ]
 
         let sections: [DetailSectionSpec] = [
@@ -172,22 +171,20 @@ final class AbilityModuleController: DexModuleController {
 
     private nonisolated static func makeBearerRows(_ bearers: [AbilityBearer]) -> [DetailRow] {
         bearers.enumerated().map { index, bearer in
-            var styles: [Int: TableCellStyle] = [
-                2: TableCellStyle(background: bearer.type1.dexColor, textColor: bearer.type1.dexForegroundColor, isBold: true),
+            var badges = [
+                DetailBadge(text: bearer.type1Name, background: bearer.type1.dexColor, textColor: bearer.type1.dexForegroundColor),
             ]
-            if let type2 = bearer.type2 {
-                styles[3] = TableCellStyle(background: type2.dexColor, textColor: type2.dexForegroundColor, isBold: true)
+            if let type2 = bearer.type2, let type2Name = bearer.type2Name {
+                badges.append(DetailBadge(text: type2Name, background: type2.dexColor, textColor: type2.dexForegroundColor))
             }
             return DetailRow(
                 index: index,
                 values: [
                     .number(bearer.nationalDexNumber),
                     .icon(bearer.iconName, bearer.displayName),
-                    .text(bearer.type1Name),
-                    .text(bearer.type2Name ?? ""),
+                    .badges(badges),
                 ],
-                links: [1: DexDestination(module: .pokemon, entryID: bearer.pokemonID)],
-                styles: styles
+                links: [1: DexDestination(module: .pokemon, entryID: bearer.pokemonID)]
             )
         }
     }

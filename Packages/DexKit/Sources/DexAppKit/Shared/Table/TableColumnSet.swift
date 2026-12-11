@@ -78,8 +78,16 @@ public final class TableColumnSet<Row> {
         guard let spec = spec(for: column) else { return nil }
         let cell: TableCellView
         switch spec.cell(row) {
-        case .custom(_, let makeView):
-            return makeView(tableView)
+        case .custom(_, let fillsRow, let makeView):
+            let content = makeView(tableView)
+            if fillsRow {
+                return content
+            }
+            let containerID = NSUserInterfaceItemIdentifier("DexCustomCell-\(spec.id)")
+            let container = tableView.makeView(withIdentifier: containerID, owner: nil) as? CustomCellContainerView
+                ?? CustomCellContainerView(identifier: containerID)
+            container.setContent(content, alignment: spec.alignment)
+            return container
         case .text(let text):
             cell = tableView.makeView(withIdentifier: TableCellView.textIdentifier, owner: nil) as? TableCellView ?? TableCellView(hasIcon: false)
             cell.textField?.stringValue = text
@@ -122,5 +130,63 @@ public final class TableColumnSet<Row> {
             if areInIncreasingOrder(row(b.element), row(a.element)) { return !descriptor.ascending }
             return a.offset < b.offset
         }.map(\.element)
+    }
+}
+
+/// Centers a custom cell view vertically at its intrinsic height so `NSTableView` doesn't stretch
+/// badges or compact controls to the full row height.
+private final class CustomCellContainerView: NSTableCellView {
+    private weak var hostedView: NSView?
+    private var hostedAlignment: NSTextAlignment?
+    private var hostedConstraints: [NSLayoutConstraint] = []
+
+    init(identifier: NSUserInterfaceItemIdentifier) {
+        super.init(frame: .zero)
+        self.identifier = identifier
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func setContent(_ content: NSView, alignment: NSTextAlignment) {
+        if hostedView === content, hostedAlignment == alignment {
+            return
+        }
+        NSLayoutConstraint.deactivate(hostedConstraints)
+        hostedConstraints.removeAll()
+        if hostedView !== content {
+            hostedView?.removeFromSuperview()
+            content.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(content)
+            hostedView = content
+        }
+        var constraints = [
+            content.centerYAnchor.constraint(equalTo: centerYAnchor),
+            content.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 1),
+            content.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -1),
+        ]
+        switch alignment {
+        case .right:
+            constraints += [
+                content.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
+                content.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 2),
+            ]
+        case .center:
+            constraints += [
+                content.centerXAnchor.constraint(equalTo: centerXAnchor),
+                content.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 2),
+                content.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -2),
+            ]
+        default:
+            constraints += [
+                content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+                content.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -2),
+            ]
+        }
+        NSLayoutConstraint.activate(constraints)
+        hostedConstraints = constraints
+        hostedAlignment = alignment
     }
 }

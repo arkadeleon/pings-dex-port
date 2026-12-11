@@ -146,11 +146,8 @@ final class CatchRateViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        table.linkAction = { [weak self] row, columnID in
-            guard let self, columnID == "ball" else { return nil }
-            return { [weak self] in
-                self?.navigator.go(to: DexDestination(module: .item, entryID: row.ball.itemID))
-            }
+        table.bindLinks(to: navigator) { row, columnID in
+            columnID == "ball" ? DexDestination(module: .item, entryID: row.ball.itemID) : nil
         }
 
         table.isIncluded = { [weak self] row in

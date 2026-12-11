@@ -24,8 +24,96 @@ public final class ListTable<Row>: NSObject, NSTableViewDataSource, NSTableViewD
     public var onSelectionChange: ((Row?) -> Void)?
 
     /// What following a cell's link does, by row and column ID, or `nil` where the cell has
-    /// no link. Linked cells show an arrow button while the pointer is over them.
-    public var linkAction: ((Row, String) -> (() -> Void)?)?
+    /// no link. Linked cells show an arrow button while the pointer is over them, and if the
+    /// table has no custom `onOpen`, double-clicking a row or pressing Return follows the
+    /// clicked cell's link (or the row's first linked cell).
+    public var linkAction: ((Row, String) -> (() -> Void)?)? {
+        didSet {
+            if linkAction != nil, tableView.onOpen == nil {
+                usesDefaultLinkOpen = true
+                tableView.onOpen = { [weak self] rowIndex in
+                    self?.followFirstLink(at: rowIndex)
+                }
+            } else if linkAction == nil, usesDefaultLinkOpen {
+                usesDefaultLinkOpen = false
+                tableView.onOpen = nil
+            }
+        }
+    }
+
+    private var usesDefaultLinkOpen = false
+
+    /// Binds cell links to `navigator`: linked cells show a hover arrow button, double-clicking
+    /// or pressing Return opens the clicked cell's link (or the row's first link, with ⌘ opening
+    /// a new tab), and right-clicking offers Open in New Tab / Open in New Window / Copy.
+    public func bindLinks(
+        to navigator: DexNavigator,
+        destination: @escaping (Row, String) -> DexDestination?
+    ) {
+        usesDefaultLinkOpen = false
+        linkAction = { [unowned tableView] row, columnID in
+            guard let dest = destination(row, columnID) else { return nil }
+            return { [navigator] in open(dest, from: tableView, navigator: navigator) }
+        }
+        tableView.onOpen = { [unowned self, unowned tableView] rowIndex in
+            guard let dest = resolvedDestination(at: rowIndex, destination: destination) else { return }
+            open(dest, from: tableView, navigator: navigator)
+        }
+        tableView.menuForRow = { [unowned self, unowned tableView] rowIndex in
+            makeRowMenu(opening: resolvedDestination(at: rowIndex, destination: destination), copyingFrom: tableView)
+        }
+    }
+
+    private func followFirstLink(at rowIndex: Int) {
+        guard rows.indices.contains(rowIndex), let linkAction else { return }
+        let row = rows[rowIndex]
+        if tableView.clickedRow == rowIndex,
+           tableView.tableColumns.indices.contains(tableView.clickedColumn) {
+            let colID = tableView.tableColumns[tableView.clickedColumn].identifier.rawValue
+            if let action = linkAction(row, colID) {
+                action()
+                return
+            }
+        }
+        for column in tableView.tableColumns where !column.isHidden {
+            if let action = linkAction(row, column.identifier.rawValue) {
+                action()
+                return
+            }
+        }
+        for spec in columns.specs {
+            if let action = linkAction(row, spec.id) {
+                action()
+                return
+            }
+        }
+    }
+
+    private func resolvedDestination(
+        at rowIndex: Int,
+        destination: (Row, String) -> DexDestination?
+    ) -> DexDestination? {
+        guard rows.indices.contains(rowIndex) else { return nil }
+        let row = rows[rowIndex]
+        if tableView.clickedRow == rowIndex,
+           tableView.tableColumns.indices.contains(tableView.clickedColumn) {
+            let colID = tableView.tableColumns[tableView.clickedColumn].identifier.rawValue
+            if let dest = destination(row, colID) {
+                return dest
+            }
+        }
+        for column in tableView.tableColumns where !column.isHidden {
+            if let dest = destination(row, column.identifier.rawValue) {
+                return dest
+            }
+        }
+        for spec in columns.specs {
+            if let dest = destination(row, spec.id) {
+                return dest
+            }
+        }
+        return nil
+    }
 
     /// Which source rows are shown. Setting it re-filters at once.
     public var isIncluded: (Row) -> Bool = { _ in true } {
