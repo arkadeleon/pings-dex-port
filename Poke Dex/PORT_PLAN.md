@@ -240,12 +240,11 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 - `Features/Abilities/AbilityModuleController.swift` & `App/PokeDexConfiguration.swift`: sortable/autosaved `ListTable<Ability>` (`AbilityList`) + `EntryDetailViewController` displaying metadata stats, full description, and 3 separate `DetailTable` sections (`AbilityDetailSlot1`, `AbilityDetailSlot2`, `AbilityDetailHidden`) cross-linking to **Pokémon**; wired `.ability` module and added 9-language `Localizable.xcstrings` entries.
 - **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies all 233 abilities across all 9 languages, 33 filter/search checks against `Form_Dex_AB` SQL, and all 2,304 Pokémon bearer links (Slot 1 = 1,051, Slot 2 = 487, Hidden = 766) with 0 mismatches.
 
-#### Phase 8: Items [1–2 d]
-- `Features/Items/Item.swift`, `ItemFilters.swift`, `ItemModuleController.swift`:
-  - List: #, `IT_Small` icon, Name, Bag Pocket (`IT_Bag_1..8`), Buy Price, Sell Price, Fling Power, Generation.
-  - Filters: Bag Pocket (icon checkboxes), Generation, Usable in/out of Battle.
-  - Detail (`EntryDetailViewController`): `IT_Big` artwork, stats grid, description (`ID_IT_Des`), and any cross-linked Pokémon evolutions (`DB_PM_Evo`) or TM/HM Move links (`IT_TM_01` → **Moves**).
-- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies all items, bag filters, descriptions, and cross-links in all 9 languages against `Form_Dex_IT`'s literal SQL with 0 mismatches.
+#### Phase 8: Items [1–2 d] ✅ done 2026-12-11
+- `Features/Items/Item.swift`: `ItemBagPocket` (7 active pockets `1, 2, 3, 5, 6, 7, 8` with `IT_Bag_*` icons), `Item` loading all 728 valid items (`DB_IT_Basic WHERE IT_IsValid = 1` joined with `ID_IT_Name` and `ID_IT_Des`), and `ItemEvolution` querying `DB_PM_Evo` (`PM_EvoType_ID IN (3, 7, 18, 19, 20, 21, 28)`) for item-triggered evolutions. *(Note: `DB_IT_Basic` has no `Fling Power` column and 0 valid `IT_Bag_ID = 4` TM/HM rows, matching `Form_Dex_IT`.)*
+- `Features/Items/ItemFilters.swift`: Bag Pocket icon checkboxes, Generation 1–7 `.allOf` checkboxes, 5 usage/property toggles (`In Battle`, `Out of Battle`, `One-Time`, `Held Effect`, `Evolution Related`), `Price` `RangeFilter` (`0...60000`), and multi-field search.
+- `Features/Items/ItemModuleController.swift` & `App/PokeDexConfiguration.swift`: sortable/autosaved `ListTable<Item>` (`ItemList`: 8 visible + 3 hideable columns) + `EntryDetailViewController` displaying `IT_Big` artwork (hidden gracefully when absent), buy/sell prices, generations, usage flags, full description, and **Evolution** `DetailTable` (`ItemDetailEvolutions`) cross-linking to **Pokémon**; wired `.item` module and added 20 9-language keys to `Localizable.xcstrings` (48 keys total).
+- **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies all 728 items across all 9 languages, 23 filter/range/search checks against `Form_Dex_IT` SQL, and all 116 item-triggered evolution links across 76 items with 0 mismatches.
 
 ### Group C: Reference Charts
 
@@ -324,7 +323,7 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 |---|---|---|
 | M0 Groundwork | G1–G2 | ✅ Plain `pokedex.sqlite`, verified schema & language map, `Dex.xcstrings`, asset catalogs, SQL dumps & color palette |
 | M1 Foundation | 1–2 | ✅ `DexAppKit` extensions done, clean Swift 6 `nonisolated` Xcode project, shared Retina badges & stat bars |
-| M2 Core Pokédex | 3–8 | Pokémon (list, detail, lazy learnsets), Moves, Abilities, and Items pass literal-SQL checks across all 9 languages |
+| M2 Core Pokédex | 3–8 | ✅ Pokémon (list, detail, lazy learnsets), Moves, Abilities, and Items pass literal-SQL checks across all 9 languages |
 | M3 Reference Charts | 9 | Type Effectiveness (Normal/Inverse) and Nature Effectiveness charts verified |
 | M4 Calculators | 10–12 | Move Effectiveness, Target Speed, IV, Catch Rate, and Breeding Chain verified against exe formulas |
 | M5 Polish | 13 | State restoration, VoiceOver, 9-language localization, and App Icon complete |
