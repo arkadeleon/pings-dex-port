@@ -1,0 +1,324 @@
+# Poke Dex Port Plan
+
+Port of the Windows app `PokeDex.exe` (v1.2 Build 34, 2017-11-16) to a native **macOS** app in the Xcode project at `Xcode/`, built on the shared `Packages/DexKit` (`DexAppKit`) package. Paths in this plan are relative to this folder (`Poke Dex/` in the repo).
+
+- **Source:** `Windows/PokeDex.exe`, a 32-bit WinForms app on .NET (obfuscated with Dotfuscator) reading SQLite via `System.Data.SQLite`.
+- **Target:** the app target in `Xcode/Poke Dex.xcodeproj`. Bundle ID `com.github.arkadeleon.Poke-Dex`. Swift 6 concurrency-ready with standard `nonisolated` default isolation (matching `Packages/DexKit`). App Sandbox and Hardened Runtime.
+- **Platform:** **macOS only, minimum macOS 26 Tahoe.** Never use an API newer than macOS 26, not even behind `if #available`.
+- **UI:** AppKit, built in code on top of `DexAppKit`. Standard macOS controls, menus, windows, tabs, responder chain, sortable column tables, and state restoration.
+- **Verification:** No unit test targets or test schemes. Every phase verifies with a clean `xcodebuild` and throwaway Swift 6 drivers against the exe's literal SQL and formulas (drivers never enter the repo).
+
+---
+
+## 1. Evidence summary (from static analysis of `Windows/`)
+
+All facts below were extracted read-only via `python3 -I` (PE headers, .NET `BSJB` metadata, manifest resources, and Dotfuscator `#US` string decryption) without executing any original Windows binary.
+
+| Fact | Evidence |
+|---|---|
+| Obfuscated .NET WinForms exe | `PokeDex.exe` (2,086,400 B, `MZ` PE). Dotfuscator-encrypted `#US` heap (UTF-16 byte-swap + `(salt + 2*i)` / `(salt + 2*i + 1)` XOR); 3,339 strings decoded |
+| Disguised encrypted SQLite DB | `System.Data.SQLite.Linq.dll` (18,331,648 B, MD5 `87c812805faf1051c91dd5570663d7d0`, no `MZ` header). Connection string `Data Source=.\System.Data.SQLite.Linq.dll; Password=DontStealMyWork!` uses a decoy password; real RC4 password is constructed at runtime (to extract in G1) |
+| Disguised .NET image assembly | `System.Data.SQLite.EF6.dll` (13,899,776 B, `MZ` PE) is actually assembly `Image_PokeDex_ImgFile`, containing **10 manifest resources (3,678 images)** |
+| Embedded UI/icon resources | `PokeDex.exe` contains `PokeDex.Resource Image.resources` (109,943 B, **87 items**) plus 15 form resource tables `a.resources`…`o.resources` (`e.resources` has 0 keys) |
+| 9 UI languages | `Windows/Language/Language.{de-DE,en-US,es-ES,fr-FR,it-IT,ja-JP,ko-KR,zh-CN,zh-TW}.resources`, **166 `Lang_*` keys** each |
+| SQLite runtime DLLs | `SQLite.Interop.dll` (691,200 B) and `System.Data.SQLite.dll` (278,528 B) — standard SQLite runtime, not needed on macOS |
+| 16 Learnset Game Versions | `Form_Main` menu `_Menu_GameID{1,4,5,7,8,10,12,13,15,16,18,20,22,24,26,28}` covering Gen 1 (R/G/B) through Gen 7 (US/UM) |
+| 8 Online Wiki links | `52pokeCN`, `BulbapediaEN`, `PokeWikiJP`, `PokeWikiKR`, `PokeWikiDE`, `PokepediaFR`, `PoketecaES`, `PokeCentralIT` |
+
+### 1.1 Tables referenced by the exe (55 identifiers)
+```
+Entity / relation tables (DB_*):
+  DB_AB_Basic      DB_IT_Basic      DB_MV_Basic      DB_NO_NT         DB_NO_VS
+  DB_NO_VS_I       DB_PM_AdvVSType  DB_PM_Basic      DB_PM_Evo        DB_PM_MV
+
+Lookup / localized tables (ID_*):
+  ID_AB_Des        ID_AB_EffectOn   ID_AB_Name       ID_AB_Target     ID_AB_Trigger
+  ID_ID_Color      ID_ID_Flag       ID_ID_Game       ID_ID_Generation ID_ID_Pokedex
+  ID_ID_Type       ID_IT_Des        ID_IT_Name       ID_LV_Name       ID_MV_Category
+  ID_MV_Des        ID_MV_Name       ID_NO_Accuracy   ID_NO_BaseTameness ID_NO_Exp100
+  ID_NO_HatchCycle ID_NO_PP         ID_NT_Name       ID_PM_Des22      ID_PM_Des23
+  ID_PM_Des24      ID_PM_Des25      ID_PM_Des26      ID_PM_Des27      ID_PM_Des28
+  ID_PM_Des29      ID_PM_EggGroup   ID_PM_EvoStage   ID_PM_EvoType    ID_PM_Forme
+  ID_PM_GenderRatio ID_PM_Name      ID_PM_Species
+```
+Exact column names, row counts, and `_0`…`_8` language column mappings will be verified in G1 once the database is decrypted.
+
+### 1.2 Image inventory (3,765 images total)
+From `System.Data.SQLite.EF6.dll` (`Image_PokeDex_ImgFile`, 3,678 images):
+
+| Resource | Count | Bytes | Sample keys | Usage |
+|---|---:|---:|---|---|
+| `PM_Big` | 1,051 | 8,651,686 | `PM_Big_0001`… | Pokémon detail artwork |
+| `PM_Small` | 1,051 | 785,623 | `PM_Small_0001`… | Pokémon list/evolution/learnset icons |
+| `IT_Big` | 501 | 2,574,176 | `IT_Big_001`… | Item detail artwork |
+| `IT_Small` | 753 | 486,260 | `IT_Small_001`… | Item list icons |
+| `Type` | 162 | 497,522 | `Type_01_0`…`8` | 18 types × 9 languages (localized bitmap text) |
+| `PM_BSEV` | 126 | 388,000 | `PM_BS_ATK_0`… | Localized base stat / EV label bitmaps |
+| `PM_Shape` | 14 | 11,055 | `PM_Shape_01`…`14` | Pokédex body shape silhouettes |
+| `MV_Range` | 9 | 3,605 | `MV_Range_1`…`9` | Move targeting range diagrams |
+| `IT_Bag` | 8 | 4,190 | `IT_Bag_1`…`8` | Item bag pocket icons |
+| `MV_Category` | 3 | 1,857 | `MV_Category_1`…`3` | Physical / Special / Status icons |
+
+From `PokeDex.exe` (`PokeDex.Resource Image.resources`, 87 images):
+- 9 language flags (`Flag_*`), 27 Poké Balls (`PokeBall_01`…`27`), 45 localized status icons (`Stat_{Burn,Freeze,Paralyze,Poison,Sleep}_{0..8}`), plus `IT_TM_01`, `Yes_8x8`, `No_8x8`, `ZoomIn_8x8`, `ZoomOut_8x8`, and `blank16`.
+
+### 1.3 Form → module map (14 named forms in `#US`)
+| Internal form name | Button key | Role in exe | Port target |
+|---|---|---|---|
+| `Form_Main` (`a.resources`, 47 keys) | – | Launcher (13 buttons, 16 Game Version items, 9 Languages, 8 Wikis) | `DexMainWindowController` sidebar + `View ▸ Game Version` + `Help` wiki links |
+| `Form_Dex_PM` | `DexPM` | Pokémon Dex (full list, filters, stats, learnsets, evolutions, matchups) | **Pokémon** (consolidated primary module) |
+| `Form_Dex_PMS` | `DexPMS` | Pokémon Dex Classic (compact/classic layout) | **Merged into Pokémon** (extra columns toggleable) |
+| `Form_Dex_MV` | `DexMV` | Moves Dex | **Moves** |
+| `Form_Dex_AB` | `DexAB` | Abilities Dex | **Abilities** |
+| `Form_Dex_IT` | `DexIT` | Items Dex | **Items** |
+| `Form_Other_VSEffectiveness` | `OtherVSE` | Type Effectiveness chart (Normal & Inverse Battle) | **Type Effectiveness** (`.singlePane`) |
+| `Form_Other_NTEffectiveness` | `OtherNTE` | Nature Effectiveness chart (25 natures, +10% / −10% stats & flavors) | **Nature Effectiveness** (`.singlePane`) |
+| `Form_App_MoveEffectCalculator` | `AppMEC` | Move Effectiveness Calculator (multi-type / coverage analysis) | **Move Effectiveness** (`.singlePane`) |
+| `Form_App_TargetSpeedCalculator` | `AppTSC` | Target Speed Calculator (IV/EV/Nature/Boost/Item/Ability speed tiers) | **Speed Calculator** (`.singlePane`) |
+| `Form_App_IVCalculator` | `AppIVC` | IV Calculator (stats across levels → possible IV ranges) | **IV Calculator** (`.singlePane`) |
+| `Form_App_CatchRateCalculator` | `AppCRC` | Catch Rate Calculator (ball, HP, status, catch rate → capture %) | **Catch Rate** (`.singlePane`) |
+| `Form_App_BreadChainCalculator` | `AppBCC` | Breeding Chain Calculator (note exe typo `"Breading"`) | **Breeding Chain** (`.singlePane`) |
+| *(No form found; `e.resources` empty)* | `AppDC` | Damage Calculator button exists on `Form_Main`, but **no `Form_App_DamageCalculator` exists in v1.2 Build 34** | **Omit stub** unless G2 IL check reveals hidden code (see §5) |
+| `Form_Menu_About` (`f.resources`, 16 keys) | – | About / Credits (Pokemon.com, Project Pokemon, CC license) | Standard macOS About panel |
+
+---
+
+## 2. Target Architecture & `DexAppKit` Integration
+
+### 2.1 Directory layout
+```
+Poke Dex/
+  PORT_PLAN.md
+  Windows/                    # Original files (read-only, never modified)
+  Tools/
+    decrypt_db.py             # Pure-Python RC4 DB decryptor (G1)
+    dump_schema.py            # Generates Tools/schema.md (G1)
+    extract_strings.py        # Windows/Language/*.resources -> Dex.xcstrings (G2)
+    extract_images.py         # EF6.dll + exe resources -> xcassets (G2)
+    extract_sql.py            # Decoded #US + IL -> Tools/sql/ (G2)
+    schema.md                 # Generated DB schema & language column map
+    sql/                      # Reference SQL & formula notes per form
+  Xcode/
+    Poke Dex.xcodeproj        # Links local package ../../Packages/DexKit (DexAppKit)
+    Poke Dex/
+      App/                    # PokeDexApp (@main), PokeDexConfiguration, PokeModule,
+                              # PokeSettings (gameVersion), AboutPanel, WikiLinks
+      Data/                   # GameVersion, PokeType (18 types + colors), Nature,
+                              # shared lookup caches
+      Features/
+        Pokemon/              # Pokémon list, filters, detail (stats, evolutions,
+                              # type matchups, learnsets, flavor text)
+        Moves/                # Moves list, filters, detail (flags, learners)
+        Abilities/            # Abilities list, detail (Pokémon with ability)
+        Items/                # Items list, bag pocket filter, detail
+        Charts/               # Type Effectiveness (Normal/Inverse), Nature chart
+        Calculators/          # Move Effectiveness, Target Speed, IV, Catch Rate,
+                              # Breeding Chain (pure nonisolated engines + AppKit UIs)
+      Shared/                 # TypeBadgeView, BaseStatBarsView, RangeFilterView,
+                              # MoveRangeDiagramView
+      Resources/              # pokedex.sqlite, Dex.xcstrings, Localizable.xcstrings,
+                              # GameImages.xcassets, ArtworkImages.xcassets, Assets.xcassets
+```
+
+### 2.2 Sidebar structure (`DexSidebarSection`)
+12 active modules in 3 sections:
+
+| Section | Modules | Layout |
+|---|---|---|
+| **Pokédex** | Pokémon, Moves, Abilities, Items | `.masterDetail` |
+| **Reference** | Type Effectiveness, Nature Effectiveness | `.singlePane` |
+| **Calculators** | Move Effectiveness, Speed Calculator, IV Calculator, Catch Rate, Breeding Chain | `.singlePane` |
+
+*(If G2 reveals `AppDC` has implemented logic in `PokeDex.exe`, Damage Calculator joins Calculators as a 6th `.singlePane` module.)*
+
+### 2.3 Key design decisions
+1. **Standard `nonisolated` default isolation:** Matches `Packages/DexKit`. Data models, SQL row decoders, and calculator engines are naturally `nonisolated` and `Sendable`; AppKit view controllers, views, and `@Observable` UI state are explicitly `@MainActor`.
+2. **Direct `DexAppKit` usage:** Use `DexSettings`, `DexNavigator`, `DexDestination`, `DexModuleController`, `DexColor`, and `DexModuleID` directly with a lightweight `PokeModule` enum.
+3. **Native Retina badges and stat bars:** Render localized type pills (`TypeBadgeView`), base stat / EV bars (`BaseStatBarsView`), and status pills (`StatusBadgeView`) natively instead of shipping the exe's 333 localized text bitmaps (`Type_*`, `PM_BSEV`, `Stat_*`), preserving artwork and icon assets (`PM_Big`, `PM_Small`, `IT_Big`, `IT_Small`, `PM_Shape`, `IT_Bag`, `MV_Category`, `MV_Range`, `PokeBall_*`).
+4. **Lazy learnset loading:** Query `DB_PM_MV` per selected Pokémon or Move and active `GameVersion`, cancelling in-flight tasks on selection change.
+5. **Toolbar & filter controls:** Use `NSPopUpButton` for large selectors (16 Game Versions, 7 Generations, 18 Types, Egg Groups) and reserve `NSSegmentedControl` for small 2–4 option toggles. Add numeric range filtering (`RangeFilter`) for Base Stats and Move Power/Accuracy/PP.
+6. **Incremental localization:** Add `Localizable.xcstrings` translations across all 9 languages in each phase, keeping `Dex.xcstrings` faithful to the extracted `.resources` files while fixing obvious exe typos (`"Breeding Chain"`, `"Alola"`, `"Usable Out of Battle"`) in app strings.
+
+### 2.4 `DexAppKit` extensions in Phase 1
+Small, backward-compatible additions to `Packages/DexKit/Sources/DexAppKit`:
+1. **Explicit `Database` injection** alongside `Database.game`.
+2. **Optional `reloadTrigger`** on `EntryListViewController` and `EntryDetailViewController` so `Poke Dex` reloads on `(gameLanguage, gameVersion)`.
+3. **Reusable `RangeFilter`** (optional `min`/`max` integer bounds) alongside `FilterGroup` in the filter popover.
+4. **Language column mapping** (only if G1 discovers `Poke Dex`'s `_0`…`_8` order differs from `GameLanguage`'s defaults).
+
+### 2.5 Game Version menu & toolbar
+- `PokeSettings` (`@MainActor @Observable`, persisted in `UserDefaults`) stores `gameVersion: GameVersion` (defaulting to Gen 7 Ultra Sun / Ultra Moon, ID 28, or matching the exe's default).
+- Exposed in two places:
+  1. `View ▸ Game Version` submenu via `DexMenuExtensions.viewMenuItems` (replacing `Form_Main`'s `_Menu_GameID*` menu).
+  2. A compact `NSPopUpButton` `ToolbarAccessory` on modules affected by version (Pokémon, Moves, Breeding Chain), keeping full room for `NSSearchToolbarItem`.
+- `Help` menu adds the 8 Online Wiki links (`52poke`, `Bulbapedia`, `PokeWiki`, etc.) via `DexMenuExtensions.helpMenuItems`.
+
+---
+
+## 3. Phased Plan
+
+Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** verification check.
+
+### Groundwork
+
+#### G1: Decrypt the database and inspect schema [1–2 d]
+- Inspect the connection-string builder in `PokeDex.exe` (via `python3 -I`) to recover the real RC4 password behind the `DontStealMyWork!` decoy.
+- Write `Tools/decrypt_db.py` (pure Python, no Windows/.NET runtime) to decrypt `Windows/System.Data.SQLite.Linq.dll` and run `VACUUM INTO` → `Xcode/Poke Dex/Resources/pokedex.sqlite`.
+- Write `Tools/dump_schema.py` → `Tools/schema.md`:
+  - Record every table, column, row count, index, and primary key.
+  - Verify the exact `_0`…`_8` language column order.
+  - Verify `ID_ID_Game` IDs (the 16 learnset versions), `ID_PM_Des22`…`29` mapping, and `DB_PM_MV` row count & indexing.
+- **Done when:** `sqlite3 pokedex.sqlite "PRAGMA integrity_check;"` returns `ok`, all 55 referenced tables from §1.1 are present and documented in `Tools/schema.md`, and the `_0`…`_8` language order is confirmed.
+
+#### G2: Extract strings, images, SQL queries, and calculator formulas [1–2 d]
+- `Tools/extract_strings.py` → `Xcode/Poke Dex/Resources/Dex.xcstrings` (166 keys × 9 languages from `Windows/Language/*.resources`).
+- `Tools/extract_images.py`:
+  - Extract artwork & non-text icons from `Windows/System.Data.SQLite.EF6.dll` and `PokeDex.exe` into `GameImages.xcassets` (`PM_Small`, `IT_Small`, `PM_Shape`, `IT_Bag`, `MV_Category`, `MV_Range`, `PokeBall_*`) and `ArtworkImages.xcassets` (`PM_Big`, `IT_Big`).
+  - Skip localized text bitmaps (`Type_*`, `PM_BSEV`, `Stat_*`) in favor of native Retina views, recording their RGB colors for `PokeType` and status badges.
+- `Tools/extract_sql.py` → `Tools/sql/`:
+  - Decode all `#US` SQL fragments and map them to each of the 14 forms.
+  - Confirm whether `_Button_AppDC` (Damage Calculator) is a dead stub or has hidden logic, and document exact formulas for all 5 calculators (`AppMEC`, `AppTSC`, `AppIVC`, `AppCRC`, `AppBCC`).
+- **Done when:** `Dex.xcstrings` and both asset catalogs are generated cleanly, every form's SQL and calculator formulas are documented in `Tools/sql/`, and the `AppDC` question is definitively resolved.
+
+### Group A: Foundation
+
+#### Phase 1: `DexAppKit` extensions & Xcode project skeleton [1–2 d]
+- Apply the backward-compatible `DexAppKit` additions from §2.4 (explicit `Database` injection, `reloadTrigger` on list/detail controllers, `RangeFilter`, and language-column mapping if G1 requires it). Verify `MHXX Dex` still builds cleanly.
+- Create `Xcode/Poke Dex.xcodeproj` (macOS 26 minimum, App Sandbox, Hardened Runtime, standard `nonisolated` default isolation, Swift 6 language mode, local SPM dependency on `../../Packages/DexKit` → `DexAppKit`, no test targets).
+- Implement `PokeDexApp` (`@main`), `PokeDexConfiguration` (`DexAppConfiguration`), `PokeModule` (12 modules in 3 sections), `PokeSettings` (`gameVersion`), `View ▸ Game Version` menu, `Help` wiki links, and `AboutPanel`.
+- Add initial `Localizable.xcstrings` entries for all 9 languages (section titles, menus, settings).
+- **Done when:** `xcodebuild` succeeds with 0 errors/0 warnings in Swift 6 mode; `MHXX Dex` also builds cleanly; a throwaway Swift 6 driver opens `pokedex.sqlite` and verifies all 9 languages and 16 game versions.
+
+#### Phase 2: Shared Pokémon UI components & lookup models [1 d]
+- `Data/PokeType.swift`: 18 types with official colors (dark/light mode safe), localized names from `ID_ID_Type`, and `TypeEffectiveness` matrix loader (`DB_NO_VS` and `DB_NO_VS_I`).
+- `Data/GameVersion.swift`: the 16 learnset versions from `ID_ID_Game`, grouped by generation, with localized names.
+- `Shared/TypeBadgeView.swift`: crisp Retina type pills (single or dual type) with accessible contrast and VoiceOver labels.
+- `Shared/BaseStatBarsView.swift`: native horizontal bar chart for HP / Atk / Def / SpA / SpD / Spe + Total (color-coded by stat tier, monospaced digits, VoiceOver descriptions).
+- `Shared/StatusBadgeView.swift`: native status pills (Burn, Freeze, Paralyze, Poison, Sleep).
+- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies `ID_ID_Type` (18 types × 9 languages), `DB_NO_VS` & `DB_NO_VS_I` (18×18 matrices), and `ID_ID_Game` (16 versions × 9 languages).
+
+### Group B: Core Pokédex Modules
+
+#### Phase 3: Pokémon — list & filters [2 d]
+- `Features/Pokemon/Pokemon.swift`: lean list model (`DB_PM_Basic` + `ID_PM_Name` + `ID_PM_Forme` + `ID_PM_Species`), National/Regional Dex #, `PM_Small` icon, Name + Forme, Type 1/2, Base Stats (HP–Spe + Total), Abilities, Egg Groups, Generation.
+- `Features/Pokemon/PokemonFilters.swift`: Type 1/2, Generation (`NSPopUpButton`), Egg Group, Color, Shape, Gender Ratio, Evolution Stage, Ability, plus Base Stat `RangeFilter` (Total & individual stats).
+- `Features/Pokemon/PokemonModuleController.swift`: sortable, hideable, autosaved `NSTableView` (`PokemonList`) with `TypeBadgeView` cells and `GameVersion` toolbar pop-up. Folds useful Classic (`Form_Dex_PMS`) compact columns into toggleable columns.
+- **Done when:** `xcodebuild` succeeds; a throwaway Swift 6 driver verifies all Pokémon forms in all 9 languages and 50+ filter/range/search combinations against `Form_Dex_PM`'s literal SQL with 0 mismatches.
+
+#### Phase 4: Pokémon — detail (stats, evolutions, matchups, flavor text) [2 d]
+- `Features/Pokemon/PokemonDetail.swift` & `PokemonDetailViewController`:
+  - Header: `PM_Big` artwork (smooth scaling), National #, Name & Forme, Species, `TypeBadgeView` pills, Generation & Body Shape badges.
+  - Stats: `BaseStatBarsView` (HP–Spe + Total) + EV Yield + Capture Rate, Base Happiness, Gender Ratio, Hatch Cycles, Exp at Lv.100, Height/Weight, Egg Groups, Abilities (linking to **Abilities**).
+  - Type Matchups: Normal & Inverse Battle weakness/resistance grid (`DB_PM_AdvVSType` / `DB_NO_VS*`, including ability-modified immunities if present in the exe).
+  - Evolution Chain (`DB_PM_Evo` + `ID_PM_EvoType`): visual tree/table showing trigger, level/item/condition, with cross-links to every Pokémon form and evolution Item.
+  - Pokédex Descriptions (`ID_PM_Des22`…`29`): grouped by game version, highlighting the active `GameVersion`.
+- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies stats, type matchups, evolutions, and descriptions for all Pokémon forms against the exe's literal SQL with 0 mismatches.
+
+#### Phase 5: Pokémon — learnsets (`DB_PM_MV`) [1–2 d]
+- Lazy per-Pokémon + `GameVersion` learnset loader querying `DB_PM_MV` joined with `DB_MV_Basic`, `ID_MV_Name`, `ID_LV_Name` (Level-up, TM/HM, Egg Move, Move Tutor, Event, etc.).
+- Add Learnset section to `PokemonDetailViewController` with a compact category filter and sortable columns (Method/Level, Move, Type pill, Category icon, Power, Accuracy, PP).
+- Switching `GameVersion` via the toolbar pop-up or `View ▸ Game Version` reloads only the active Pokémon's learnset via `reloadTrigger` (cancelling in-flight tasks).
+- Double-clicking a move cross-links to **Moves**.
+- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies learnsets across multiple Pokémon (e.g. Bulbasaur, Pikachu, Eevee, Mew, Smeargle) and all 16 game versions against `Form_Dex_PM`'s literal SQL with 0 mismatches.
+
+#### Phase 6: Moves [1–2 d]
+- `Features/Moves/Move.swift`, `MoveFilters.swift`, `MoveModuleController.swift`, `MoveDetailViewController.swift`:
+  - List: #, Name, Type pill, Category (`MV_Category`), Power, Accuracy, PP, Priority, Generation.
+  - Filters: Type, Category, Generation, Target/Range, Flag checkboxes (`ID_ID_Flag`: Contact, Protect, Sound, Punch, etc.), plus Power / Accuracy / PP `RangeFilter`.
+  - Detail: stats grid, `MV_Range` targeting diagram, description (`ID_MV_Des`), flags, and **Pokémon that learn this Move** (lazily queried from `DB_PM_MV` for the active `GameVersion`, grouped/filterable by learn method, cross-linking to **Pokémon**).
+- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies all moves, filters, flags, and version-filtered learners in English, Japanese, and Simplified Chinese against `Form_Dex_MV`'s literal SQL with 0 mismatches.
+
+#### Phase 7: Abilities [1 d]
+- `Features/Abilities/Ability.swift`, `AbilityModuleController.swift`:
+  - List: #, Name, Generation, Effect On / Trigger / Target (`ID_AB_EffectOn`, `ID_AB_Trigger`, `ID_AB_Target`), Short Description. Search matches name and description.
+  - Detail (`EntryDetailViewController`): full description (`ID_AB_Des`), metadata tags, and **Pokémon with this Ability** (separating Slot 1, Slot 2, and Hidden Ability, cross-linking to **Pokémon**).
+- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies all abilities, filters, and Pokémon links in all 9 languages against `Form_Dex_AB`'s literal SQL with 0 mismatches.
+
+#### Phase 8: Items [1–2 d]
+- `Features/Items/Item.swift`, `ItemFilters.swift`, `ItemModuleController.swift`:
+  - List: #, `IT_Small` icon, Name, Bag Pocket (`IT_Bag_1..8`), Buy Price, Sell Price, Fling Power, Generation.
+  - Filters: Bag Pocket (icon checkboxes), Generation, Usable in/out of Battle.
+  - Detail (`EntryDetailViewController`): `IT_Big` artwork, stats grid, description (`ID_IT_Des`), and any cross-linked Pokémon evolutions (`DB_PM_Evo`) or TM/HM Move links (`IT_TM_01` → **Moves**).
+- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies all items, bag filters, descriptions, and cross-links in all 9 languages against `Form_Dex_IT`'s literal SQL with 0 mismatches.
+
+### Group C: Reference Charts
+
+#### Phase 9: Type Effectiveness & Nature Effectiveness charts [1–2 d]
+- **Type Effectiveness** (`Form_Other_VSEffectiveness`, `.singlePane`):
+  - Interactive 18×18 matrix (`DB_NO_VS` Normal Battle / `DB_NO_VS_I` Inverse Battle, toggled by a 2-segment `NSSegmentedControl`).
+  - Hover/click row & column highlighting, clear color + numeric badges (`2×`, `½×`, `0×`) that don't rely on color alone, and optional dual-type defender selector to inspect combined multipliers (`4×`, `2×`, `½×`, `¼×`, `0×`).
+- **Nature Effectiveness** (`Form_Other_NTEffectiveness`, `.singlePane`):
+  - Full 25-nature table (`DB_NO_NT` + `ID_NT_Name`) showing Increased Stat (+10%, tinted + `+` sign), Decreased Stat (−10%, tinted + `−` sign), Liked/Disliked Berry Flavor, and Neutral indicator, sortable by name or affected stat.
+- **Done when:** `xcodebuild` succeeds; a throwaway driver verifies all 324 Normal + 324 Inverse multipliers and all 25 natures in all 9 languages against `DB_NO_VS`, `DB_NO_VS_I`, and `DB_NO_NT`.
+
+### Group D: Calculators (Pure `nonisolated` Engines + `.singlePane` UI)
+
+#### Phase 10: Move Effectiveness & Target Speed Calculators [1–2 d]
+- **Move Effectiveness Calculator (`Form_App_MoveEffectCalculator`):**
+  - Pick 1–4 attacking move types (or pick a Pokémon's moveset) and compute offensive coverage across all existing Pokémon / type combinations (how many hit super-effectively, neutrally, resisted, or immune), with clickable results cross-linking to **Pokémon**.
+- **Target Speed Calculator (`Form_App_TargetSpeedCalculator`):**
+  - Input target Pokémon, Level, IV, EV, Nature, Stat Stage (−6…+6), Held Item (Choice Scarf, Iron Ball, etc.), Ability (Swift Swim, Chlorophyll, Unburden, etc.), and Field (Tailwind, Paralysis, Trick Room) → computes exact effective Speed and lists all Pokémon that outspeed/underspeed/tie it under configurable opponent builds.
+- **Done when:** `xcodebuild` succeeds; a throwaway Swift 6 driver verifies both pure engines against `Form_App_MoveEffectCalculator` and `Form_App_TargetSpeedCalculator` formulas from G2 across edge cases (truncation/rounding order, neutral vs boosting natures, Trick Room, immunities).
+
+#### Phase 11: IV Calculator & Catch Rate Calculator [1–2 d]
+- **IV Calculator (`Form_App_IVCalculator`):**
+  - Select Pokémon, Nature, Characteristic (if supported by exe), and enter Level + observed stats + EVs (supports multi-level narrowing rows) → computes exact possible IV ranges (`0…31`) per stat, Hidden Power type/power, and flags impossible stat combinations clearly.
+- **Catch Rate Calculator (`Form_App_CatchRateCalculator`):**
+  - Select target Pokémon, Level, current HP % (slider + numeric field), Status (`StatusBadgeView`: None/Sleep/Freeze/Paralyze/Burn/Poison), Poké Ball (`PokeBall_01..27` with conditional inputs such as Turn count, Dark/Cave, Underwater, Weight, Already Caught), and Game Generation formula → computes exact per-throw capture probability, Critical Capture chance, and expected balls for 50% / 90% / 99% confidence.
+- **Done when:** `xcodebuild` succeeds; a throwaway Swift 6 driver verifies IV bounds (including Shedinja HP = 1, Lv.1 / Lv.50 / Lv.100) and Catch Rate probabilities for all 27 Poké Balls against the exe's exact formulas from G2.
+
+#### Phase 12: Breeding Chain Calculator [1–2 d]
+- **Breeding Chain Calculator (`Form_App_BreadChainCalculator`, titled "Breeding Chain"):**
+  - Pure `nonisolated` BFS / shortest-path graph solver over `DB_PM_Basic` (Egg Groups, Gender Ratio, Evolution families) and `DB_PM_MV` (for the active `GameVersion`): given a target Pokémon and 1–4 desired Egg Moves, finds the shortest valid breeding chains (direct parent → 2-step → multi-step chains) with exact learn methods at each step.
+  - Runs off the main thread in a cancellable `Task`, displaying chain steps as clickable cards/rows linking to **Pokémon** and **Moves**.
+- **Done when:** `xcodebuild` succeeds; a throwaway Swift 6 driver verifies known multi-step Egg Move chains (e.g. Belly Drum / Aqua Jet Azumarill, Wish Eevee, Stealth Rock / Leech Seed Ferrothorn) against `Form_App_BreadChainCalculator`'s logic and `DB_PM_MV`.
+
+### Group E: Polish
+
+#### Phase 13: Mac integration, Accessibility, Localization & App Icon [1–2 d]
+- **State restoration (`NSWindowRestoration`):** persist and restore active module, selected entry, `GameVersion`, and per-module search text across relaunches.
+- **Keyboard & VoiceOver audit:** `⌘1`–`⌘3` pane focus, `⌘[`/`⌘]` history, two-finger trackpad swipe, complete VoiceOver labels on `TypeBadgeView`, `BaseStatBarsView`, `MV_Range`, `MV_Category`, `IT_Bag`, and `PokeBall_*`.
+- **Localization audit:** verify 100% translation coverage across all 9 languages (`en`, `zh-Hans`, `zh-Hant`, `ja`, `ko`, `de`, `fr`, `it`, `es`) in `Localizable.xcstrings`.
+- **App Icon (`AppIcon.appiconset`):** populate all 10 macOS icon slots (`16×16` through `512×512@2x`).
+- **Dropped exe-only features:** `OnlyOneProcess`, `AutoUpdate`, and broken external update links omitted.
+- **Done when:** `xcodebuild` succeeds with 0 errors and 0 warnings; all 9 languages have 0 missing keys; state restoration, keyboard navigation, and calculators are smoke-tested on macOS 26.
+
+**Total: 15 phases (G1–G2 + Phases 1–13), ~20–26 working days.**
+
+---
+
+## 4. WinForms → AppKit Mapping
+
+| WinForms (`PokeDex.exe`) | AppKit (`Poke Dex` on `DexAppKit`) |
+|---|---|
+| `Form_Main` 13 launcher buttons | `DexSidebarViewController` (`NSOutlineView`, 3 titled sections, 12 modules) |
+| `_Menu_GameID*` (16 Game Versions) | `View ▸ Game Version` submenu + compact toolbar `NSPopUpButton` |
+| `_Menu_Lang_*` (9 Languages) | `View ▸ Game Data Language` + Settings window (`⌘,`) |
+| `_Menu_Wiki_*` (8 Online Wikis) | `Help` menu external links |
+| `Form_Dex_PM` + `Form_Dex_PMS` | Single consolidated **Pokémon** module (extra columns toggleable) |
+| `DataGridView` | View-based `NSTableView` (`ListTable` / `DetailTable`) with sorting, column menu, autosave |
+| Localized bitmap text (`Type_*`, `PM_BSEV`, `Stat_*`) | Native Retina `TypeBadgeView`, `BaseStatBarsView`, `StatusBadgeView` |
+| `Form_Other_*` & `Form_App_*` | Embedded `.singlePane` modules |
+| `NumericUpDown` (EV/IV/Level/Stage) | `NSTextField` + `NSStepper` (and `NSSlider` for Catch Rate HP %) |
+
+---
+
+## 5. Risks & Open Questions
+- **RC4 database password (G1):** `DontStealMyWork!` is a decoy and the real password is built at runtime in obfuscated IL. G1 must extract it statically via `python3 -I` without running `PokeDex.exe`.
+- **Dotfuscator string obfuscation (G2):** `PokeDex.exe` encrypts `#US` strings. Our pure-Python decoder already recovered all 3,339 strings; G2 must also trace method bodies cleanly to pair SQL fragments with their forms and verify calculator formulas.
+- **Unimplemented Damage Calculator (`AppDC`):** `_Button_AppDC` exists on `Form_Main` and `Lang_AppDC` exists in `Language.*.resources`, but no `Form_App_DamageCalculator` name appears in `#US` and `e.resources` is empty. G2 will inspect `_Button_AppDC`'s click handler in IL to confirm whether it is a dead stub (omit) or opens a hidden form.
+- **`GameLanguage` `_0`…`_8` column order (G1):** Must be verified directly from `pokedex.sqlite` before assuming `DexAppKit`'s `GameLanguage` raw values match.
+- **`DB_PM_MV` query performance (Phase 5 & 12):** Learnsets span 16 game versions × 1,051 Pokémon × 700+ moves. Check in G1 whether `DB_PM_MV` has indexes on `(PM_ID, Game_ID)` and `(MV_ID, Game_ID)`; if not, verify query latency in Swift and build lightweight in-memory indexes only if needed (e.g. for Breeding Chain BFS).
+- **Licensing:** Data and artwork belong to Nintendo / Creatures Inc. / GAME FREAK inc. and the original Dex author. Keep for personal use.
+
+---
+
+## 6. Milestones
+| Milestone | Phases | Done when |
+|---|---|---|
+| M0 Groundwork | G1–G2 | Plain `pokedex.sqlite`, verified schema & language map, `Dex.xcstrings`, asset catalogs, SQL & formula notes |
+| M1 Foundation | 1–2 | `DexAppKit` extensions done, clean Swift 6 `nonisolated` Xcode project, shared Retina badges & stat bars |
+| M2 Core Pokédex | 3–8 | Pokémon (list, detail, lazy learnsets), Moves, Abilities, and Items pass literal-SQL checks across all 9 languages |
+| M3 Reference Charts | 9 | Type Effectiveness (Normal/Inverse) and Nature Effectiveness charts verified |
+| M4 Calculators | 10–12 | Move Effectiveness, Target Speed, IV, Catch Rate, and Breeding Chain verified against exe formulas |
+| M5 Polish | 13 | State restoration, VoiceOver, 9-language localization, and App Icon complete |
