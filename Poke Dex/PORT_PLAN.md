@@ -265,12 +265,13 @@ Each phase is sized at **1–2 days** and ends with a concrete **"Done when"** v
 - Wired `.moveEffectiveness` and `.speedCalculator` in `PokeDexConfiguration.swift` and added 22 9-language keys to `Localizable.xcstrings` (86 keys total).
 - **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies 2,304 ability-aware & 1,051 base-type coverage evaluations (including Wonder Guard Shedinja & Inverse Battle) and exact Speed/Trick Room/minimum-base-speed calculations across all 1,051 Pokémon with 0 mismatches.
 
-#### Phase 11: IV Calculator & Catch Rate Calculator [1–2 d]
-- **IV Calculator (`Form_App_IVCalculator`):**
-  - Select Pokémon, Nature, Characteristic (if supported by exe), and enter Level + observed stats + EVs (supports multi-level narrowing rows) → computes exact possible IV ranges (`0…31`) per stat, Hidden Power type/power, and flags impossible stat combinations clearly.
-- **Catch Rate Calculator (`Form_App_CatchRateCalculator`):**
-  - Select target Pokémon, Level, current HP % (slider + numeric field), Status (`StatusBadgeView`: None/Sleep/Freeze/Paralyze/Burn/Poison), Poké Ball (`PokeBall_01..27` with conditional inputs such as Turn count, Dark/Cave, Underwater, Weight, Already Caught), and Game Generation formula → computes exact per-throw capture probability, Critical Capture chance, and expected balls for 50% / 90% / 99% confidence.
-- **Done when:** `xcodebuild` succeeds; a throwaway Swift 6 driver verifies IV bounds (including Shedinja HP = 1, Lv.1 / Lv.50 / Lv.100) and Catch Rate probabilities for all 27 Poké Balls against the exe's exact formulas from G2.
+#### Phase 11: IV Calculator & Catch Rate Calculator [1–2 d] ✅ done 2026-12-11
+- `Features/Calculators/IVCalculator.swift`: pure `nonisolated` `IVCalculatorEngine` (Gen 3–7 stat formula including Shedinja `BS_HP = 1` → HP `1`, multi-level observation intersection across `0…31`, and exact Gen 3–7 Hidden Power type derivation) + `IVPokemon.loadAll(in:language:)` loading all 1,051 forms.
+- `Features/Calculators/IVCalculatorViewController.swift` & `IVCalculatorModuleController.swift` (`.singlePane`): Pokémon & Nature pickers, dynamic multi-level observation rows (Level + 6 observed stats + 6 EVs), impossible stat flagging, 6-stat IV range breakdown, and wrapping Hidden Power `TypeBadgeView` pills; cross-links to **Pokémon**.
+- `Features/Calculators/CatchRateCalculator.swift`: pure `nonisolated` `CatchRateEngine` covering all 27 Poké Balls (`PokeBall_01`…`27` mapped 1-to-1 to `DB_IT_Basic` `IT_Bag_ID = 3`), Gen 6–7 shake + Critical Capture probabilities, Heavy Ball weight tiers, Beast Ball Ultra Beast bonus, Moon/Net/Dive/Nest/Repeat/Timer/Dusk/Quick/Fast/Level/Lure/Love/Dream conditions, and 50%/90%/99% throw counts.
+- `Features/Calculators/CatchRateViewController.swift` & `CatchRateModuleController.swift` (`.singlePane`): Pokémon selector with catch rate & weight readout, Foe/Self Level & Turn steppers, Remaining HP % slider + `1%` button, Status picker + `StatusBadgeView`, conditional checkboxes, and sortable/searchable `ListTable<CatchRateBallResult>` (`CatchRateBallResults`) showing all 27 Poké Balls with icons and clickable links to **Items**.
+- Wired `.ivCalculator` and `.catchRate` in `PokeDexConfiguration.swift` and added 9 9-language keys to `Localizable.xcstrings` (95 keys total).
+- **Done when:** ✅ Swift 6 + Approachable Concurrency typecheck passes with 0 errors/0 warnings; throwaway Swift 6 driver verifies Shedinja HP = 1, Lv.1/Lv.50/Lv.100 exact stats, multi-level IV narrowing, Hidden Power types, all 27 Poké Balls × 9 languages, and Catch Rate probabilities with 0 mismatches.
 
 #### Phase 12: Breeding Chain Calculator [1–2 d]
 - **Breeding Chain Calculator (`Form_App_BreadChainCalculator`, titled "Breeding Chain"):**
