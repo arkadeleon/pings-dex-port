@@ -51,10 +51,12 @@ public protocol DexAppConfiguration: AnyObject {
     func setupBeforeLaunch()
     /// Builds the module controller for `moduleID` inside one window.
     func makeModuleController(for moduleID: DexModuleID, navigator: DexNavigator) -> any DexModuleController
+    /// Optional window-level toolbar accessory shared across multiple modules in one window.
+    func makeWindowToolbarAccessory(navigator: DexNavigator) -> WindowToolbarAccessory?
     /// Presents the app's About panel.
     func showAboutPanel()
-    /// Extra label/control rows appended to the General settings pane.
-    func makeAdditionalGeneralSettingsRows() -> [[NSView]]
+    /// Extra labeled rows appended to the General settings pane.
+    func makeAdditionalGeneralSettingsRows() -> [DexSettingsRow]
     /// Extra toolbar tabs added to the Settings window after General.
     func makeAdditionalSettingsTabs() -> [NSTabViewItem]
 }
@@ -65,10 +67,11 @@ public extension DexAppConfiguration {
     var menuExtensions: DexMenuExtensions { DexMenuExtensions() }
 
     func setupBeforeLaunch() {}
+    func makeWindowToolbarAccessory(navigator: DexNavigator) -> WindowToolbarAccessory? { nil }
     func showAboutPanel() {
         NSApp.orderFrontStandardAboutPanel(nil)
     }
-    func makeAdditionalGeneralSettingsRows() -> [[NSView]] { [] }
+    func makeAdditionalGeneralSettingsRows() -> [DexSettingsRow] { [] }
     func makeAdditionalSettingsTabs() -> [NSTabViewItem] { [] }
 
     /// Looks up a module descriptor across `sidebarSections`.

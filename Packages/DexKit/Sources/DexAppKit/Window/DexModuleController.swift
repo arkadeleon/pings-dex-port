@@ -31,12 +31,18 @@ public protocol DexModuleController: AnyObject {
     var toolbarAccessory: ToolbarAccessory? { get }
     /// The filter popover's content when the module lays out its own; `nil` shows a row per filter group.
     func makeFilterViewController() -> NSViewController?
+    /// Encodes module-specific state for macOS window state restoration, or `nil` if none.
+    func encodeRestorableState() -> Data?
+    /// Restores module-specific state previously produced by `encodeRestorableState()`.
+    func restoreState(from data: Data)
 }
 
 public extension DexModuleController {
     var listState: ListState? { nil }
     var toolbarAccessory: ToolbarAccessory? { nil }
     func makeFilterViewController() -> NSViewController? { nil }
+    func encodeRestorableState() -> Data? { nil }
+    func restoreState(from data: Data) {}
 }
 
 /// A module's own toolbar control, with a menu that stands in for it when the toolbar is too
@@ -51,6 +57,24 @@ public struct ToolbarAccessory {
         self.view = view
         self.label = label
         self.menu = menu
+    }
+}
+
+/// A toolbar control shared across multiple modules in one window (for example, a game version
+/// picker). A module's own `toolbarAccessory` takes precedence when both are present.
+@MainActor
+public struct WindowToolbarAccessory {
+    public let accessory: ToolbarAccessory
+    public let isVisible: (DexModuleID) -> Bool
+
+    public init(accessory: ToolbarAccessory, isVisible: @escaping (DexModuleID) -> Bool = { _ in true }) {
+        self.accessory = accessory
+        self.isVisible = isVisible
+    }
+
+    public init(accessory: ToolbarAccessory, moduleIDs: Set<DexModuleID>) {
+        self.accessory = accessory
+        self.isVisible = { moduleIDs.contains($0) }
     }
 }
 

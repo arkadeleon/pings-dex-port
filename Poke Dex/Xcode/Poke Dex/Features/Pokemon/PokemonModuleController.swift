@@ -10,14 +10,12 @@ import DexAppKit
 
 /// The Pokémon module in one window: sortable/filterable list of all 1,051 forms + detail pane.
 @MainActor
-final class PokemonModuleController: NSObject, DexModuleController {
+final class PokemonModuleController: DexModuleController {
     private static let typeCellIdentifier = NSUserInterfaceItemIdentifier("PokemonTypePairCell")
 
     private let filters = PokemonFilters()
     let listState: ListState?
     private let navigator: DexNavigator
-    private var versionObservationTask: Task<Void, Never>?
-    private weak var versionPopUp: NSPopUpButton?
 
     private(set) lazy var listViewController: NSViewController = makeListViewController()
 
@@ -27,21 +25,12 @@ final class PokemonModuleController: NSObject, DexModuleController {
 
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
 
-    var toolbarAccessory: ToolbarAccessory? {
-        makeVersionToolbarAccessory()
-    }
-
     init(navigator: DexNavigator) {
         self.navigator = navigator
         self.listState = ListState(
             filterGroups: filters.allGroups,
             rangeFilters: filters.allRangeFilters
         )
-        super.init()
-    }
-
-    deinit {
-        versionObservationTask?.cancel()
     }
 
     private func makeListViewController() -> NSViewController {
@@ -169,52 +158,5 @@ final class PokemonModuleController: NSObject, DexModuleController {
             state: listState!,
             database: PokeDatabase.shared
         )
-    }
-
-    private func makeVersionToolbarAccessory() -> ToolbarAccessory {
-        let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
-        popUp.controlSize = .regular
-        for version in GameVersion.allCases {
-            popUp.addItem(withTitle: version.title)
-            if let item = popUp.lastItem {
-                item.tag = version.rawValue
-                if let image = NSImage(named: version.iconName)?.copy() as? NSImage {
-                    image.size = NSSize(width: 16, height: 16)
-                    item.image = image
-                }
-            }
-        }
-        popUp.selectItem(withTag: PokeSettings.shared.gameVersion.rawValue)
-        popUp.target = self
-        popUp.action = #selector(gameVersionChanged(_:))
-        popUp.widthAnchor.constraint(lessThanOrEqualToConstant: 210).isActive = true
-        versionPopUp = popUp
-
-        versionObservationTask?.cancel()
-        versionObservationTask = observeChanges({ PokeSettings.shared.gameVersion }) { [weak self] version in
-            self?.versionPopUp?.selectItem(withTag: version.rawValue)
-        }
-
-        let menu = NSMenu(title: String(localized: "Game Version"))
-        for version in GameVersion.allCases {
-            let item = NSMenuItem(title: version.title, action: #selector(gameVersionMenuSelected(_:)), keyEquivalent: "")
-            item.target = self
-            item.tag = version.rawValue
-            menu.addItem(item)
-        }
-
-        return ToolbarAccessory(view: popUp, label: String(localized: "Game Version"), menu: menu)
-    }
-
-    @objc private func gameVersionChanged(_ sender: NSPopUpButton) {
-        if let version = GameVersion(rawValue: sender.selectedTag()) {
-            PokeSettings.shared.gameVersion = version
-        }
-    }
-
-    @objc private func gameVersionMenuSelected(_ sender: NSMenuItem) {
-        if let version = GameVersion(rawValue: sender.tag) {
-            PokeSettings.shared.gameVersion = version
-        }
     }
 }

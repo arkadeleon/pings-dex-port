@@ -14,9 +14,6 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
     let databaseResourceName = "pokedex"
     let defaultModuleID = PokeModule.pokemon.moduleID
 
-    private weak var settingsGameVersionPopUp: NSPopUpButton?
-    private var settingsObservationTask: Task<Void, Never>?
-
     var sidebarSections: [DexSidebarSection] {
         PokeModule.Section.allCases.map { section in
             DexSidebarSection(
@@ -42,31 +39,41 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
         AboutPanel.show()
     }
 
-    func makeAdditionalGeneralSettingsRows() -> [[NSView]] {
-        let label = NSTextField(labelWithString: String(localized: "Game Version:"))
-        label.alignment = .right
+    func makeWindowToolbarAccessory(navigator: DexNavigator) -> WindowToolbarAccessory? {
+        let popUp = GameVersionPopUpButton()
+        popUp.controlSize = .regular
+        popUp.widthAnchor.constraint(lessThanOrEqualToConstant: 210).isActive = true
 
-        let popUp = NSPopUpButton(frame: .zero, pullsDown: false)
+        let menu = NSMenu(title: String(localized: "Game Version"))
         for version in GameVersion.allCases {
-            popUp.addItem(withTitle: version.title)
-            if let item = popUp.lastItem {
-                item.tag = version.rawValue
-                if let image = scaledMenuIcon(named: version.iconName) {
-                    item.image = image
-                }
-            }
-        }
-        popUp.selectItem(withTag: PokeSettings.shared.gameVersion.rawValue)
-        popUp.target = self
-        popUp.action = #selector(settingsGameVersionChanged(_:))
-        settingsGameVersionPopUp = popUp
-
-        settingsObservationTask?.cancel()
-        settingsObservationTask = observeChanges({ PokeSettings.shared.gameVersion }) { [weak self] version in
-            self?.settingsGameVersionPopUp?.selectItem(withTag: version.rawValue)
+            let item = NSMenuItem(title: version.title, action: #selector(selectGameVersion(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = version.rawValue
+            menu.addItem(item)
         }
 
-        return [[label, popUp]]
+        let accessory = ToolbarAccessory(
+            view: popUp,
+            label: String(localized: "Game Version"),
+            menu: menu
+        )
+        return WindowToolbarAccessory(
+            accessory: accessory,
+            moduleIDs: [
+                PokeModule.pokemon.moduleID,
+                PokeModule.move.moduleID,
+                PokeModule.breedingChain.moduleID,
+            ]
+        )
+    }
+
+    func makeAdditionalGeneralSettingsRows() -> [DexSettingsRow] {
+        [
+            DexSettingsRow(
+                label: String(localized: "Game Version:"),
+                control: GameVersionPopUpButton()
+            ),
+        ]
     }
 
     func makeModuleController(for moduleID: DexModuleID, navigator: DexNavigator) -> any DexModuleController {
@@ -102,7 +109,7 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
             let item = NSMenuItem(title: version.title, action: #selector(selectGameVersion(_:)), keyEquivalent: "")
             item.target = self
             item.tag = version.rawValue
-            if let image = scaledMenuIcon(named: version.iconName) {
+            if let image = GameVersionPopUpButton.scaledIcon(named: version.iconName) {
                 item.image = image
             }
             submenu.addItem(item)
@@ -112,20 +119,8 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
         return parent
     }
 
-    private func scaledMenuIcon(named name: String) -> NSImage? {
-        guard let image = NSImage(named: name)?.copy() as? NSImage else { return nil }
-        image.size = NSSize(width: 16, height: 16)
-        return image
-    }
-
     @objc private func selectGameVersion(_ sender: NSMenuItem) {
         if let version = GameVersion(rawValue: sender.tag) {
-            PokeSettings.shared.gameVersion = version
-        }
-    }
-
-    @objc private func settingsGameVersionChanged(_ sender: NSPopUpButton) {
-        if let version = GameVersion(rawValue: sender.selectedTag()) {
             PokeSettings.shared.gameVersion = version
         }
     }
@@ -135,5 +130,51 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
             menuItem.state = menuItem.tag == PokeSettings.shared.gameVersion.rawValue ? .on : .off
         }
         return true
+    }
+}
+
+/// Self-syncing Game Version pop-up button used in both main window toolbars and General Settings.
+@MainActor
+private final class GameVersionPopUpButton: NSPopUpButton {
+    private var observationTask: Task<Void, Never>?
+
+    init() {
+        super.init(frame: .zero, pullsDown: false)
+        for version in GameVersion.allCases {
+            addItem(withTitle: version.title)
+            if let item = lastItem {
+                item.tag = version.rawValue
+                if let image = Self.scaledIcon(named: version.iconName) {
+                    item.image = image
+                }
+            }
+        }
+        selectItem(withTag: PokeSettings.shared.gameVersion.rawValue)
+        target = self
+        action = #selector(selectionChanged(_:))
+        observationTask = observeChanges({ PokeSettings.shared.gameVersion }) { [weak self] version in
+            self?.selectItem(withTag: version.rawValue)
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    deinit {
+        observationTask?.cancel()
+    }
+
+    static func scaledIcon(named name: String) -> NSImage? {
+        guard let image = NSImage(named: name)?.copy() as? NSImage else { return nil }
+        image.size = NSSize(width: 16, height: 16)
+        return image
+    }
+
+    @objc private func selectionChanged(_ sender: NSPopUpButton) {
+        if let version = GameVersion(rawValue: sender.selectedTag()) {
+            PokeSettings.shared.gameVersion = version
+        }
     }
 }

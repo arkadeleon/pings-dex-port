@@ -7,12 +7,26 @@
 
 import AppKit
 
+/// One labeled row in the General settings pane, with an optional secondary footnote below it.
+@MainActor
+public struct DexSettingsRow {
+    public let label: String?
+    public let control: NSView
+    public let footnote: String?
+
+    public init(label: String? = nil, control: NSView, footnote: String? = nil) {
+        self.label = label
+        self.control = control
+        self.footnote = footnote
+    }
+}
+
 /// The Settings window (⌘,), with one toolbar tab per pane.
 public final class DexSettingsWindowController: NSWindowController {
     public init(
         settings: DexSettings,
         showsDisplaySettings: Bool = true,
-        additionalGeneralRows: [[NSView]] = [],
+        additionalGeneralRows: [DexSettingsRow] = [],
         additionalTabs: [NSTabViewItem] = []
     ) {
         let tabs = NSTabViewController()
@@ -51,7 +65,7 @@ public final class DexSettingsWindowController: NSWindowController {
 public final class GeneralSettingsViewController: NSViewController {
     private let settings: DexSettings
     private let showsDisplaySettings: Bool
-    private let additionalRows: [[NSView]]
+    private let additionalRows: [DexSettingsRow]
 
     private let languagePopUp = NSPopUpButton()
     private let hidesEmptySectionsCheckbox = NSButton(checkboxWithTitle: String(localized: "Hide Empty Panels", bundle: .module), target: nil, action: nil)
@@ -60,7 +74,7 @@ public final class GeneralSettingsViewController: NSViewController {
     public init(
         settings: DexSettings,
         showsDisplaySettings: Bool = true,
-        additionalRows: [[NSView]] = []
+        additionalRows: [DexSettingsRow] = []
     ) {
         self.settings = settings
         self.showsDisplaySettings = showsDisplaySettings
@@ -83,10 +97,9 @@ public final class GeneralSettingsViewController: NSViewController {
         languagePopUp.target = self
         languagePopUp.action = #selector(selectLanguage(_:))
 
-        let languageNote = NSTextField(wrappingLabelWithString: String(localized: "Used for the names of in-game data. The interface follows the system language.", bundle: .module))
-        languageNote.font = .preferredFont(forTextStyle: .subheadline)
-        languageNote.textColor = .secondaryLabelColor
-        languageNote.preferredMaxLayoutWidth = 300
+        let languageNote = makeFootnoteLabel(
+            String(localized: "Used for the names of in-game data. The interface follows the system language.", bundle: .module)
+        )
 
         var rows: [[NSView]] = [
             [NSTextField(labelWithString: String(localized: "Game Data Language:", bundle: .module)), languagePopUp],
@@ -104,7 +117,13 @@ public final class GeneralSettingsViewController: NSViewController {
         }
 
         let extraStartRow = rows.count
-        rows.append(contentsOf: additionalRows)
+        for row in additionalRows {
+            let labelView: NSView = row.label.map { NSTextField(labelWithString: $0) } ?? NSGridCell.emptyContentView
+            rows.append([labelView, row.control])
+            if let footnote = row.footnote {
+                rows.append([NSGridCell.emptyContentView, makeFootnoteLabel(footnote)])
+            }
+        }
 
         let grid = NSGridView(views: rows)
         grid.column(at: 0).xPlacement = .trailing
@@ -131,6 +150,14 @@ public final class GeneralSettingsViewController: NSViewController {
         view.frame.size = view.fittingSize
         preferredContentSize = view.frame.size
         self.view = view
+    }
+
+    private func makeFootnoteLabel(_ text: String) -> NSTextField {
+        let label = NSTextField(wrappingLabelWithString: text)
+        label.font = .preferredFont(forTextStyle: .subheadline)
+        label.textColor = .secondaryLabelColor
+        label.preferredMaxLayoutWidth = 300
+        return label
     }
 
     /// Shows the current settings. AppKit tracks the settings read here and runs this again when

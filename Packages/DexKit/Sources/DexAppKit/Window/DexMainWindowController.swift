@@ -28,6 +28,10 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
     private var moduleControllers: [DexModuleID: any DexModuleController] = [:]
     /// Search text decoded by state restoration, applied when each module is first visited.
     private var restoredSearchTexts: [DexModuleID: String] = [:]
+    /// Module-specific state decoded by state restoration, applied when each module is first visited.
+    private var restoredModuleStates: [DexModuleID: Data] = [:]
+    /// Optional toolbar control shared across multiple modules in this window.
+    private let windowToolbarAccessory: WindowToolbarAccessory?
     private var currentController: (any DexModuleController)? {
         didSet { current.listState = currentController?.listState }
     }
@@ -49,6 +53,7 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
         navigator = DexNavigator(destination: destination)
         sidebarViewController = DexSidebarViewController(sections: configuration.sidebarSections, navigator: navigator)
         detailSplitItem = NSSplitViewItem(viewController: detailContainer)
+        windowToolbarAccessory = configuration.makeWindowToolbarAccessory(navigator: navigator)
 
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1100, height: 700),
@@ -156,13 +161,25 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
                 searchTexts.removeValue(forKey: moduleID.rawValue)
             }
         }
+        var moduleStates: [String: Data] = [:]
+        for (moduleID, data) in restoredModuleStates {
+            moduleStates[moduleID.rawValue] = data
+        }
+        for (moduleID, controller) in moduleControllers {
+            if let data = controller.encodeRestorableState() {
+                moduleStates[moduleID.rawValue] = data
+            } else {
+                moduleStates.removeValue(forKey: moduleID.rawValue)
+            }
+        }
         let lastEntryIDs = Dictionary(uniqueKeysWithValues: navigator.savedLastEntryIDs.map { ($0.key.rawValue, $0.value) })
         let snapshot = RestorableWindowState(
             destination: navigator.destination,
             backHistory: navigator.backHistory,
             forwardHistory: navigator.forwardHistory,
             lastEntryIDs: lastEntryIDs,
-            searchTexts: searchTexts
+            searchTexts: searchTexts,
+            moduleStates: moduleStates
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             state.encode(data as NSData, forKey: Self.restorableStateKey)
@@ -178,6 +195,9 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
             guard !value.isEmpty else { return nil }
             return (DexModuleID(rawValue: key), value)
         })
+        restoredModuleStates = Dictionary(uniqueKeysWithValues: snapshot.moduleStates.map { key, value in
+            (DexModuleID(rawValue: key), value)
+        })
         let lastEntryIDs: [DexModuleID: Int] = Dictionary(uniqueKeysWithValues: snapshot.lastEntryIDs.map { key, value in
             (DexModuleID(rawValue: key), value)
         })
@@ -192,6 +212,9 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
            let listState = currentController?.listState {
             listState.searchText = savedSearch
             searchItem?.searchField.stringValue = savedSearch
+        }
+        if let savedState = restoredModuleStates.removeValue(forKey: snapshot.destination.moduleID) {
+            currentController?.restoreState(from: savedState)
         }
     }
 
@@ -214,6 +237,9 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
             controller = configuration.makeModuleController(for: moduleID, navigator: navigator)
             if let savedSearch = restoredSearchTexts.removeValue(forKey: moduleID) {
                 controller.listState?.searchText = savedSearch
+            }
+            if let savedState = restoredModuleStates.removeValue(forKey: moduleID) {
+                controller.restoreState(from: savedState)
             }
             moduleControllers[moduleID] = controller
         }
@@ -246,8 +272,21 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
         }
         filterItem?.isHidden = !(controller.listState?.hasFilters ?? false)
         if let accessoryItem {
-            showAccessory(controller.toolbarAccessory, in: accessoryItem)
+            showAccessory(activeToolbarAccessory(for: moduleID, controller: controller), in: accessoryItem)
         }
+    }
+
+    private func activeToolbarAccessory(
+        for moduleID: DexModuleID,
+        controller: (any DexModuleController)?
+    ) -> ToolbarAccessory? {
+        if let moduleAccessory = controller?.toolbarAccessory {
+            return moduleAccessory
+        }
+        if let shared = windowToolbarAccessory, shared.isVisible(moduleID) {
+            return shared.accessory
+        }
+        return nil
     }
 
     /// Puts the module's own control in the toolbar, or hides the item when it has none.
@@ -450,7 +489,8 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
         case Self.accessoryItemIdentifier:
             let item = NSToolbarItem(itemIdentifier: itemIdentifier)
             item.paletteLabel = String(localized: "Module Options", bundle: .module)
-            showAccessory(flag ? currentController?.toolbarAccessory : nil, in: item)
+            let accessory = flag ? activeToolbarAccessory(for: navigator.destination.moduleID, controller: currentController) : nil
+            showAccessory(accessory, in: item)
             if flag {
                 accessoryItem = item
             }
@@ -500,13 +540,40 @@ private struct ModuleVisit: Equatable, Sendable {
 }
 
 /// Encoded into each main window's restorable state so windows and tabs reopen with their
-/// module, selection, history, and search queries intact.
+/// module, selection, history, search queries, and per-module state intact.
 private struct RestorableWindowState: Codable, Sendable {
     let destination: DexDestination
     let backHistory: [DexDestination]
     let forwardHistory: [DexDestination]
     let lastEntryIDs: [String: Int]
     let searchTexts: [String: String]
+    let moduleStates: [String: Data]
+
+    init(
+        destination: DexDestination,
+        backHistory: [DexDestination],
+        forwardHistory: [DexDestination],
+        lastEntryIDs: [String: Int],
+        searchTexts: [String: String],
+        moduleStates: [String: Data]
+    ) {
+        self.destination = destination
+        self.backHistory = backHistory
+        self.forwardHistory = forwardHistory
+        self.lastEntryIDs = lastEntryIDs
+        self.searchTexts = searchTexts
+        self.moduleStates = moduleStates
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        destination = try container.decode(DexDestination.self, forKey: .destination)
+        backHistory = try container.decode([DexDestination].self, forKey: .backHistory)
+        forwardHistory = try container.decode([DexDestination].self, forKey: .forwardHistory)
+        lastEntryIDs = try container.decode([String: Int].self, forKey: .lastEntryIDs)
+        searchTexts = try container.decode([String: String].self, forKey: .searchTexts)
+        moduleStates = try container.decodeIfPresent([String: Data].self, forKey: .moduleStates) ?? [:]
+    }
 }
 
 /// Recreates main windows (and their tab groups) during macOS window state restoration.
