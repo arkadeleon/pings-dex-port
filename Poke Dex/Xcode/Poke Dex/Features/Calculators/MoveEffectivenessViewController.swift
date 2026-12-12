@@ -50,7 +50,16 @@ final class MoveEffectivenessViewController: NSViewController {
     private var inverseChart: TypeEffectiveness?
     private var allTargets: [MoveCoverageTarget] = []
 
+    private struct RestorableState: Codable, Sendable {
+        let moveTypeRawValues: [Int?]
+        let isInverse: Bool
+        let includeAbilities: Bool
+        let tierRawValue: Int
+    }
+
     private var selectedMoveTypes: [PokeType?] = [.ice, .ground, nil, nil]
+    private var isInverseRule = false
+    private var includeAbilities = true
     private var selectedTier: MoveCoverageTier = .all
     private var currentSummary: MoveCoverageSummary = .empty
 
@@ -126,7 +135,7 @@ final class MoveEffectivenessViewController: NSViewController {
         let controlsBox = makeControlsBox()
         controlsBox.translatesAutoresizingMaskIntoConstraints = false
 
-        tierControl.selectedSegment = 0
+        tierControl.selectedSegment = selectedTier.rawValue
         tierControl.controlSize = .small
         tierControl.target = self
         tierControl.action = #selector(tierChanged)
@@ -231,12 +240,12 @@ final class MoveEffectivenessViewController: NSViewController {
         resetButton.bezelStyle = .push
         moveRow.addArrangedSubview(resetButton)
 
-        ruleControl.selectedSegment = 0
+        ruleControl.selectedSegment = isInverseRule ? 1 : 0
         ruleControl.controlSize = .small
         ruleControl.target = self
         ruleControl.action = #selector(optionsChanged)
 
-        includeAbilitiesCheckbox.state = .on
+        includeAbilitiesCheckbox.state = includeAbilities ? .on : .off
         includeAbilitiesCheckbox.controlSize = .small
         includeAbilitiesCheckbox.target = self
         includeAbilitiesCheckbox.action = #selector(optionsChanged)
@@ -380,6 +389,42 @@ final class MoveEffectivenessViewController: NSViewController {
             || listState.matchesSearch(String(entry.target.dexNumber))
     }
 
+    // MARK: - State Restoration
+
+    func encodeRestorableState() -> Data? {
+        let snapshot = RestorableState(
+            moveTypeRawValues: selectedMoveTypes.map { $0?.rawValue },
+            isInverse: isViewLoaded ? (ruleControl.selectedSegment == 1) : isInverseRule,
+            includeAbilities: isViewLoaded ? (includeAbilitiesCheckbox.state == .on) : includeAbilities,
+            tierRawValue: selectedTier.rawValue
+        )
+        return try? JSONEncoder().encode(snapshot)
+    }
+
+    func restoreState(from data: Data) {
+        guard let restored = try? JSONDecoder().decode(RestorableState.self, from: data) else { return }
+        var restoredMoves: [PokeType?] = [nil, nil, nil, nil]
+        for index in 0..<min(4, restored.moveTypeRawValues.count) {
+            restoredMoves[index] = restored.moveTypeRawValues[index].flatMap(PokeType.init(rawValue:))
+        }
+        if restoredMoves[0] == nil {
+            restoredMoves[0] = .ice
+        }
+        selectedMoveTypes = restoredMoves
+        isInverseRule = restored.isInverse
+        includeAbilities = restored.includeAbilities
+        selectedTier = MoveCoverageTier(rawValue: restored.tierRawValue) ?? .all
+
+        guard isViewLoaded else { return }
+        ruleControl.selectedSegment = isInverseRule ? 1 : 0
+        includeAbilitiesCheckbox.state = includeAbilities ? .on : .off
+        tierControl.selectedSegment = selectedTier.rawValue
+        if !typeNames.isEmpty {
+            populateTypePopUps()
+            recalculate()
+        }
+    }
+
     // MARK: - Actions
 
     @objc private func moveTypeChanged(_ sender: NSPopUpButton) {
@@ -388,25 +433,33 @@ final class MoveEffectivenessViewController: NSViewController {
         let raw = sender.selectedItem?.tag ?? 0
         selectedMoveTypes[index] = raw > 0 ? PokeType(rawValue: raw) : nil
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func optionsChanged() {
+        isInverseRule = ruleControl.selectedSegment == 1
+        includeAbilities = includeAbilitiesCheckbox.state == .on
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func tierChanged() {
         selectedTier = MoveCoverageTier(rawValue: tierControl.selectedSegment) ?? .all
         applyTableFilter()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func resetMoves() {
         selectedMoveTypes = [.ice, .ground, nil, nil]
+        isInverseRule = false
+        includeAbilities = true
         ruleControl.selectedSegment = 0
         includeAbilitiesCheckbox.state = .on
         selectedTier = .all
         tierControl.selectedSegment = 0
         populateTypePopUps()
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     // MARK: - Table Columns

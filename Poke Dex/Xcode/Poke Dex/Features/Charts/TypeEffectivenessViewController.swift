@@ -27,9 +27,16 @@ final class TypeEffectivenessViewController: NSViewController {
     private let defenderPreview = TypeBadgePairView()
     private let defenderRowsStack = NSStackView()
 
+    private struct RestorableState: Codable, Sendable {
+        let isInverse: Bool
+        let primaryTypeRawValue: Int
+        let secondaryTypeRawValue: Int?
+    }
+
     private var normalChart: TypeEffectiveness?
     private var inverseChart: TypeEffectiveness?
     private var typeNames: [PokeType: String] = [:]
+    private var isInverseRule = false
     private var selectedPrimaryType: PokeType = .fire
     private var selectedSecondaryType: PokeType?
 
@@ -98,7 +105,7 @@ final class TypeEffectivenessViewController: NSViewController {
         ])
 
         // 1. Top control bar: Normal / Inverse rule toggle + legend
-        ruleControl.selectedSegment = 0
+        ruleControl.selectedSegment = isInverseRule ? 1 : 0
         ruleControl.target = self
         ruleControl.action = #selector(ruleChanged)
 
@@ -199,9 +206,45 @@ final class TypeEffectivenessViewController: NSViewController {
         )
     }
 
+    // MARK: - State Restoration
+
+    func encodeRestorableState() -> Data? {
+        let snapshot = RestorableState(
+            isInverse: isViewLoaded ? (ruleControl.selectedSegment == 1) : isInverseRule,
+            primaryTypeRawValue: selectedPrimaryType.rawValue,
+            secondaryTypeRawValue: selectedSecondaryType?.rawValue
+        )
+        return try? JSONEncoder().encode(snapshot)
+    }
+
+    func restoreState(from data: Data) {
+        guard let restored = try? JSONDecoder().decode(RestorableState.self, from: data) else { return }
+        isInverseRule = restored.isInverse
+        if let primary = PokeType(rawValue: restored.primaryTypeRawValue) {
+            selectedPrimaryType = primary
+        }
+        selectedSecondaryType = restored.secondaryTypeRawValue.flatMap(PokeType.init(rawValue:))
+        guard isViewLoaded else { return }
+        ruleControl.selectedSegment = isInverseRule ? 1 : 0
+        if !typeNames.isEmpty {
+            populateDefenderPopUps()
+        }
+        if let chart = activeChart {
+            matrixView.configure(chart: chart, typeNames: typeNames)
+            rebuildDefenderMatchups()
+            updateReadout(
+                attacking: matrixView.highlightedAttackingType,
+                defending: matrixView.highlightedDefendingType,
+                multiplier: matrixView.highlightedMultiplier
+            )
+        }
+    }
+
     // MARK: - Actions
 
     @objc private func ruleChanged() {
+        isInverseRule = ruleControl.selectedSegment == 1
+        view.window?.invalidateRestorableState()
         guard let chart = activeChart else { return }
         matrixView.configure(chart: chart, typeNames: typeNames)
         rebuildDefenderMatchups()
@@ -222,6 +265,7 @@ final class TypeEffectivenessViewController: NSViewController {
             selectedSecondaryType = nil
         }
         rebuildDefenderMatchups()
+        view.window?.invalidateRestorableState()
     }
 
     // MARK: - Subview Builders

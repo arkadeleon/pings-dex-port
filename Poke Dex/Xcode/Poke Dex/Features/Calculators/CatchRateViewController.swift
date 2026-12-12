@@ -54,9 +54,24 @@ final class CatchRateViewController: NSViewController {
     private let sameSpeciesDiffGenderCheckbox: NSButton
 
     private let table: ListTable<CatchRateBallResult>
+    private struct RestorableState: Codable, Sendable {
+        let selectedPokemonID: Int
+        let foeLevel: Int
+        let selfLevel: Int
+        let turn: Int
+        let remainingHPPercent: Int
+        let statusTag: Int
+        let isNightOrCave: Bool
+        let isSurfing: Bool
+        let isFishing: Bool
+        let isCaughtBefore: Bool
+        let isSameSpeciesDifferentGender: Bool
+    }
+
     private var allPokemon: [CatchRatePokemon] = []
     private var ballNames: [PokeBallKind: String] = [:]
     private var selectedPokemonID: Int = 150 // Mewtwo (classic catch-rate benchmark; falls back to first if missing)
+    private var pendingRestoredState: RestorableState?
 
     private var languageTask: Task<Void, Never>?
     private var searchTask: Task<Void, Never>?
@@ -141,6 +156,7 @@ final class CatchRateViewController: NSViewController {
             table.scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             table.scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
         ])
+        applyPendingRestoredStateIfNeeded()
     }
 
     override func viewDidLoad() {
@@ -431,11 +447,77 @@ final class CatchRateViewController: NSViewController {
         return listState.matchesSearch(row.name) || listState.matchesSearch(row.modifierDescription)
     }
 
+    // MARK: - State Restoration
+
+    func encodeRestorableState() -> Data? {
+        if let pending = pendingRestoredState {
+            return try? JSONEncoder().encode(pending)
+        }
+        let snapshot = RestorableState(
+            selectedPokemonID: selectedPokemonID,
+            foeLevel: max(1, min(foeLevelStepper.integerValue, 100)),
+            selfLevel: max(1, min(selfLevelStepper.integerValue, 100)),
+            turn: max(1, min(turnStepper.integerValue, 30)),
+            remainingHPPercent: max(1, min(hpSlider.integerValue, 100)),
+            statusTag: statusPopUp.selectedItem?.tag ?? -1,
+            isNightOrCave: nightCaveCheckbox.state == .on,
+            isSurfing: surfingCheckbox.state == .on,
+            isFishing: fishingCheckbox.state == .on,
+            isCaughtBefore: caughtBeforeCheckbox.state == .on,
+            isSameSpeciesDifferentGender: sameSpeciesDiffGenderCheckbox.state == .on
+        )
+        return try? JSONEncoder().encode(snapshot)
+    }
+
+    func restoreState(from data: Data) {
+        guard let restored = try? JSONDecoder().decode(RestorableState.self, from: data) else { return }
+        selectedPokemonID = restored.selectedPokemonID
+        pendingRestoredState = restored
+        if isViewLoaded {
+            applyPendingRestoredStateIfNeeded()
+            if !allPokemon.isEmpty {
+                populatePokemonPopUp()
+                recalculate()
+            }
+        }
+    }
+
+    private func applyPendingRestoredStateIfNeeded() {
+        guard let restored = pendingRestoredState else { return }
+        pendingRestoredState = nil
+
+        let foeLevel = max(1, min(restored.foeLevel, 100))
+        foeLevelField.integerValue = foeLevel
+        foeLevelStepper.integerValue = foeLevel
+
+        let selfLevel = max(1, min(restored.selfLevel, 100))
+        selfLevelField.integerValue = selfLevel
+        selfLevelStepper.integerValue = selfLevel
+
+        let turn = max(1, min(restored.turn, 30))
+        turnField.integerValue = turn
+        turnStepper.integerValue = turn
+
+        let hp = max(1, min(restored.remainingHPPercent, 100))
+        hpSlider.integerValue = hp
+        hpPercentLabel.stringValue = "\(hp)%"
+
+        if !statusPopUp.selectItem(withTag: restored.statusTag) {
+            statusPopUp.selectItem(withTag: -1)
+        }
+        nightCaveCheckbox.state = restored.isNightOrCave ? .on : .off
+        surfingCheckbox.state = restored.isSurfing ? .on : .off
+        fishingCheckbox.state = restored.isFishing ? .on : .off
+        caughtBeforeCheckbox.state = restored.isCaughtBefore ? .on : .off
+        sameSpeciesDiffGenderCheckbox.state = restored.isSameSpeciesDifferentGender ? .on : .off
+    }
+
     // MARK: - Actions
 
     @objc private func pokemonChanged() {
         selectedPokemonID = pokemonPopUp.selectedItem?.tag ?? 1
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func openSelectedPokemon() {
@@ -446,12 +528,14 @@ final class CatchRateViewController: NSViewController {
         let pct = max(1, min(hpSlider.integerValue, 100))
         hpPercentLabel.stringValue = "\(pct)%"
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func setOnePercentHP() {
         hpSlider.integerValue = 1
         hpPercentLabel.stringValue = "1%"
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func stepperChanged(_ sender: NSStepper) {
@@ -463,6 +547,7 @@ final class CatchRateViewController: NSViewController {
             turnField.integerValue = sender.integerValue
         }
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func numericFieldChanged(_ sender: NSTextField) {
@@ -480,10 +565,12 @@ final class CatchRateViewController: NSViewController {
             turnStepper.integerValue = clamped
         }
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func conditionsChanged() {
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     // MARK: - Table Columns

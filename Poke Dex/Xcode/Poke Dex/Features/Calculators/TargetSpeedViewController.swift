@@ -66,6 +66,29 @@ final class TargetSpeedViewController: NSViewController {
     private let table: ListTable<SpeedComparisonRow>
     private var allPokemon: [SpeedPokemon] = []
     private var typeNames: [PokeType: String] = [:]
+    private struct RestorableState: Codable, Sendable {
+        let selectedPokemonID: Int
+        let baseSpeed: Int
+        let level: Int
+        let iv: Int
+        let ev: Int
+        let natureRawValue: Int
+        let stage: Int
+        let itemRawValue: Int
+        let abilityRawValue: Int
+        let tailwind: Bool
+        let paralyzed: Bool
+        let trickRoom: Bool
+        let opponentNatureRawValue: Int
+        let opponentIV: Int
+        let opponentEV: Int
+        let opponentStage: Int
+        let opponentChoiceScarf: Bool
+        let outcomeFilter: Int
+    }
+
+    private var selectedPokemonID: Int = 0
+    private var pendingRestoredState: RestorableState?
     private var targetBuild = SpeedBuild(baseSpeed: 100, level: 50, iv: 31, ev: 252, nature: .boosting)
     private var opponentTemplate = SpeedBuild(baseSpeed: 100, level: 50, iv: 31, ev: 252, nature: .boosting)
     private var trickRoom = false
@@ -163,6 +186,7 @@ final class TargetSpeedViewController: NSViewController {
             table.scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             table.scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
         ])
+        applyPendingRestoredStateIfNeeded()
     }
 
     override func viewDidLoad() {
@@ -444,7 +468,6 @@ final class TargetSpeedViewController: NSViewController {
     }
 
     private func populatePokemonPopUp() {
-        let previousTag = pokemonPopUp.selectedItem?.tag ?? 0
         pokemonPopUp.removeAllItems()
         pokemonPopUp.addItem(withTitle: String(localized: "Custom Base Speed"))
         pokemonPopUp.lastItem?.tag = 0
@@ -452,8 +475,9 @@ final class TargetSpeedViewController: NSViewController {
             pokemonPopUp.addItem(withTitle: "#\(mon.dexNumber) \(mon.name) (\(mon.baseSpeed))")
             pokemonPopUp.lastItem?.tag = mon.id
         }
-        if !pokemonPopUp.selectItem(withTag: previousTag) {
+        if !pokemonPopUp.selectItem(withTag: selectedPokemonID) {
             pokemonPopUp.selectItem(at: 0)
+            selectedPokemonID = 0
         }
     }
 
@@ -542,21 +566,110 @@ final class TargetSpeedViewController: NSViewController {
             || listState.matchesSearch(String(row.pokemon.dexNumber))
     }
 
+    // MARK: - State Restoration
+
+    func encodeRestorableState() -> Data? {
+        if let pending = pendingRestoredState {
+            return try? JSONEncoder().encode(pending)
+        }
+        if isViewLoaded {
+            readInputs()
+        }
+        let snapshot = RestorableState(
+            selectedPokemonID: selectedPokemonID,
+            baseSpeed: targetBuild.baseSpeed,
+            level: targetBuild.level,
+            iv: targetBuild.iv,
+            ev: targetBuild.ev,
+            natureRawValue: targetBuild.nature.rawValue,
+            stage: targetBuild.stage,
+            itemRawValue: targetBuild.item.rawValue,
+            abilityRawValue: targetBuild.ability.rawValue,
+            tailwind: targetBuild.tailwind,
+            paralyzed: targetBuild.paralyzed,
+            trickRoom: trickRoom,
+            opponentNatureRawValue: opponentTemplate.nature.rawValue,
+            opponentIV: opponentTemplate.iv,
+            opponentEV: opponentTemplate.ev,
+            opponentStage: opponentTemplate.stage,
+            opponentChoiceScarf: opponentTemplate.item == .choiceScarf,
+            outcomeFilter: selectedOutcomeFilter
+        )
+        return try? JSONEncoder().encode(snapshot)
+    }
+
+    func restoreState(from data: Data) {
+        guard let restored = try? JSONDecoder().decode(RestorableState.self, from: data) else { return }
+        selectedPokemonID = restored.selectedPokemonID
+        selectedOutcomeFilter = (0..<4).contains(restored.outcomeFilter) ? restored.outcomeFilter : 0
+        pendingRestoredState = restored
+        if isViewLoaded {
+            applyPendingRestoredStateIfNeeded()
+            recalculate()
+        }
+    }
+
+    private func applyPendingRestoredStateIfNeeded() {
+        guard let restored = pendingRestoredState else { return }
+        pendingRestoredState = nil
+
+        let baseSpeed = max(1, min(restored.baseSpeed, 255))
+        baseSpeedField.integerValue = baseSpeed
+        baseSpeedStepper.integerValue = baseSpeed
+
+        let level = max(1, min(restored.level, 100))
+        levelField.integerValue = level
+        levelStepper.integerValue = level
+
+        let iv = max(0, min(restored.iv, 31))
+        ivField.integerValue = iv
+        ivStepper.integerValue = iv
+
+        let ev = max(0, min(restored.ev, 252))
+        evField.integerValue = ev
+        evStepper.integerValue = ev
+
+        naturePopUp.selectItem(withTag: restored.natureRawValue)
+        stagePopUp.selectItem(withTag: restored.stage)
+        itemPopUp.selectItem(withTag: restored.itemRawValue)
+        abilityPopUp.selectItem(withTag: restored.abilityRawValue)
+        tailwindCheckbox.state = restored.tailwind ? .on : .off
+        paralysisCheckbox.state = restored.paralyzed ? .on : .off
+        trickRoomCheckbox.state = restored.trickRoom ? .on : .off
+
+        oppNaturePopUp.selectItem(withTag: restored.opponentNatureRawValue)
+        oppIVPopUp.selectItem(withTag: restored.opponentIV)
+        oppEVPopUp.selectItem(withTag: restored.opponentEV)
+        oppStagePopUp.selectItem(withTag: restored.opponentStage)
+        oppScarfCheckbox.state = restored.opponentChoiceScarf ? .on : .off
+
+        outcomeControl.selectedSegment = selectedOutcomeFilter
+        if !allPokemon.isEmpty {
+            if !pokemonPopUp.selectItem(withTag: selectedPokemonID) {
+                pokemonPopUp.selectItem(at: 0)
+                selectedPokemonID = 0
+            }
+        }
+    }
+
     // MARK: - Actions
 
     @objc private func pokemonPresetChanged() {
         let id = pokemonPopUp.selectedItem?.tag ?? 0
+        selectedPokemonID = id
         if let mon = allPokemon.first(where: { $0.id == id }) {
             baseSpeedStepper.integerValue = mon.baseSpeed
             baseSpeedField.integerValue = mon.baseSpeed
             recalculate()
         }
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func stepperChanged(_ sender: NSStepper) {
         if sender === baseSpeedStepper {
             baseSpeedField.integerValue = sender.integerValue
             pokemonPopUp.selectItem(at: 0)
+            selectedPokemonID = 0
         } else if sender === levelStepper {
             levelField.integerValue = sender.integerValue
         } else if sender === ivStepper {
@@ -565,6 +678,7 @@ final class TargetSpeedViewController: NSViewController {
             evField.integerValue = sender.integerValue
         }
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func numericFieldChanged(_ sender: NSTextField) {
@@ -573,6 +687,7 @@ final class TargetSpeedViewController: NSViewController {
             sender.integerValue = clamped
             baseSpeedStepper.integerValue = clamped
             pokemonPopUp.selectItem(at: 0)
+            selectedPokemonID = 0
         } else if sender === levelField {
             let clamped = max(1, min(sender.integerValue, 100))
             sender.integerValue = clamped
@@ -587,15 +702,18 @@ final class TargetSpeedViewController: NSViewController {
             evStepper.integerValue = clamped
         }
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func inputsChanged() {
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func outcomeFilterChanged() {
         selectedOutcomeFilter = outcomeControl.selectedSegment
         applyTableFilter()
+        view.window?.invalidateRestorableState()
     }
 
     // MARK: - Table Columns

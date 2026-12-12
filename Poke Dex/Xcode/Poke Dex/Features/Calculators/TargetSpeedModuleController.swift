@@ -26,4 +26,12 @@ final class TargetSpeedModuleController: DexModuleController {
             settings: context.settings
         )
     }
+
+    func encodeRestorableState() -> Data? {
+        contentViewController.encodeRestorableState()
+    }
+
+    func restoreState(from data: Data) {
+        contentViewController.restoreState(from: data)
+    }
 }

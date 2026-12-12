@@ -148,6 +148,29 @@ final class WeaponListViewController: NSViewController {
         guard type != weaponType else { return }
         showTable(for: type)
         navigator.select(entryID: nil)
+        view.window?.invalidateRestorableState()
+    }
+
+    // MARK: State restoration
+
+    private struct RestorableState: Codable, Sendable {
+        let weaponTypeRawValue: Int
+    }
+
+    func encodeRestorableState() -> Data? {
+        try? JSONEncoder().encode(RestorableState(weaponTypeRawValue: weaponType.rawValue))
+    }
+
+    func restoreState(from data: Data) {
+        guard let restored = try? JSONDecoder().decode(RestorableState.self, from: data),
+              let type = WeaponType(rawValue: restored.weaponTypeRawValue) else { return }
+        if isViewLoaded {
+            showTable(for: type)
+        } else {
+            weaponType = type
+            updateClassPicker()
+            state.filterGroups = filters.groups(for: type)
+        }
     }
 
     private func showTable(for type: WeaponType) {

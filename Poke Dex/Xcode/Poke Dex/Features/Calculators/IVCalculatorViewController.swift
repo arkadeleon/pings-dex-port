@@ -30,7 +30,20 @@ final class IVCalculatorViewController: NSViewController {
     private var statRangeLabels: [PokeStat: NSTextField] = [:]
     private var statDetailLabels: [PokeStat: NSTextField] = [:]
 
+    private struct RestorableObservation: Codable, Sendable {
+        let level: Int
+        let stats: [Int]
+        let evs: [Int]
+    }
+
+    private struct RestorableState: Codable, Sendable {
+        let selectedPokemonID: Int
+        let selectedNatureID: Int
+        let observations: [RestorableObservation]
+    }
+
     private var observationRows: [IVObservationRowView] = []
+    private var pendingRestoredObservations: [RestorableObservation]?
     private var allPokemon: [IVPokemon] = []
     private var allNatures: [Nature] = []
     private var typeNames: [PokeType: String] = [:]
@@ -340,7 +353,12 @@ final class IVCalculatorViewController: NSViewController {
                 self.populateSelectors()
 
                 if isInitialLoad {
-                    self.resetObservations()
+                    if let pending = self.pendingRestoredObservations, !pending.isEmpty {
+                        self.pendingRestoredObservations = nil
+                        self.applyRestoredObservations(pending)
+                    } else {
+                        self.resetObservations()
+                    }
                 } else {
                     self.recalculate()
                 }
@@ -399,6 +417,7 @@ final class IVCalculatorViewController: NSViewController {
         }
         row.onChange = { [weak self] in
             self?.recalculate()
+            self?.view.window?.invalidateRestorableState()
         }
         row.onRemove = { [weak self, weak row] in
             guard let self, let row else { return }
@@ -417,6 +436,7 @@ final class IVCalculatorViewController: NSViewController {
         row.removeFromSuperview()
         updateRemoveButtons()
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     private func updateRemoveButtons() {
@@ -497,31 +517,110 @@ final class IVCalculatorViewController: NSViewController {
         }
     }
 
+    // MARK: - State Restoration
+
+    func encodeRestorableState() -> Data? {
+        let observations: [RestorableObservation]
+        if let pending = pendingRestoredObservations {
+            observations = pending
+        } else {
+            observations = observationRows.map { row in
+                let obs = row.observation()
+                return RestorableObservation(
+                    level: obs.level,
+                    stats: PokeStat.allCases.map { obs.stats[$0] ?? 1 },
+                    evs: PokeStat.allCases.map { obs.evs[$0] ?? 0 }
+                )
+            }
+        }
+        let snapshot = RestorableState(
+            selectedPokemonID: selectedPokemonID,
+            selectedNatureID: selectedNatureID,
+            observations: observations
+        )
+        return try? JSONEncoder().encode(snapshot)
+    }
+
+    func restoreState(from data: Data) {
+        guard let restored = try? JSONDecoder().decode(RestorableState.self, from: data) else { return }
+        selectedPokemonID = restored.selectedPokemonID
+        selectedNatureID = restored.selectedNatureID
+        pendingRestoredObservations = restored.observations
+        if isViewLoaded && !allPokemon.isEmpty {
+            populateSelectors()
+            if let pending = pendingRestoredObservations, !pending.isEmpty {
+                pendingRestoredObservations = nil
+                applyRestoredObservations(pending)
+            } else {
+                recalculate()
+            }
+        }
+    }
+
+    private func applyRestoredObservations(_ restored: [RestorableObservation]) {
+        for row in observationRows {
+            observationsStack.removeArrangedSubview(row)
+            row.removeFromSuperview()
+        }
+        observationRows.removeAll()
+        for item in restored.prefix(6) {
+            let row = IVObservationRowView(level: item.level)
+            var stats: [PokeStat: Int] = [:]
+            var evs: [PokeStat: Int] = [:]
+            for (index, stat) in PokeStat.allCases.enumerated() {
+                if item.stats.indices.contains(index) {
+                    stats[stat] = max(1, item.stats[index])
+                }
+                if item.evs.indices.contains(index) {
+                    evs[stat] = max(0, min(item.evs[index], 252))
+                }
+            }
+            row.setStats(stats, evs: evs)
+            row.onChange = { [weak self] in
+                self?.recalculate()
+                self?.view.window?.invalidateRestorableState()
+            }
+            row.onRemove = { [weak self, weak row] in
+                guard let self, let row else { return }
+                self.removeObservationRow(row)
+            }
+            observationRows.append(row)
+            observationsStack.addArrangedSubview(row)
+        }
+        updateRemoveButtons()
+        recalculate()
+    }
+
     // MARK: - Actions
 
     @objc private func pokemonChanged() {
         selectedPokemonID = pokemonPopUp.selectedItem?.tag ?? 1
         resetObservations()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func natureChanged() {
         selectedNatureID = naturePopUp.selectedItem?.tag ?? 1
         recalculate()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func addObservationRow() {
         guard observationRows.count < 6 else { return }
         let nextLevel = min(100, (observationRows.last?.level ?? 50) + 1)
         appendObservationRow(level: nextLevel, prefillWithPerfectIVs: true)
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func resetObservations() {
+        pendingRestoredObservations = nil
         for row in observationRows {
             observationsStack.removeArrangedSubview(row)
             row.removeFromSuperview()
         }
         observationRows.removeAll()
         appendObservationRow(level: 50, prefillWithPerfectIVs: true)
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func openSelectedPokemon() {

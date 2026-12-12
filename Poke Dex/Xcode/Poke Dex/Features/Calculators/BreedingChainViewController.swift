@@ -50,7 +50,14 @@ final class BreedingChainViewController: NSViewController {
     private var allPokemon: [BreedingPokemon] = []
     private var breedableTargets: [BreedingPokemon] = []
     private var availableEggMoves: [BreedingMoveOption] = []
+    private struct RestorableState: Codable, Sendable {
+        let selectedPokemonID: Int
+        let maxSteps: Int
+        let selectedMoveIDs: [Int?]
+    }
+
     private var selectedPokemonID: Int = 183 // Marill (classic multi-move Egg Move example; falls back to first if missing)
+    private var restoredMaxSteps: Int = 3
     private var selectedMoveIDs: [Int?] = [nil, nil, nil, nil]
 
     private var languageTask: Task<Void, Never>?
@@ -176,7 +183,7 @@ final class BreedingChainViewController: NSViewController {
         eggGroupsLabel.textColor = .secondaryLabelColor
 
         maxStepsSegmented.controlSize = .small
-        maxStepsSegmented.selectedSegment = 2 // 3 steps
+        maxStepsSegmented.selectedSegment = max(0, min(restoredMaxSteps - 1, 2))
         maxStepsSegmented.target = self
         maxStepsSegmented.action = #selector(maxStepsChanged)
 
@@ -458,6 +465,34 @@ final class BreedingChainViewController: NSViewController {
             || listState.matchesSearch(row.chainDescription)
     }
 
+    // MARK: - State Restoration
+
+    func encodeRestorableState() -> Data? {
+        let snapshot = RestorableState(
+            selectedPokemonID: selectedPokemonID,
+            maxSteps: isViewLoaded ? maxDepth : restoredMaxSteps,
+            selectedMoveIDs: selectedMoveIDs
+        )
+        return try? JSONEncoder().encode(snapshot)
+    }
+
+    func restoreState(from data: Data) {
+        guard let restored = try? JSONDecoder().decode(RestorableState.self, from: data) else { return }
+        selectedPokemonID = restored.selectedPokemonID
+        restoredMaxSteps = max(1, min(restored.maxSteps, 3))
+        var moves: [Int?] = [nil, nil, nil, nil]
+        for index in 0..<min(4, restored.selectedMoveIDs.count) {
+            moves[index] = restored.selectedMoveIDs[index]
+        }
+        selectedMoveIDs = moves
+        guard isViewLoaded else { return }
+        maxStepsSegmented.selectedSegment = restoredMaxSteps - 1
+        if !breedableTargets.isEmpty {
+            populatePokemonPopUp()
+            reloadEggMovesForSelectedTarget(language: settings.gameLanguage, version: PokeSettings.shared.gameVersion)
+        }
+    }
+
     // MARK: - Actions
 
     @objc private func pokemonChanged() {
@@ -465,6 +500,7 @@ final class BreedingChainViewController: NSViewController {
         selectedMoveIDs = [nil, nil, nil, nil]
         updateEggGroupsReadout()
         reloadEggMovesForSelectedTarget(language: settings.gameLanguage, version: PokeSettings.shared.gameVersion)
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func openSelectedPokemon() {
@@ -477,16 +513,20 @@ final class BreedingChainViewController: NSViewController {
         let tag = sender.selectedItem?.tag ?? -1
         selectedMoveIDs[slot] = tag > 0 ? tag : nil
         runChainSearch(language: settings.gameLanguage, version: PokeSettings.shared.gameVersion)
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func maxStepsChanged() {
+        restoredMaxSteps = maxDepth
         runChainSearch(language: settings.gameLanguage, version: PokeSettings.shared.gameVersion)
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func resetMoves() {
         selectedMoveIDs = [availableEggMoves.first?.moveID, nil, nil, nil]
         populateMovePopUps()
         runChainSearch(language: settings.gameLanguage, version: PokeSettings.shared.gameVersion)
+        view.window?.invalidateRestorableState()
     }
 
     // MARK: - Table Columns

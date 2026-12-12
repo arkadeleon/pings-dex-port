@@ -29,4 +29,12 @@ final class WeaponModuleController: ModuleController {
         state.onReset = { [filters] in filters.reset() }
         listState = state
     }
+
+    func encodeRestorableState() -> Data? {
+        weaponListViewController.encodeRestorableState()
+    }
+
+    func restoreState(from data: Data) {
+        weaponListViewController.restoreState(from: data)
+    }
 }

@@ -59,9 +59,21 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     private let talismanStore = TalismanStore.shared
     private let exclusionStore = ExclusionStore.shared
 
+    private struct RestorableState: Codable, Sendable {
+        let hunterClass: Int
+        let gender: Int
+        let weaponSlots: Int
+        let avoidNegativeSkills: Bool
+        let maxResults: Int
+        let selectedSkillIDs: [Int]
+        let skillSearchQuery: String
+    }
+
     private var allSkills: [FinderSkillOption] = []
     private var filteredSkills: [FinderSkillOption] = []
     private var selectedSkills: [FinderSkillOption] = []
+    private var pendingRestoredState: RestorableState?
+    private var pendingSkillIDs: [Int]?
 
     private var cachedDataset: ArmorSetFinderDataset?
     private var loadTask: Task<Void, Never>?
@@ -173,14 +185,24 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     private func configureUI() {
         classControl.selectedSegment = 0
         classControl.controlSize = .small
+        classControl.target = self
+        classControl.action = #selector(criteriaChanged(_:))
         genderControl.selectedSegment = 0
         genderControl.controlSize = .small
+        genderControl.target = self
+        genderControl.action = #selector(criteriaChanged(_:))
         weaponSlotControl.selectedSegment = 0
         weaponSlotControl.controlSize = .small
+        weaponSlotControl.target = self
+        weaponSlotControl.action = #selector(criteriaChanged(_:))
 
         avoidNegativeCheckbox.controlSize = .small
+        avoidNegativeCheckbox.target = self
+        avoidNegativeCheckbox.action = #selector(criteriaChanged(_:))
 
         maxResultsPopUp.controlSize = .small
+        maxResultsPopUp.target = self
+        maxResultsPopUp.action = #selector(criteriaChanged(_:))
         for limit in [50, 100, 200] {
             let item = NSMenuItem(title: String(localized: "Top \(limit)"), action: nil, keyEquivalent: "")
             item.tag = limit
@@ -350,6 +372,61 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
             footerTopRow.widthAnchor.constraint(equalTo: footerStack.widthAnchor),
         ])
 
+        applyPendingRestoredStateIfNeeded()
+        updateButtonsState()
+    }
+
+    // MARK: - State Restoration
+
+    func encodeRestorableState() -> Data? {
+        if let pending = pendingRestoredState {
+            return try? JSONEncoder().encode(pending)
+        }
+        let snapshot = RestorableState(
+            hunterClass: classControl.selectedSegment,
+            gender: genderControl.selectedSegment,
+            weaponSlots: weaponSlotControl.selectedSegment,
+            avoidNegativeSkills: avoidNegativeCheckbox.state == .on,
+            maxResults: maxResultsPopUp.selectedTag() > 0 ? maxResultsPopUp.selectedTag() : 100,
+            selectedSkillIDs: pendingSkillIDs ?? selectedSkills.map(\.skillID),
+            skillSearchQuery: skillSearchField.stringValue
+        )
+        return try? JSONEncoder().encode(snapshot)
+    }
+
+    func restoreState(from data: Data) {
+        guard let restored = try? JSONDecoder().decode(RestorableState.self, from: data) else { return }
+        pendingRestoredState = restored
+        if isViewLoaded {
+            applyPendingRestoredStateIfNeeded()
+        }
+    }
+
+    private func applyPendingRestoredStateIfNeeded() {
+        guard let restored = pendingRestoredState else { return }
+        pendingRestoredState = nil
+        if (0..<classControl.segmentCount).contains(restored.hunterClass) {
+            classControl.selectedSegment = restored.hunterClass
+        }
+        if (0..<genderControl.segmentCount).contains(restored.gender) {
+            genderControl.selectedSegment = restored.gender
+        }
+        if (0..<weaponSlotControl.segmentCount).contains(restored.weaponSlots) {
+            weaponSlotControl.selectedSegment = restored.weaponSlots
+        }
+        avoidNegativeCheckbox.state = restored.avoidNegativeSkills ? .on : .off
+        if maxResultsPopUp.indexOfItem(withTag: restored.maxResults) != -1 {
+            maxResultsPopUp.selectItem(withTag: restored.maxResults)
+        }
+        skillSearchField.stringValue = restored.skillSearchQuery
+        if allSkills.isEmpty {
+            pendingSkillIDs = restored.selectedSkillIDs
+        } else {
+            let byID = Dictionary(uniqueKeysWithValues: allSkills.map { ($0.skillID, $0) })
+            selectedSkills = restored.selectedSkillIDs.compactMap { byID[$0] }
+            targetsTable.reloadData()
+        }
+        applySkillSearch()
         updateButtonsState()
     }
 
@@ -367,9 +444,15 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
                 self.allSkills = loaded
                 // Refresh localized names of already-selected targets
                 let byID = Dictionary(uniqueKeysWithValues: loaded.map { ($0.skillID, $0) })
-                self.selectedSkills = self.selectedSkills.compactMap { byID[$0.skillID] ?? $0 }
+                if let pendingSkillIDs = self.pendingSkillIDs {
+                    self.pendingSkillIDs = nil
+                    self.selectedSkills = pendingSkillIDs.compactMap { byID[$0] }
+                } else {
+                    self.selectedSkills = self.selectedSkills.compactMap { byID[$0.skillID] ?? $0 }
+                }
                 self.applySkillSearch()
                 self.targetsTable.reloadData()
+                self.updateButtonsState()
             } catch {
                 // Keep previous state.
             }
@@ -420,8 +503,13 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         presentAsSheet(sheet)
     }
 
+    @objc private func criteriaChanged(_ sender: Any?) {
+        view.window?.invalidateRestorableState()
+    }
+
     @objc private func skillSearchChanged(_ sender: Any?) {
         applySkillSearch()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func skillDoubleClicked(_ sender: Any?) {
@@ -449,12 +537,15 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     }
 
     @objc private func clearTargetsPressed(_ sender: Any?) {
+        pendingSkillIDs = nil
         selectedSkills.removeAll()
         targetsTable.reloadData()
         updateButtonsState()
+        view.window?.invalidateRestorableState()
     }
 
     private func addTargetSkill(_ skill: FinderSkillOption) {
+        pendingSkillIDs = nil
         if let existingIdx = selectedSkills.firstIndex(where: { $0.treeID == skill.treeID }) {
             selectedSkills[existingIdx] = skill
         } else {
@@ -462,12 +553,15 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         }
         targetsTable.reloadData()
         updateButtonsState()
+        view.window?.invalidateRestorableState()
     }
 
     private func removeTargetSkill(at index: Int) {
+        pendingSkillIDs = nil
         selectedSkills.remove(at: index)
         targetsTable.reloadData()
         updateButtonsState()
+        view.window?.invalidateRestorableState()
     }
 
     @objc private func runOrCancelPressed(_ sender: Any?) {

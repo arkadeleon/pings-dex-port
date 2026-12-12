@@ -12,14 +12,15 @@ import DexAppKit
 /// the content list column, and sortable results + live preview in the detail column.
 final class ArmorSetFinderModuleController: ModuleController {
     private let state = ArmorSetFinderState()
+    private let criteriaViewController: ArmorSetFinderCriteriaViewController
 
-    let listViewController: NSViewController
+    var listViewController: NSViewController { criteriaViewController }
     let detailViewController: NSViewController
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     let listState: ListState? = nil
 
     init(context: DexWindowContext) {
-        listViewController = ArmorSetFinderCriteriaViewController(
+        criteriaViewController = ArmorSetFinderCriteriaViewController(
             state: state,
             database: context.database,
             settings: context.settings
@@ -29,5 +30,13 @@ final class ArmorSetFinderModuleController: ModuleController {
             database: context.database,
             settings: context.settings
         )
+    }
+
+    func encodeRestorableState() -> Data? {
+        criteriaViewController.encodeRestorableState()
+    }
+
+    func restoreState(from data: Data) {
+        criteriaViewController.restoreState(from: data)
     }
 }
