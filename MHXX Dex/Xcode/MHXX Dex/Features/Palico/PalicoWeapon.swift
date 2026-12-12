@@ -11,7 +11,7 @@ import MHDexKit
 
 /// A Palico weapon's damage type, `DB_PeliWpn.Part`. The exe shows these only as the icon
 /// checkboxes `Wpn_2101` and `Wpn_2201`, so the names are app strings.
-nonisolated enum PalicoWeaponPart: Int, CaseIterable, Sendable {
+enum PalicoWeaponPart: Int, CaseIterable, Sendable {
     case cutting = 21
     case blunt = 22
 
@@ -30,7 +30,7 @@ nonisolated enum PalicoWeaponPart: Int, CaseIterable, Sendable {
 
 /// A Palico weapon from form `g`'s list query: `DB_PeliWpn` with its name and type, in
 /// `PeliWpn_ID` order.
-nonisolated struct PalicoWeapon: RowDecodable, Hashable, Sendable {
+struct PalicoWeapon: RowDecodable, Hashable, Sendable {
     /// Melee (`AtkD`) or ranged (`AtkI`, the boomerang) attack. Both share the weapon's
     /// special attack but have their own affinity and special attack points.
     struct Attack: Hashable, Sendable {
@@ -156,7 +156,7 @@ nonisolated struct PalicoWeapon: RowDecodable, Hashable, Sendable {
 }
 
 /// The materials of a Palico weapon (`DB_ItmtoPeliWpn`) or armor piece (`DB_ItmtoPeliAmr`).
-nonisolated enum PalicoMaterial {
+enum PalicoMaterial {
     static func section(autosaveName: String) -> DetailSectionSpec {
         DetailSectionSpec(id: "Materials", title: String(localized: "Produce", table: "Dex"), columns: [
             .name("Item", title: String(localized: "Item", table: "Dex"), width: 200),

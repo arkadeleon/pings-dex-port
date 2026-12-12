@@ -9,7 +9,7 @@ import DexAppKit
 import Foundation
 
 /// Hunter class filter for the Armor Set Finder (`BorG`).
-nonisolated enum FinderHunterClass: Int, CaseIterable, Codable, Sendable {
+enum FinderHunterClass: Int, CaseIterable, Codable, Sendable {
     case blademaster = 1
     case gunner = 2
 
@@ -22,7 +22,7 @@ nonisolated enum FinderHunterClass: Int, CaseIterable, Codable, Sendable {
 }
 
 /// Hunter gender filter for the Armor Set Finder (`MorF`).
-nonisolated enum FinderHunterGender: Int, CaseIterable, Codable, Sendable {
+enum FinderHunterGender: Int, CaseIterable, Codable, Sendable {
     case male = 1
     case female = 2
 
@@ -35,13 +35,13 @@ nonisolated enum FinderHunterGender: Int, CaseIterable, Codable, Sendable {
 }
 
 /// A desired positive skill target (`SklTree_ID` and activation point threshold, e.g. 10, 15, 20).
-nonisolated struct SkillTarget: Hashable, Codable, Sendable {
+struct SkillTarget: Hashable, Codable, Sendable {
     let treeID: Int
     let requiredPoints: Int
 }
 
 /// Complete search parameters for `ArmorSetFinder`, mirroring form `r` (`Form_Dex_Asf`).
-nonisolated struct ArmorSetSearchQuery: Equatable, Sendable {
+struct ArmorSetSearchQuery: Equatable, Sendable {
     var hunterClass: FinderHunterClass = .blademaster
     var gender: FinderHunterGender = .male
     var weaponSlots: Int = 0
@@ -55,7 +55,7 @@ nonisolated struct ArmorSetSearchQuery: Equatable, Sendable {
 }
 
 /// Periodic progress update emitted by `ArmorSetFinder.search`.
-nonisolated struct ArmorSetSearchProgress: Sendable {
+struct ArmorSetSearchProgress: Sendable {
     let completedBranches: Int
     let totalBranches: Int
     let resultsFound: Int
@@ -67,7 +67,7 @@ nonisolated struct ArmorSetSearchProgress: Sendable {
 }
 
 /// A concrete armor set returned by `ArmorSetFinder`, ready to display or open in `ArmorSetDocument`.
-nonisolated struct ArmorSetSearchResult: Hashable, Sendable {
+struct ArmorSetSearchResult: Hashable, Sendable {
     let armorSet: ArmorSet
     let defense: Int
     let maxDefense: Int
@@ -79,7 +79,7 @@ nonisolated struct ArmorSetSearchResult: Hashable, Sendable {
 
 /// Immutable in-memory snapshot of armor, deduplicated decorations, and negative skill thresholds
 /// loaded from `mhxx.sqlite` (matching `u1704.sql` lines 270–276).
-nonisolated struct ArmorSetFinderDataset: Sendable {
+struct ArmorSetFinderDataset: Sendable {
     struct ArmorRecord: Sendable {
         let id: Int
         let part: ArmorPart
@@ -220,7 +220,7 @@ nonisolated struct ArmorSetFinderDataset: Sendable {
 /// Pure-Swift branch-and-bound MHXX armor set finder inspired by Monster Avengers.
 /// Supports Torso Up, Secret Arts (Skill +2), Talisman Boost (Double Talisman),
 /// talisman pools, armor/jewel blacklists, negative-skill avoidance, and cooperative cancellation.
-nonisolated enum ArmorSetFinder {
+enum ArmorSetFinder {
     /// Runs an armor set search off the main actor. Checks `Task.isCancelled` cooperatively
     /// and invokes `onProgress` periodically on the search task.
     static func search(

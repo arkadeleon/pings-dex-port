@@ -12,7 +12,7 @@ import Foundation
 ///
 /// The game data doesn't name them (form `t` picks a class with 14 icon radios), so the names
 /// are the app's own strings.
-nonisolated enum WeaponType: Int, CaseIterable, Sendable {
+enum WeaponType: Int, CaseIterable, Sendable {
     case greatSword = 1
     case longSword
     case swordAndShield
@@ -54,7 +54,7 @@ nonisolated enum WeaponType: Int, CaseIterable, Sendable {
 }
 
 /// A weapon's list row from `DB_Wpn`, with its name in the game data language.
-nonisolated struct Weapon: RowDecodable, Hashable {
+struct Weapon: RowDecodable, Hashable {
     /// An element or status (`ID_Wpn_SpAtk` 1–9, icon `Stat_nn`). Dual blades can have two.
     struct SpecialAttack: Hashable, Sendable {
         let id: Int
@@ -148,7 +148,7 @@ nonisolated struct Weapon: RowDecodable, Hashable {
 ///
 /// The exe adds each class's roots in `Wpn_ID` order (traced in Phase 8), so the roots are
 /// simply the weapons nothing upgrades into.
-nonisolated enum WeaponTree {
+enum WeaponTree {
     /// Upgrades by weapon ID.
     static let upgrades: [Int: [Int]] = {
         guard let url = Bundle.main.url(forResource: "WeaponTree", withExtension: "json") else { return [:] }

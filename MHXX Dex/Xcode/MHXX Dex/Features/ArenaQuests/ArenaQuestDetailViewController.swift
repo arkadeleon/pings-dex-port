@@ -203,7 +203,7 @@ final class ArenaQuestDetailViewController: NSViewController {
 }
 
 /// A loaded arena quest.
-private nonisolated struct ArenaQuestDetailContent: Sendable {
+private struct ArenaQuestDetailContent: Sendable {
     let quest: ArenaQuest
     let monsters: [DetailRow]
     let gear: [ArenaGearSet: ArenaGear]
@@ -211,7 +211,7 @@ private nonisolated struct ArenaQuestDetailContent: Sendable {
 }
 
 /// What the arena quest detail shows, compared to skip reloading when nothing changed.
-private nonisolated struct ArenaQuestDetailRequest: Equatable, Sendable {
+private struct ArenaQuestDetailRequest: Equatable, Sendable {
     let destination: Destination
     let language: GameLanguage
 }

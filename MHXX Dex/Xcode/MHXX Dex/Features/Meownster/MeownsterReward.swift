@@ -10,7 +10,7 @@ import Foundation
 
 /// A Meownster Hunters reward from form `b`'s query: `DB_ItmtoPeliTeam` with its zone, rank and
 /// item names, in `PeliTeam_ID` order.
-nonisolated struct MeownsterReward: RowDecodable, Hashable, Sendable {
+struct MeownsterReward: RowDecodable, Hashable, Sendable {
     let id: Int
     /// `ID_PeliTeam_Zone` 1–6, or −1 for none ("---").
     let zoneID: Int
@@ -142,6 +142,7 @@ nonisolated struct MeownsterReward: RowDecodable, Hashable, Sendable {
 }
 
 /// Form `b`'s 20 checkboxes, with the meaning of the WHERE clauses its method `ᜁ` builds.
+@MainActor
 final class MeownsterFilters {
     /// The ten gathering pictures (an unchecked one adds `AND Icon <> 9nn`) and the monster
     /// box (`PeliTeam_000`; unchecked, `AND (Icon < 1 OR Icon > 129)`). Rewards without a

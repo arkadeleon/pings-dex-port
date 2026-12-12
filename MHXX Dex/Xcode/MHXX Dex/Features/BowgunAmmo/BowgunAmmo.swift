@@ -9,7 +9,7 @@ import DexAppKit
 import Foundation
 
 /// One of form `k`'s 41 ammo rows (`A01`…`A41` in `DB_BGAmmo`), with its levels.
-nonisolated struct Ammo: Hashable, Sendable {
+struct Ammo: Hashable, Sendable {
     /// `A01`…`A41`, the prefix of its `DB_BGAmmo` columns.
     let code: String
     /// The ammo's name in the `Dex` table, such as `AmmoNormalS`.
@@ -86,7 +86,7 @@ nonisolated struct Ammo: Hashable, Sendable {
 }
 
 /// A light or heavy bowgun's ammo, from form `k`'s query over `DB_BGAmmo`.
-nonisolated struct BowgunAmmo: RowDecodable, Hashable, Sendable {
+struct BowgunAmmo: RowDecodable, Hashable, Sendable {
     /// One level of one ammo.
     struct Load: Hashable, Sendable {
         /// Rounds per load; 0 or −1 can't be loaded.

@@ -11,7 +11,7 @@ import MHDexKit
 import Observation
 
 /// A positive activatable skill (`DB_Skl WHERE Pt >= 10`) selectable as a Set Finder target.
-nonisolated struct FinderSkillOption: Hashable, Sendable {
+struct FinderSkillOption: Hashable, Sendable {
     let skillID: Int
     let skillName: String
     let treeID: Int
@@ -40,6 +40,7 @@ nonisolated struct FinderSkillOption: Hashable, Sendable {
 }
 
 /// Shared observable state between the Set Finder criteria pane and results pane.
+@MainActor
 @Observable
 final class ArmorSetFinderState {
     var results: [ArmorSetSearchResult] = []

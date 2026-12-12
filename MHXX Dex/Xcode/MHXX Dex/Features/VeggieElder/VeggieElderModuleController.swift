@@ -31,7 +31,7 @@ final class VeggieElderModuleController: ModuleController {
                 id: \.id
             ),
             load: { database, language throws(DatabaseError) in try await VeggieElderTrade.all(in: database, language: language) },
-            matches: { trade, state in trade.matches(state.matchesSearch) },
+            matches: { trade, state in trade.matches { state.matchesSearch($0) } },
             loadErrorTitle: String(localized: "Can’t Load Veggie Elder Trades"),
             noMatchesTitle: String(localized: "No Matching Trades")
         ),

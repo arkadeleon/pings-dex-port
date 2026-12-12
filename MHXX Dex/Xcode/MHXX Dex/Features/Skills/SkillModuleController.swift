@@ -30,7 +30,7 @@ final class SkillModuleController: ModuleController {
                 id: \.id
             ),
             load: { database, language throws(DatabaseError) in try await SkillTree.all(in: database, language: language) },
-            matches: { tree, state in tree.matches(state.matchesSearch) },
+            matches: { tree, state in tree.matches { state.matchesSearch($0) } },
             loadErrorTitle: String(localized: "Can’t Load Skills"),
             noMatchesTitle: String(localized: "No Matching Skills")
         ),

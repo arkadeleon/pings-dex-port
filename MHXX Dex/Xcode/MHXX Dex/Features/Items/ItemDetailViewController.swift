@@ -181,7 +181,7 @@ final class ItemDetailViewController: NSViewController {
 }
 
 /// What the item detail shows, compared to skip reloading when nothing changed.
-private nonisolated struct ItemDetailRequest: Equatable, Sendable {
+private struct ItemDetailRequest: Equatable, Sendable {
     let destination: Destination
     let language: GameLanguage
 }

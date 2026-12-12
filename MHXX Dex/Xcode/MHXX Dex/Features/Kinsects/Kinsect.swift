@@ -10,7 +10,7 @@ import Foundation
 import MHDexKit
 
 /// A kinsect from `DB_ISKinsect` with its name, as form `y`'s tree lists them.
-nonisolated struct Kinsect: RowDecodable, Hashable, Sendable {
+struct Kinsect: RowDecodable, Hashable, Sendable {
     let id: Int
     let name: String
     /// 31 or 32, which picks the icon as a weapon class does (`Wpn_3101`, `Wpn_3201`). The data
@@ -118,7 +118,7 @@ nonisolated struct Kinsect: RowDecodable, Hashable, Sendable {
 /// column). `Tools/extract_kinsect_tree.py` extracted it into `KinsectTree.json`
 /// (`{"<ISKinsect_ID>": [<upgrade ISKinsect_ID>, …]}`), children in the exe's order. The form adds
 /// the roots 1, 128, 255, 256 and 257, the kinsects nothing upgrades into, in ID order.
-nonisolated enum KinsectTree {
+enum KinsectTree {
     static let upgrades: [Int: [Int]] = {
         guard let url = Bundle.main.url(forResource: "KinsectTree", withExtension: "json") else { return [:] }
         return (try? WeaponTree.decode(Data(contentsOf: url))) ?? [:]

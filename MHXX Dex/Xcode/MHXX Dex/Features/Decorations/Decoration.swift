@@ -11,7 +11,7 @@ import Foundation
 /// A decoration recipe from `DB_Jew`, as form `j`'s list shows it. 33 decorations have two
 /// recipes, each its own `Jew_ID` with its own materials; the exe lists all 275 rows, and so
 /// does the port, numbering the recipes.
-nonisolated struct Decoration: RowDecodable, Hashable {
+struct Decoration: RowDecodable, Hashable {
     struct SkillPoints: Hashable, Sendable {
         let treeID: Int
         let treeName: String

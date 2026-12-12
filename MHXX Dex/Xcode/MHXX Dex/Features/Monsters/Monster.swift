@@ -9,7 +9,7 @@ import DexAppKit
 import Foundation
 
 /// A monster from `ID_Mon_Name`, with its name in the game data language.
-nonisolated struct Monster: RowDecodable, Hashable {
+struct Monster: RowDecodable, Hashable {
     let id: Int
     let name: String
 

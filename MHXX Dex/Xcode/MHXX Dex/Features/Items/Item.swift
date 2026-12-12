@@ -9,7 +9,7 @@ import DexAppKit
 import Foundation
 
 /// An item from `DB_Itm`, with its name in the game data language.
-nonisolated struct Item: RowDecodable, Hashable {
+struct Item: RowDecodable, Hashable {
     let id: Int
     let name: String
     let rarity: Int

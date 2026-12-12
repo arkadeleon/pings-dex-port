@@ -10,7 +10,7 @@ import Foundation
 
 /// Resolved equipment, skill breakdown, defense totals, and combined crafting materials
 /// for an `ArmorSet` in a given `GameLanguage`.
-nonisolated struct ArmorSetSummary: Sendable {
+struct ArmorSetSummary: Sendable {
     struct MaterialRow: Hashable, Sendable {
         let itemID: Int
         let itemName: String

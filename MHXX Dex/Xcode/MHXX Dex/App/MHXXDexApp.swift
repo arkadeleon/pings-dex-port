@@ -17,6 +17,7 @@ enum MHXXDexApp {
 }
 
 /// MHXX-specific settings beyond `DexSettings`.
+@MainActor
 @Observable
 final class MHXXSettings {
     static let shared = MHXXSettings()

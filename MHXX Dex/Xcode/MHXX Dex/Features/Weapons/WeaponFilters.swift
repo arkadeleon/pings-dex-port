@@ -13,6 +13,7 @@ import Foundation
 /// exe's own filter: horn notes, gunlance shell type, phial, bowgun ammo or bow arc shot.
 ///
 /// Each class keeps its own class filter, so switching classes and back finds it as it was.
+@MainActor
 final class WeaponFilters {
     let specialAttack = FilterGroup(
         title: String(localized: "SpAtk", table: "Dex"),
@@ -139,6 +140,7 @@ final class WeaponFilters {
 /// special fire (`SpFireQty > 0`) if that box is on, and also the second ammo when one is
 /// picked that differs from the first. Without a first ammo, the exe ignores the rest; so does
 /// the port.
+@MainActor
 final class BowgunAmmoFilter {
     let first = FilterGroup(title: String(localized: "Ammo"), kind: .popUp, options: [], sortsByName: true)
     let second = FilterGroup(title: String(localized: "Second Ammo"), kind: .popUp, options: [], sortsByName: true)
@@ -171,7 +173,7 @@ final class BowgunAmmoFilter {
 typealias WeaponAmmoIndex = [Int: [Int: Bool]]
 
 /// The class filters' options, named in one game data language.
-nonisolated struct WeaponFilterOptionNames: Sendable {
+struct WeaponFilterOptionNames: Sendable {
     let shellTypes: [FilterGroup.Option]
     let phials: [FilterGroup.Option]
     let ammo: [FilterGroup.Option]

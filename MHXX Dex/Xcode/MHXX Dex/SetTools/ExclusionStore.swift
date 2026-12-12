@@ -10,6 +10,7 @@ import Observation
 
 /// Persistent blacklist of excluded armor and decoration IDs for the Armor Set Finder
 /// (matching form `p`, `Form_Dex_Asf_Excl`). Stored in Application Support with undo support.
+@MainActor
 @Observable
 final class ExclusionStore {
     static let shared = ExclusionStore()

@@ -9,7 +9,7 @@ import DexAppKit
 import Foundation
 
 /// A user-owned talisman, matching form `v` (`Form_Dex_Asf_Tls`) and its `MyTalisman.csv`.
-nonisolated struct Talisman: Identifiable, Hashable, Codable, Sendable {
+struct Talisman: Identifiable, Hashable, Codable, Sendable {
     static let rarityRange = 1...10
     static let slotRange = 0...3
     static let pointsRange = -10...14
@@ -154,7 +154,7 @@ nonisolated struct Talisman: Identifiable, Hashable, Codable, Sendable {
 }
 
 /// A skill tree choice for the talisman editor and list, from `ID_SklTree_Name` without `-1`.
-nonisolated struct TalismanSkillTreeOption: Hashable, Sendable {
+struct TalismanSkillTreeOption: Hashable, Sendable {
     let id: Int
     let name: String
 

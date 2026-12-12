@@ -318,7 +318,7 @@ final class WeaponListViewController: NSViewController {
 }
 
 /// The list's search and filter selections, compared to skip re-filtering when nothing changed.
-private nonisolated struct WeaponQuery: Equatable, Sendable {
+private struct WeaponQuery: Equatable, Sendable {
     let searchText: String
     let selections: [Set<Int>]
 }

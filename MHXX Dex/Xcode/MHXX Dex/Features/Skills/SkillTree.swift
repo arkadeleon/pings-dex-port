@@ -10,7 +10,7 @@ import Foundation
 
 /// A skill tree and its skills, from form `e`'s skill query: `DB_Skl` with the skill, tree
 /// and description names, in `Skl_ID` order (the query has no `ORDER BY`).
-nonisolated struct SkillTree: Hashable, Sendable {
+struct SkillTree: Hashable, Sendable {
     struct Skill: Hashable, Sendable {
         let id: Int
         let name: String

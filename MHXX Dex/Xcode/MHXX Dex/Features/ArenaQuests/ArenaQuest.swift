@@ -10,7 +10,7 @@ import Foundation
 
 /// An arena quest from form `h`'s list query: `DB_Ara` with its name and location, in
 /// `Ara_ID` order. Grudge Matches, Event and XX Trials quests, all at the arenas (25–27).
-nonisolated struct ArenaQuest: RowDecodable, Hashable, Sendable {
+struct ArenaQuest: RowDecodable, Hashable, Sendable {
     let id: Int
     /// `QstIcon`: 1 is a hunter quest, 2 a Palico quest.
     let boardIcon: Int
@@ -75,7 +75,7 @@ nonisolated struct ArenaQuest: RowDecodable, Hashable, Sendable {
 
 /// One of an arena quest's five fixed gear sets, the `Type` of `DB_Ara_Wpn`, `DB_Ara_Amr` and
 /// `DB_Ara_ItmBox`.
-nonisolated enum ArenaGearSet: String, CaseIterable, Sendable {
+enum ArenaGearSet: String, CaseIterable, Sendable {
     case a = "A"
     case b = "B"
     case c = "C"
@@ -84,7 +84,7 @@ nonisolated enum ArenaGearSet: String, CaseIterable, Sendable {
 }
 
 /// A gear set's weapon, armor and item box tables, as form `h`'s `_Panel_A`…`E`.
-nonisolated struct ArenaGear: Sendable {
+struct ArenaGear: Sendable {
     var weapons: [DetailRow] = []
     var armor: [DetailRow] = []
     var items: [DetailRow] = []
@@ -162,7 +162,7 @@ nonisolated struct ArenaGear: Sendable {
 }
 
 /// The rest of an arena quest's detail: its monsters and rewards.
-nonisolated enum ArenaQuestDetail {
+enum ArenaQuestDetail {
     static let monsterColumns: [DetailColumn] = [.name("Monster", title: String(localized: "Monster", table: "Dex"), width: 200)]
     static let rewardColumns: [DetailColumn] = [
         .name("Item", title: String(localized: "Item", table: "Dex"), width: 200),

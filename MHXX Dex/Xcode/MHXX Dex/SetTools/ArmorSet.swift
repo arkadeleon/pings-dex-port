@@ -9,7 +9,7 @@ import Foundation
 
 /// One of the seven equipment slots in an armor set (weapon slots, five armor pieces, and
 /// talisman), in the order the exe's Set Builder displays and calculates them.
-nonisolated enum EquipmentSlot: Int, CaseIterable, Codable, Sendable {
+enum EquipmentSlot: Int, CaseIterable, Codable, Sendable {
     case weapon = 0
     case head = 1
     case chest = 2
@@ -44,7 +44,7 @@ nonisolated enum EquipmentSlot: Int, CaseIterable, Codable, Sendable {
 }
 
 /// A saved armor set for `.mhxxset` documents (form `o`, `Form_Dex_Asb`).
-nonisolated struct ArmorSet: Codable, Hashable, Sendable {
+struct ArmorSet: Codable, Hashable, Sendable {
     var weaponSlots: Int = 0
     var headID: Int?
     var chestID: Int?

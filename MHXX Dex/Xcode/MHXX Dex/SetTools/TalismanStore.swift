@@ -10,6 +10,7 @@ import Observation
 
 /// The user's saved talismans, stored in Application Support and shared by the talisman
 /// window, set builder and set finder. Mutations record undo on the caller's `UndoManager`.
+@MainActor
 @Observable
 final class TalismanStore {
     static let shared = TalismanStore()

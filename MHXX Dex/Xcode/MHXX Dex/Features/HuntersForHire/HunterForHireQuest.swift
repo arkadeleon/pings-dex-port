@@ -10,7 +10,7 @@ import Foundation
 
 /// A Hunters for Hire quest from form `s`'s query: `DB_Hfh` with its level, name and location,
 /// in `Hfh_ID` order.
-nonisolated struct HunterForHireQuest: RowDecodable, Hashable, Sendable {
+struct HunterForHireQuest: RowDecodable, Hashable, Sendable {
     let id: Int
     /// `Qst_Lv_ID` 23–33, the hub's levels.
     let levelID: Int
@@ -152,6 +152,7 @@ nonisolated struct HunterForHireQuest: RowDecodable, Hashable, Sendable {
 }
 
 /// Form `s`'s three checkbox + combo pairs, with the meaning of its method `ᜂ`'s clauses.
+@MainActor
 final class HunterForHireFilters {
     /// `ID_Qst_Lv` 5–7 (the hub's Low, High and G levels), each a `Lv_ID` range.
     let level = FilterGroup(title: String(localized: "Level", table: "Dex"), kind: .popUp, options: [], sortsByName: false)

@@ -9,6 +9,7 @@ import AppKit
 
 /// The standard About panel with form `f`'s credits: the original Dex, its localization
 /// helpers and special thanks, Capcom's copyright and the original's license.
+@MainActor
 enum AboutPanel {
     static func show() {
         NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])

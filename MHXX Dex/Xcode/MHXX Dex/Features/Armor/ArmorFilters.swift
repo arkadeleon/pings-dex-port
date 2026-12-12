@@ -10,6 +10,7 @@ import Foundation
 
 /// The armor list's filter: form `q`'s part, class and gender icon checkboxes and its two skill
 /// tree combos, plus rarity and slots, which the exe doesn't have.
+@MainActor
 final class ArmorFilters {
     /// The exe's part boxes: an unchecked one adds `AND Part <> n`.
     let part = FilterGroup(

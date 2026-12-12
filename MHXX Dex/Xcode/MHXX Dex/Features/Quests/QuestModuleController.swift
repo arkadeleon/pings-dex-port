@@ -24,7 +24,7 @@ final class QuestModuleController: ModuleController {
                 filters.setOptions(try await QuestFilterOptions.load(in: database, language: language))
                 return try await Quest.all(in: database, language: language)
             },
-            matches: { [filters] quest, state in filters.matches(quest) && quest.matches(state.matchesSearch) },
+            matches: { [filters] quest, state in filters.matches(quest) && quest.matches { state.matchesSearch($0) } },
             loadErrorTitle: String(localized: "Can’t Load Quests"),
             noMatchesTitle: String(localized: "No Matching Quests")
         ),

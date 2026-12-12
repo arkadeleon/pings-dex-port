@@ -9,7 +9,7 @@ import Foundation
 
 /// Pure-Swift skill point aggregator for an armor set, handling Torso Up (`SklTree_ID = 1`),
 /// Secret Arts (`204`, Skill +2), and Talisman Boost (`205`, Double Talisman).
-nonisolated enum SkillCalculator {
+enum SkillCalculator {
     static let torsoUpTreeID = 1
     static let secretArtsTreeID = 204
     static let talismanBoostTreeID = 205

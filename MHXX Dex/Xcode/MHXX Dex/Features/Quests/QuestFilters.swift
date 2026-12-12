@@ -10,6 +10,7 @@ import Foundation
 
 /// The quest list's filter: form `c`'s 7 quest-board icon boxes, Talk and Key, and its four
 /// checkbox + combo pairs, with the meaning of the WHERE clauses its method `ᜁ` builds.
+@MainActor
 final class QuestFilters {
     /// The exe's board icon boxes: an unchecked one adds `AND QstIcon <> n`. The icons have no
     /// names in the data, so the titles only number them.
@@ -93,7 +94,7 @@ final class QuestFilters {
 }
 
 /// The combos' rows in the game language, as form `c`'s method `ᜄ` trims its cached tables.
-nonisolated struct QuestFilterOptions: Sendable {
+struct QuestFilterOptions: Sendable {
     var levels: [FilterGroup.Option]
     var types: [FilterGroup.Option]
     var locations: [FilterGroup.Option]

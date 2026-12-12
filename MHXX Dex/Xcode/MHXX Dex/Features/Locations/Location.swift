@@ -9,7 +9,7 @@ import DexAppKit
 import Foundation
 
 /// A hunting location, one of form `z`'s 27 radios.
-nonisolated struct Location: RowDecodable, Hashable, Sendable {
+struct Location: RowDecodable, Hashable, Sendable {
     let id: Int
     let name: String
 
@@ -52,7 +52,7 @@ nonisolated struct Location: RowDecodable, Hashable, Sendable {
 }
 
 /// The ranks of form `z`'s three grids. `DB_ItmtoLoc` has only these.
-nonisolated enum GatheringRank: Int, CaseIterable, Sendable {
+enum GatheringRank: Int, CaseIterable, Sendable {
     case low = 1
     case high = 2
     case g = 3
@@ -67,7 +67,7 @@ nonisolated enum GatheringRank: Int, CaseIterable, Sendable {
 }
 
 /// An item at a gathering point (`DB_ItmtoLoc`).
-nonisolated struct GatheringItem: RowDecodable, Hashable, Sendable {
+struct GatheringItem: RowDecodable, Hashable, Sendable {
     let id: Int
     let rank: Int
     /// `ID_Loc_Ara`: −1 is the secret area, 0 the base camp, 1–12 the numbered areas.
@@ -137,7 +137,7 @@ nonisolated struct GatheringItem: RowDecodable, Hashable, Sendable {
 }
 
 /// The options of form `z`'s area and type combos, which list every row of their tables.
-nonisolated struct GatheringFilterOptions: Sendable {
+struct GatheringFilterOptions: Sendable {
     var areas: [FilterGroup.Option]
     var types: [FilterGroup.Option]
 

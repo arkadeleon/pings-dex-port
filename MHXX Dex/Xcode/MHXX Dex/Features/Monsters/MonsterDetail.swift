@@ -12,7 +12,7 @@ import Foundation
 ///
 /// Each query matches the exe's per-monster SELECT in `Tools/sql/u1704.sql` (lines 70–72),
 /// written as JOINs. Trap rows add the trap's item name, which the exe shows only as an icon.
-nonisolated enum MonsterDetailSection: CaseIterable, Sendable {
+enum MonsterDetailSection: CaseIterable, Sendable {
     case hitzone
     case ailment
     case trap
@@ -204,7 +204,7 @@ nonisolated enum MonsterDetailSection: CaseIterable, Sendable {
 }
 
 /// The five elements of a hitzone, in the exe's column order.
-nonisolated enum HitzoneElement: CaseIterable, Sendable {
+enum HitzoneElement: CaseIterable, Sendable {
     case fire, water, thunder, ice, dragon
 
     /// The `DB_Mon_Weak` column.
@@ -261,7 +261,7 @@ nonisolated enum HitzoneElement: CaseIterable, Sendable {
 
 /// A monster's drops at one rank, as in one of form `w`'s twelve rank grids, which list items
 /// from carves, shiny drops, capture and part breaks.
-nonisolated struct MonsterDropRank: Hashable, Sendable {
+struct MonsterDropRank: Hashable, Sendable {
     /// `ID_Rank`: 1–3 are low, high and G rank; 4–12 are the deviants' special ranks.
     let id: Int
     let name: String

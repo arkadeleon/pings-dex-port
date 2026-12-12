@@ -222,14 +222,14 @@ final class ArmorDetailViewController: NSViewController {
 }
 
 /// A loaded piece, its set and its tables.
-private nonisolated struct ArmorDetailContent: Sendable {
+private struct ArmorDetailContent: Sendable {
     let armor: Armor
     let set: [Armor]
     let rows: [ArmorDetailSection: [DetailRow]]
 }
 
 /// What the armor detail shows, compared to skip reloading when nothing changed.
-private nonisolated struct ArmorDetailRequest: Equatable, Sendable {
+private struct ArmorDetailRequest: Equatable, Sendable {
     let destination: Destination
     let language: GameLanguage
 }

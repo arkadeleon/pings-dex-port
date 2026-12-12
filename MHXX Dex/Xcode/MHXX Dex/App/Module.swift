@@ -16,7 +16,7 @@ typealias RGBColor = DexColor
 
 /// One of the 21 sections of the Dex, one per button of the Windows app's main window.
 /// Raw values are the exe's module codes, which also name the `Module_*` icons.
-nonisolated enum Module: String, CaseIterable, Codable, Sendable {
+enum Module: String, CaseIterable, Codable, Sendable {
     case monster = "Mon"
     case quest = "Qst"
     case arenaQuest = "Ara"
@@ -39,11 +39,11 @@ nonisolated enum Module: String, CaseIterable, Codable, Sendable {
     case armorSetBuilder = "Asb"
     case armorSetFinder = "Asf"
 
-    nonisolated var moduleID: DexModuleID {
+    var moduleID: DexModuleID {
         DexModuleID(rawValue: rawValue)
     }
 
-    nonisolated init?(moduleID: DexModuleID) {
+    init?(moduleID: DexModuleID) {
         self.init(rawValue: moduleID.rawValue)
     }
 
@@ -89,7 +89,7 @@ extension Module {
     ///
     /// The exe's launcher has 7 unnamed rows of 3 buttons. The sidebar regroups them by theme
     /// under titles, as a Mac source list does, keeping the exe's order within each group.
-    nonisolated enum Section: CaseIterable, Sendable {
+    enum Section: CaseIterable, Sendable {
         case hunting
         case equipment
         case items
@@ -121,11 +121,11 @@ extension Module {
 // MARK: - DexAppKit Bridges
 
 extension DexDestination {
-    nonisolated init(module: Module, entryID: Int? = nil, itemFilter: String? = nil) {
+    init(module: Module, entryID: Int? = nil, itemFilter: String? = nil) {
         self.init(moduleID: module.moduleID, entryID: entryID, itemFilter: itemFilter)
     }
 
-    nonisolated var module: Module {
+    var module: Module {
         Module(moduleID: moduleID) ?? .monster
     }
 }

@@ -10,6 +10,7 @@ import Observation
 
 /// Observable state wrapper around `ArmorSetDocument` so AppKit controllers can track
 /// changes via `Observations` and `viewWillLayout()`.
+@MainActor
 @Observable
 final class ArmorSetModel {
     var armorSet: ArmorSet

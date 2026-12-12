@@ -9,7 +9,7 @@ import DexAppKit
 import Foundation
 
 /// An armor piece's body part (`DB_Amr.Part`).
-nonisolated enum ArmorPart: Int, CaseIterable, Sendable {
+enum ArmorPart: Int, CaseIterable, Sendable {
     case head = 1
     case chest
     case arms
@@ -34,7 +34,7 @@ nonisolated enum ArmorPart: Int, CaseIterable, Sendable {
 
 /// Who can wear a piece: `BorG` is 0 for both, 1 for blademasters and 2 for gunners; `MorF` is
 /// 0 for both, 1 for men and 2 for women.
-nonisolated enum ArmorWearer {
+enum ArmorWearer {
     static func classTitle(_ borG: Int) -> String? {
         switch borG {
         case 1: String(localized: "Blademaster")
@@ -66,7 +66,7 @@ nonisolated enum ArmorWearer {
 }
 
 /// An armor piece from `DB_Amr`, as form `q`'s list shows it.
-nonisolated struct Armor: RowDecodable, Hashable {
+struct Armor: RowDecodable, Hashable {
     let id: Int
     let name: String
     let part: ArmorPart
@@ -151,7 +151,7 @@ nonisolated struct Armor: RowDecodable, Hashable {
 
 /// The tables of a piece's detail: its skill points and materials (u1704.sql lines 64 and 61,
 /// written as JOINs), then the other pieces of its set.
-nonisolated enum ArmorDetailSection: CaseIterable, Sendable {
+enum ArmorDetailSection: CaseIterable, Sendable {
     case skills
     case materials
     case set

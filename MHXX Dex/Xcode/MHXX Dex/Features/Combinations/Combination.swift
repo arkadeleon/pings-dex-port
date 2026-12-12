@@ -10,7 +10,7 @@ import Foundation
 
 /// A combination from form `x`'s query: `DB_ItmtoCbo` with its three items' names, in
 /// `Cbo_ID` order.
-nonisolated struct Combination: RowDecodable, Hashable, Sendable {
+struct Combination: RowDecodable, Hashable, Sendable {
     let id: Int
     let resultID: Int
     let result: String

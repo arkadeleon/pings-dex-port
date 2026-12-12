@@ -10,7 +10,7 @@ import Foundation
 
 /// A quest from form `c`'s list query: `DB_Qst` with its level, name, key, type, location and
 /// goal names, in `Qst_ID` order.
-nonisolated struct Quest: RowDecodable, Hashable, Sendable {
+struct Quest: RowDecodable, Hashable, Sendable {
     let id: Int
     /// The quest-board icon (`QstIcon_n`, 1–7).
     let boardIcon: Int

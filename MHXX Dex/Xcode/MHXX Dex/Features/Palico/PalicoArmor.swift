@@ -11,7 +11,7 @@ import MHDexKit
 
 /// A Palico armor piece's part, `DB_PeliAmr.Part`. The exe shows these only as the icon
 /// checkboxes `Amr_1101` and `Amr_1201`, so the names are app strings.
-nonisolated enum PalicoArmorPart: Int, CaseIterable, Sendable {
+enum PalicoArmorPart: Int, CaseIterable, Sendable {
     case head = 11
     case body = 12
 
@@ -28,7 +28,7 @@ nonisolated enum PalicoArmorPart: Int, CaseIterable, Sendable {
 }
 
 /// A Palico armor piece from form `u`'s list query, in `PeliAmr_ID` order.
-nonisolated struct PalicoArmor: RowDecodable, Hashable, Sendable {
+struct PalicoArmor: RowDecodable, Hashable, Sendable {
     let id: Int
     let name: String
     let part: PalicoArmorPart

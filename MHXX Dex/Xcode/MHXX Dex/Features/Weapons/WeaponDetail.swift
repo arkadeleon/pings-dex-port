@@ -10,7 +10,7 @@ import Foundation
 import MHDexKit
 
 /// A weapon's detail beyond its list row: sharpness and the class-specific fields.
-nonisolated struct WeaponDetail: RowDecodable, Hashable {
+struct WeaponDetail: RowDecodable, Hashable {
     let weapon: Weapon
     /// The gauge as stored: with Handicraft +2 when `handicraftExtends`, otherwise unchanged
     /// by Handicraft. `nil` for bowguns and bows, whose gauge is all zeros.
@@ -139,7 +139,7 @@ nonisolated struct WeaponDetail: RowDecodable, Hashable {
 ///
 /// The material, ammo and melody queries match the exe's (u1704.sql lines 184, 185, 188 and
 /// 191), written as JOINs.
-nonisolated enum WeaponDetailSection: CaseIterable, Sendable {
+enum WeaponDetailSection: CaseIterable, Sendable {
     case upgradesFrom
     case upgradesTo
     case produce
@@ -288,7 +288,7 @@ nonisolated enum WeaponDetailSection: CaseIterable, Sendable {
     }
 }
 
-nonisolated extension WeaponTree {
+extension WeaponTree {
     /// The weapon that upgrades into `id`, if any.
     static func parent(of id: Int) -> Int? {
         parents[id]
@@ -305,7 +305,7 @@ nonisolated extension WeaponTree {
     }()
 }
 
-nonisolated extension Weapon {
+extension Weapon {
     /// The weapons with the given IDs, in that order.
     static func find(_ ids: [Int], in database: Database, language: GameLanguage) async throws(DatabaseError) -> [Weapon] {
         var weapons: [Weapon] = []
@@ -320,7 +320,7 @@ nonisolated extension Weapon {
 
 /// A hunting horn note (`HHNote_1`…`HHNote_8`). The exe shows notes only as icons, and so
 /// does the port; `name` is for VoiceOver and tooltips.
-nonisolated enum HornNote {
+enum HornNote {
     static let ids = 1...8
 
     static func iconName(_ id: Int) -> String {

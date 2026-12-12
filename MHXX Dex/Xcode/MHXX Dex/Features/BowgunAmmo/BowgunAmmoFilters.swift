@@ -10,6 +10,7 @@ import Foundation
 
 /// Form `k`'s 152 filter checkboxes, with the meaning of the WHERE clauses its method `ᜁ`
 /// builds. Its 41 Show boxes only show columns, so they live in the table instead.
+@MainActor
 final class BowgunAmmoFilters {
     /// The light and heavy bowgun boxes: an unchecked one adds `AND Wpn_Type_ID <> n`.
     let type = FilterGroup(

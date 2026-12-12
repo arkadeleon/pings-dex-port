@@ -25,7 +25,7 @@ final class HornMelodyModuleController: ModuleController {
                 filters.category.options = try await HornMelodyFilters.categoryOptions(in: database, language: language)
                 return try await HornMelody.all(in: database, language: language)
             },
-            matches: { [filters] melody, state in filters.matches(melody) && melody.matches(state.matchesSearch) },
+            matches: { [filters] melody, state in filters.matches(melody) && melody.matches { state.matchesSearch($0) } },
             loadErrorTitle: String(localized: "Can’t Load Horn Melodies"),
             noMatchesTitle: String(localized: "No Matching Melodies")
         ),

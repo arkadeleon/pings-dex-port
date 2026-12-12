@@ -295,13 +295,13 @@ final class WeaponDetailViewController: NSViewController {
 }
 
 /// A loaded weapon and its tables.
-private nonisolated struct WeaponDetailContent: Sendable {
+private struct WeaponDetailContent: Sendable {
     let detail: WeaponDetail
     let rows: [WeaponDetailSection: [DetailRow]]
 }
 
 /// What the weapon detail shows, compared to skip reloading when nothing changed.
-private nonisolated struct WeaponDetailRequest: Equatable, Sendable {
+private struct WeaponDetailRequest: Equatable, Sendable {
     let destination: Destination
     let language: GameLanguage
 }

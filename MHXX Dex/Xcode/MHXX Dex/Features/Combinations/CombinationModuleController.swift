@@ -46,7 +46,7 @@ final class CombinationModuleController: ModuleController {
                 id: \.id
             ),
             load: { database, language throws(DatabaseError) in try await Combination.all(in: database, language: language) },
-            matches: { combination, state in combination.matches(state.matchesSearch) },
+            matches: { combination, state in combination.matches { state.matchesSearch($0) } },
             loadErrorTitle: String(localized: "Can’t Load Combinations"),
             noMatchesTitle: String(localized: "No Matching Combinations")
         ),

@@ -13,7 +13,7 @@ import Foundation
 /// The exe's form `d` has one grid for each but `kinsect`. Each query matches the exe's
 /// per-item SELECT in `Tools/sql/u1704.sql`, written as JOINs, with names added for the IDs
 /// the exe shows only as icons.
-nonisolated enum ItemDetailSection: CaseIterable, Sendable {
+enum ItemDetailSection: CaseIterable, Sendable {
     case combination
     case gathering
     case monster

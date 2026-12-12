@@ -313,14 +313,14 @@ final class LocationDetailViewController: NSViewController, NSSearchFieldDelegat
 }
 
 /// A loaded location.
-private nonisolated struct LocationDetailContent: Sendable {
+private struct LocationDetailContent: Sendable {
     let location: Location
     let items: [GatheringItem]
     let options: GatheringFilterOptions
 }
 
 /// What the location detail shows, compared to skip reloading when nothing changed.
-private nonisolated struct LocationDetailRequest: Equatable, Sendable {
+private struct LocationDetailRequest: Equatable, Sendable {
     let destination: Destination
     let language: GameLanguage
     let linkNavigationCount: Int

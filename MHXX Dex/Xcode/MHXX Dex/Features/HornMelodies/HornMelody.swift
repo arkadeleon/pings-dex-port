@@ -11,7 +11,7 @@ import Foundation
 /// A hunting horn melody from form `n`'s query: `DB_HHSong` with its two recital effects'
 /// names. `HHSong_ID` follows the sheet music (form `n`'s Sort by Sheet Music, the default) and
 /// `HHSongRank_ID` the effects (Sort by Rank).
-nonisolated struct HornMelody: RowDecodable, Hashable, Sendable {
+struct HornMelody: RowDecodable, Hashable, Sendable {
     let id: Int
     let rankOrder: Int
     /// `Note1_ID`…`Note4_ID`, 1–8 (`HHNote_n`); −1 ends a three-note melody.
@@ -129,6 +129,7 @@ nonisolated struct HornMelody: RowDecodable, Hashable, Sendable {
 }
 
 /// Form `n`'s filter: its note boxes and its category checkbox + combo.
+@MainActor
 final class HornMelodyFilters {
     /// The exe's eight note boxes, enabled by a Note checkbox: each unchecked note adds
     /// `AND (Note1_ID <> n AND … Note4_ID <> n)`, hiding melodies that use it. All on is the

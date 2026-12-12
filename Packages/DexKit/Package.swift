@@ -44,5 +44,5 @@ let package = Package(
             swiftSettings: sharedSwiftSettings
         ),
     ],
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v6]
 )

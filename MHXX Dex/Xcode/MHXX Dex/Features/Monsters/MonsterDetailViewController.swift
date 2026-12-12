@@ -266,14 +266,14 @@ final class MonsterDetailViewController: NSViewController {
 }
 
 /// A loaded monster's tables.
-private nonisolated struct MonsterDetailContent: Sendable {
+private struct MonsterDetailContent: Sendable {
     let monster: Monster
     let rows: [MonsterDetailSection: [DetailRow]]
     let dropRanks: [MonsterDropRank]
 }
 
 /// What the monster detail shows, compared to skip reloading when nothing changed.
-private nonisolated struct MonsterDetailRequest: Equatable, Sendable {
+private struct MonsterDetailRequest: Equatable, Sendable {
     let destination: Destination
     let language: GameLanguage
 }

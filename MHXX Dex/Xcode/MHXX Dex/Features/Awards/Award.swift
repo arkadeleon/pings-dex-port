@@ -10,7 +10,7 @@ import Foundation
 
 /// An award (guild card medal) from `ID_Awd_Name` and `ID_Awd_Des`. Form `m` shows the 132
 /// awards as icon radios (`Awd_001`…`Awd_132`) and their name and description below.
-nonisolated struct Award: RowDecodable, Hashable, Sendable {
+struct Award: RowDecodable, Hashable, Sendable {
     let id: Int
     let name: String
     let description: String

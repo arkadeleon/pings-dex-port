@@ -10,7 +10,7 @@ import Foundation
 
 /// The quest detail, form `c`'s panels: the quest's stats, its objectives, the monster slots,
 /// and the four reward tables A–D.
-nonisolated enum QuestDetail {
+enum QuestDetail {
     /// A reward table, `DB_ItmtoQst.Type`, in the exe's order.
     enum RewardLine: String, CaseIterable {
         case a = "A"
