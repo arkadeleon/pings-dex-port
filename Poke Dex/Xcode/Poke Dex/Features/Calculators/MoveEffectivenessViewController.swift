@@ -61,7 +61,7 @@ final class MoveEffectivenessViewController: NSViewController {
     init(
         navigator: DexNavigator,
         listState: ListState,
-        database: Result<Database, DatabaseError> = PokeDatabase.shared,
+        database: Result<Database, DatabaseError>,
         settings: DexSettings? = nil
     ) {
         self.navigator = navigator

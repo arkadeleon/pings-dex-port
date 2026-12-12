@@ -12,7 +12,8 @@ import Observation
 /// full-width pane for calculators and builders). Every window and tab has its own controller
 /// and `DexNavigator`.
 public final class DexMainWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate, NSSearchFieldDelegate, NSMenuItemValidation, NSToolbarItemValidation {
-    public let navigator: DexNavigator
+    public let context: DexWindowContext
+    public var navigator: DexNavigator { context.navigator }
 
     /// Called when the window closes, so the app delegate can release this controller.
     public var onClose: (() -> Void)?
@@ -47,13 +48,17 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
     public init(
         configuration: any DexAppConfiguration,
         destination: DexDestination,
+        database: Result<Database, DatabaseError>,
+        settings: DexSettings? = nil,
         identifier: NSUserInterfaceItemIdentifier? = nil
     ) {
         self.configuration = configuration
-        navigator = DexNavigator(destination: destination)
+        let navigator = DexNavigator(destination: destination)
+        let context = DexWindowContext(navigator: navigator, database: database, settings: settings ?? .shared)
+        self.context = context
         sidebarViewController = DexSidebarViewController(sections: configuration.sidebarSections, navigator: navigator)
         detailSplitItem = NSSplitViewItem(viewController: detailContainer)
-        windowToolbarAccessory = configuration.makeWindowToolbarAccessory(navigator: navigator)
+        windowToolbarAccessory = configuration.makeWindowToolbarAccessory(context: context)
 
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1100, height: 700),
@@ -234,7 +239,7 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
         if let existing = moduleControllers[moduleID] {
             controller = existing
         } else {
-            controller = configuration.makeModuleController(for: moduleID, navigator: navigator)
+            controller = configuration.makeModuleController(for: moduleID, context: context)
             if let savedSearch = restoredSearchTexts.removeValue(forKey: moduleID) {
                 controller.listState?.searchText = savedSearch
             }
@@ -394,7 +399,7 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
         let popover = NSPopover()
         popover.behavior = .transient
         popover.contentViewController = currentController?.makeFilterViewController()
-            ?? FilterViewController(groups: state.filterGroups, rangeFilters: state.rangeFilters)
+            ?? FilterViewController(groups: state.filterGroups, rangeFilters: state.rangeFilters, settings: context.settings)
         popover.show(relativeTo: filterItem)
     }
 

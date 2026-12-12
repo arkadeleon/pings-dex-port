@@ -13,7 +13,7 @@ import MHDexKit
 final class ArmorModuleController: ModuleController {
     let listState: ListState?
     private let filters = ArmorFilters()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `q`'s list: number, icon and name, class and gender icons, rarity, slots, defense,
     /// the five resistances on its color ramp, and price.
@@ -29,14 +29,14 @@ final class ArmorModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Armor"),
             noMatchesTitle: String(localized: "No Matching Armor")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
-    private(set) lazy var detailViewController: NSViewController = ArmorDetailViewController(navigator: navigator)
+    private(set) lazy var detailViewController: NSViewController = ArmorDetailViewController(context: context)
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         listState = ListState(filterGroups: filters.groups)
     }
 

@@ -11,7 +11,7 @@ import DexAppKit
 /// The Decorations module in one window.
 final class DecorationModuleController: ModuleController {
     let listState: ListState?
-    private let navigator: Navigator
+    private let context: DexWindowContext
     /// Slots, which form `j` doesn't filter by.
     private let slots = FilterGroup(
         title: String(localized: "Slot", table: "Dex"),
@@ -47,18 +47,18 @@ final class DecorationModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Decorations"),
             noMatchesTitle: String(localized: "No Matching Decorations")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .decoration, sections: Decoration.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Decoration")
+        module: .decoration, sections: Decoration.sections, context: context, errorTitle: String(localized: "Can’t Load Decoration")
     ) { database, language, id throws(DatabaseError) in
         try await Decoration.detail(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         listState = ListState(filterGroups: [slots])
     }
 }

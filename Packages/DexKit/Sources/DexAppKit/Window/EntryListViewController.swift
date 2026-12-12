@@ -64,7 +64,7 @@ public final class EntryListViewController<Row>: NSViewController {
         navigator: DexNavigator,
         state: ListState,
         settings: DexSettings? = nil,
-        database: Result<Database, DatabaseError> = Database.game,
+        database: Result<Database, DatabaseError>,
         reloadTrigger: (@MainActor () -> String)? = nil
     ) {
         self.configuration = configuration
@@ -74,6 +74,22 @@ public final class EntryListViewController<Row>: NSViewController {
         self.database = database
         self.reloadTrigger = reloadTrigger
         super.init(nibName: nil, bundle: nil)
+    }
+
+    public convenience init(
+        _ configuration: Configuration,
+        context: DexWindowContext,
+        state: ListState,
+        reloadTrigger: (@MainActor () -> String)? = nil
+    ) {
+        self.init(
+            configuration,
+            navigator: context.navigator,
+            state: state,
+            settings: context.settings,
+            database: context.database,
+            reloadTrigger: reloadTrigger
+        )
     }
 
     @available(*, unavailable)

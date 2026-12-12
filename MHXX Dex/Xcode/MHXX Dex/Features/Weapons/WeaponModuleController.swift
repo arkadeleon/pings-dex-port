@@ -12,19 +12,19 @@ import DexAppKit
 final class WeaponModuleController: ModuleController {
     let listState: ListState?
     private let filters = WeaponFilters()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
-    private lazy var weaponListViewController = WeaponListViewController(navigator: navigator, state: listState!, filters: filters)
+    private lazy var weaponListViewController = WeaponListViewController(context: context, state: listState!, filters: filters)
     var listViewController: NSViewController { weaponListViewController }
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
-    private(set) lazy var detailViewController: NSViewController = WeaponDetailViewController(navigator: navigator)
+    private(set) lazy var detailViewController: NSViewController = WeaponDetailViewController(context: context)
 
     var toolbarAccessory: ToolbarAccessory? {
         ToolbarAccessory(view: weaponListViewController.classControl, label: String(localized: "Weapon Class"), menu: weaponListViewController.classMenu)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         let state = ListState(filterGroups: filters.groups(for: .greatSword))
         state.onReset = { [filters] in filters.reset() }
         listState = state

@@ -12,7 +12,7 @@ import DexAppKit
 final class CombinationModuleController: ModuleController {
     /// Form `x` has a search over the three items and no filters.
     let listState: ListState? = ListState()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `x`'s grid: number, the result (bold), item A and item B with their icons, the
     /// success rate on its color and the quantity.
@@ -50,17 +50,17 @@ final class CombinationModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Combinations"),
             noMatchesTitle: String(localized: "No Matching Combinations")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .combination, sections: [], navigator: navigator, errorTitle: String(localized: "Can’t Load Combination")
+        module: .combination, sections: [], context: context, errorTitle: String(localized: "Can’t Load Combination")
     ) { database, language, id throws(DatabaseError) in
         try await Combination.detail(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
     }
 }

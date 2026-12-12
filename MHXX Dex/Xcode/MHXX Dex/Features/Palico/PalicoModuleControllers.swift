@@ -19,7 +19,7 @@ final class PalicoWeaponModuleController: ModuleController {
         options: PalicoWeaponPart.allCases.map { FilterGroup.Option(value: $0.rawValue, title: $0.title, iconName: $0.iconName, isTitleHidden: true) },
         sortsByName: false
     )
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `g`'s grid: number, icon and name, rarity, type, sharpness, then melee and ranged
     /// attack, affinity and Sp.Atk, defense and price.
@@ -32,18 +32,18 @@ final class PalicoWeaponModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Palico Weapons"),
             noMatchesTitle: String(localized: "No Matching Palico Weapons")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .palicoWeapon, sections: PalicoWeapon.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Palico Weapon")
+        module: .palicoWeapon, sections: PalicoWeapon.sections, context: context, errorTitle: String(localized: "Can’t Load Palico Weapon")
     ) { database, language, id throws(DatabaseError) in
         try await PalicoWeapon.detail(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         listState = ListState(filterGroups: [part])
     }
 
@@ -94,7 +94,7 @@ final class PalicoArmorModuleController: ModuleController {
         options: PalicoArmorPart.allCases.map { FilterGroup.Option(value: $0.rawValue, title: $0.title, iconName: $0.iconName, isTitleHidden: true) },
         sortsByName: false
     )
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `u`'s grid: number, icon and name, rarity, defense, the five resistances on its
     /// color ramp, and price.
@@ -107,18 +107,18 @@ final class PalicoArmorModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Palico Armor"),
             noMatchesTitle: String(localized: "No Matching Palico Armor")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .palicoArmor, sections: PalicoArmor.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Palico Armor Piece")
+        module: .palicoArmor, sections: PalicoArmor.sections, context: context, errorTitle: String(localized: "Can’t Load Palico Armor Piece")
     ) { database, language, id throws(DatabaseError) in
         try await PalicoArmor.detail(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         listState = ListState(filterGroups: [part])
     }
 

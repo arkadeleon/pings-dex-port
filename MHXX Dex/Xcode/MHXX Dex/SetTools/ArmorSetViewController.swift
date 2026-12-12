@@ -133,7 +133,8 @@ final class ArmorSetSplitViewController: NSSplitViewController {
 
 final class ArmorSetMainViewController: NSViewController {
     private let document: ArmorSetDocument
-    private let settings = AppSettings.shared
+    private let database = DexAppDelegate.currentDatabase
+    private let settings = DexAppDelegate.shared?.settings ?? .shared
 
     var onRequestPicker: ((ArmorSetPickerTarget) -> Void)?
     private(set) var summary: ArmorSetSummary = .empty
@@ -419,7 +420,7 @@ final class ArmorSetMainViewController: NSViewController {
         loadTask?.cancel()
         loadTask = Task { [weak self] in
             guard let self else { return }
-            guard case .success(let database) = Database.game else { return }
+            guard case .success(let database) = self.database else { return }
             do {
                 let loaded = try await ArmorSetSummary.load(for: currentSet, in: database, language: language)
                 guard !Task.isCancelled else { return }

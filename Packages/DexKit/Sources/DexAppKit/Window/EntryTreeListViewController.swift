@@ -57,6 +57,7 @@ public final class EntryTreeListViewController<Row>: NSViewController {
     private let navigator: DexNavigator
     private let state: ListState
     private let settings: DexSettings
+    private let database: Result<Database, DatabaseError>
     private var table: OutlineTable<Row> { configuration.table }
     private let emptyState = EmptyStateView()
 
@@ -65,12 +66,33 @@ public final class EntryTreeListViewController<Row>: NSViewController {
     private var loadTask: Task<Void, Never>?
     private var loadError: (any Error)?
 
-    public init(_ configuration: Configuration, navigator: DexNavigator, state: ListState, settings: DexSettings? = nil) {
+    public init(
+        _ configuration: Configuration,
+        navigator: DexNavigator,
+        state: ListState,
+        settings: DexSettings? = nil,
+        database: Result<Database, DatabaseError>
+    ) {
         self.configuration = configuration
         self.navigator = navigator
         self.state = state
         self.settings = settings ?? .shared
+        self.database = database
         super.init(nibName: nil, bundle: nil)
+    }
+
+    public convenience init(
+        _ configuration: Configuration,
+        context: DexWindowContext,
+        state: ListState
+    ) {
+        self.init(
+            configuration,
+            navigator: context.navigator,
+            state: state,
+            settings: context.settings,
+            database: context.database
+        )
     }
 
     @available(*, unavailable)
@@ -131,9 +153,10 @@ public final class EntryTreeListViewController<Row>: NSViewController {
     private func load(_ language: GameLanguage) {
         loadTask?.cancel()
         let load = configuration.load
+        let databaseResult = database
         loadTask = Task { [weak self] in
             do {
-                let database = try Database.game.get()
+                let database = try databaseResult.get()
                 let rows = try await load(database, language)
                 guard let self, !Task.isCancelled else { return }
                 loadError = nil

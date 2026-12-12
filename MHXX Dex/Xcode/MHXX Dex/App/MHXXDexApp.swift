@@ -96,32 +96,32 @@ final class MHXXDexConfiguration: NSObject, DexAppConfiguration {
         talismansWindowController.showWindow(sender)
     }
 
-    func makeModuleController(for moduleID: DexModuleID, navigator: DexNavigator) -> any DexModuleController {
+    func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
         guard let module = Module(moduleID: moduleID) else {
             return PlaceholderModuleController(title: moduleID.rawValue)
         }
         return switch module {
-        case .item: ItemModuleController(navigator: navigator)
-        case .monster: MonsterModuleController(navigator: navigator)
-        case .weapon: WeaponModuleController(navigator: navigator)
-        case .armor: ArmorModuleController(navigator: navigator)
-        case .skill: SkillModuleController(navigator: navigator)
-        case .decoration: DecorationModuleController(navigator: navigator)
-        case .quest: QuestModuleController(navigator: navigator)
-        case .location: LocationModuleController(navigator: navigator)
-        case .arenaQuest: ArenaQuestModuleController(navigator: navigator)
-        case .palicoWeapon: PalicoWeaponModuleController(navigator: navigator)
-        case .palicoArmor: PalicoArmorModuleController(navigator: navigator)
-        case .meownsterHunters: MeownsterModuleController(navigator: navigator)
-        case .kinsect: KinsectModuleController(navigator: navigator)
-        case .hornMelody: HornMelodyModuleController(navigator: navigator)
-        case .bowgunAmmo: BowgunAmmoModuleController(navigator: navigator)
-        case .combination: CombinationModuleController(navigator: navigator)
-        case .veggieElder: VeggieElderModuleController(navigator: navigator)
-        case .huntersForHire: HuntersForHireModuleController(navigator: navigator)
-        case .award: AwardModuleController(navigator: navigator)
+        case .item: ItemModuleController(context: context)
+        case .monster: MonsterModuleController(context: context)
+        case .weapon: WeaponModuleController(context: context)
+        case .armor: ArmorModuleController(context: context)
+        case .skill: SkillModuleController(context: context)
+        case .decoration: DecorationModuleController(context: context)
+        case .quest: QuestModuleController(context: context)
+        case .location: LocationModuleController(context: context)
+        case .arenaQuest: ArenaQuestModuleController(context: context)
+        case .palicoWeapon: PalicoWeaponModuleController(context: context)
+        case .palicoArmor: PalicoArmorModuleController(context: context)
+        case .meownsterHunters: MeownsterModuleController(context: context)
+        case .kinsect: KinsectModuleController(context: context)
+        case .hornMelody: HornMelodyModuleController(context: context)
+        case .bowgunAmmo: BowgunAmmoModuleController(context: context)
+        case .combination: CombinationModuleController(context: context)
+        case .veggieElder: VeggieElderModuleController(context: context)
+        case .huntersForHire: HuntersForHireModuleController(context: context)
+        case .award: AwardModuleController(context: context)
         case .armorSetBuilder: ArmorSetBuilderModuleController()
-        case .armorSetFinder: ArmorSetFinderModuleController()
+        case .armorSetFinder: ArmorSetFinderModuleController(context: context)
         }
     }
 }
@@ -129,6 +129,10 @@ final class MHXXDexConfiguration: NSObject, DexAppConfiguration {
 extension DexAppDelegate {
     var mhxxConfiguration: MHXXDexConfiguration? {
         configuration as? MHXXDexConfiguration
+    }
+
+    static var currentDatabase: Result<Database, DatabaseError> {
+        shared?.database ?? .failure(.notFound("mhxx.sqlite"))
     }
 
     func showTalismansWindow(_ sender: Any?) {

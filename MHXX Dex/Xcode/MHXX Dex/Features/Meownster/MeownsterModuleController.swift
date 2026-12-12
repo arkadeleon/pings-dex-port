@@ -12,7 +12,7 @@ import DexAppKit
 final class MeownsterModuleController: ModuleController {
     let listState: ListState?
     private let filters = MeownsterFilters()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `b`'s grid: number, zone, target icon, rank, item, quantity and probability. Its
     /// search box matches item names.
@@ -52,18 +52,18 @@ final class MeownsterModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Meownster Hunters"),
             noMatchesTitle: String(localized: "No Matching Rewards")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .meownsterHunters, sections: MeownsterReward.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Reward")
+        module: .meownsterHunters, sections: MeownsterReward.sections, context: context, errorTitle: String(localized: "Can’t Load Reward")
     ) { database, language, id throws(DatabaseError) in
         try await MeownsterReward.detail(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         listState = ListState(filterGroups: filters.groups)
     }
 }

@@ -192,17 +192,15 @@ extension EntryDetailViewController {
     convenience init(
         module: Module,
         sections: [DetailSectionSpec],
-        navigator: DexNavigator,
+        context: DexWindowContext,
         errorTitle: String,
-        settings: DexSettings = .shared,
         load: @escaping Load
     ) {
         self.init(
             moduleID: module.moduleID,
             sections: sections,
-            navigator: navigator,
+            context: context,
             errorTitle: errorTitle,
-            settings: settings,
             load: load
         )
     }

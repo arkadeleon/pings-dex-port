@@ -12,7 +12,7 @@ import DexAppKit
 final class VeggieElderModuleController: ModuleController {
     /// Form `l` has a search over both items and no filters.
     let listState: ListState? = ListState()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `l`'s grid: number, the item the elder gives and the one he takes, with their
     /// icons, the probability and the location.
@@ -35,17 +35,17 @@ final class VeggieElderModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Veggie Elder Trades"),
             noMatchesTitle: String(localized: "No Matching Trades")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .veggieElder, sections: [], navigator: navigator, errorTitle: String(localized: "Can’t Load Trade")
+        module: .veggieElder, sections: [], context: context, errorTitle: String(localized: "Can’t Load Trade")
     ) { database, language, id throws(DatabaseError) in
         try await VeggieElderTrade.detail(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
     }
 }

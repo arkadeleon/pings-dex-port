@@ -19,14 +19,14 @@ final class AbilityModuleController: DexModuleController {
 
     private let filters = AbilityFilters()
     let listState: ListState?
-    private let navigator: DexNavigator
+    private let context: DexWindowContext
 
     private(set) lazy var listViewController: NSViewController = makeListViewController()
     private(set) lazy var detailViewController: NSViewController = makeDetailViewController()
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
 
-    init(navigator: DexNavigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         self.listState = ListState(filterGroups: filters.allGroups)
     }
 
@@ -93,9 +93,8 @@ final class AbilityModuleController: DexModuleController {
                 loadErrorTitle: String(localized: "Can’t Load Abilities"),
                 noMatchesTitle: String(localized: "No Matching Abilities")
             ),
-            navigator: navigator,
-            state: listState!,
-            database: PokeDatabase.shared
+            context: context,
+            state: listState!
         )
     }
 
@@ -130,9 +129,8 @@ final class AbilityModuleController: DexModuleController {
         return EntryDetailViewController(
             moduleID: PokeModule.ability.moduleID,
             sections: sections,
-            navigator: navigator,
-            errorTitle: String(localized: "Can’t Load Ability"),
-            database: PokeDatabase.shared
+            context: context,
+            errorTitle: String(localized: "Can’t Load Ability")
         ) { database, language, abilityID throws(DatabaseError) in
             guard let ability = try await Ability.load(id: abilityID, in: database, language: language) else {
                 return nil

@@ -12,7 +12,7 @@ import DexAppKit
 final class AwardModuleController: ModuleController {
     /// Form `m` picks an award from its icons; the list adds a name search.
     let listState: ListState? = ListState()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     private(set) lazy var listViewController: NSViewController = EntryListViewController(
         .init(
@@ -30,17 +30,17 @@ final class AwardModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Awards"),
             noMatchesTitle: String(localized: "No Matching Awards")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .award, sections: [], navigator: navigator, errorTitle: String(localized: "Can’t Load Award")
+        module: .award, sections: [], context: context, errorTitle: String(localized: "Can’t Load Award")
     ) { database, language, id throws(DatabaseError) in
         try await Award.detail(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
     }
 }

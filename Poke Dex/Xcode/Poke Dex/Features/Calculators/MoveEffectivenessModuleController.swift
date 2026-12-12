@@ -16,13 +16,14 @@ final class MoveEffectivenessModuleController: DexModuleController {
     var layout: DexModuleLayout { .singlePane(content: contentViewController) }
     let listState: ListState?
 
-    init(navigator: DexNavigator, database: Result<Database, DatabaseError> = PokeDatabase.shared) {
+    init(context: DexWindowContext) {
         let state = ListState()
         self.listState = state
         self.contentViewController = MoveEffectivenessViewController(
-            navigator: navigator,
+            navigator: context.navigator,
             listState: state,
-            database: database
+            database: context.database,
+            settings: context.settings
         )
     }
 }

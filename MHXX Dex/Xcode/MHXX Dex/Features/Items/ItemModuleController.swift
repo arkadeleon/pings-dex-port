@@ -12,7 +12,7 @@ import DexAppKit
 final class ItemModuleController: ModuleController {
     let listState: ListState?
     private let rarity: FilterGroup
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `d`'s grid of icon, name, rarity, carry limit and prices, after a # column as the
     /// other lists have.
@@ -37,14 +37,14 @@ final class ItemModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Items"),
             noMatchesTitle: String(localized: "No Matching Items")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
-    private(set) lazy var detailViewController: NSViewController = ItemDetailViewController(navigator: navigator)
+    private(set) lazy var detailViewController: NSViewController = ItemDetailViewController(context: context)
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         // Form `d` has no filters and `DB_Itm` has no item type, so rarity is the one filter.
         rarity = FilterGroup(
             title: String(localized: "Rare", table: "Dex"),

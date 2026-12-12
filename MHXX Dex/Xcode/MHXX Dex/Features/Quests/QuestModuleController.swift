@@ -12,7 +12,7 @@ import DexAppKit
 final class QuestModuleController: ModuleController {
     let listState: ListState?
     private let filters = QuestFilters()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `c`'s grid: number, board and talk icons, level, name, key, type, location, time,
     /// the eight monster slots, fee, then the objective and subquest with their rewards.
@@ -28,18 +28,18 @@ final class QuestModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Quests"),
             noMatchesTitle: String(localized: "No Matching Quests")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .quest, sections: QuestDetail.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Quest")
+        module: .quest, sections: QuestDetail.sections, context: context, errorTitle: String(localized: "Can’t Load Quest")
     ) { database, language, id throws(DatabaseError) in
         try await QuestDetail.load(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         listState = ListState(filterGroups: filters.groups)
     }
 

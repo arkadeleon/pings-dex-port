@@ -112,7 +112,7 @@ public final class EntryDetailViewController: NSViewController {
         navigator: DexNavigator,
         errorTitle: String,
         settings: DexSettings? = nil,
-        database: Result<Database, DatabaseError> = Database.game,
+        database: Result<Database, DatabaseError>,
         reloadTrigger: (@MainActor () -> String)? = nil,
         load: @escaping Load
     ) {
@@ -125,6 +125,26 @@ public final class EntryDetailViewController: NSViewController {
         self.database = database
         self.reloadTrigger = reloadTrigger
         super.init(nibName: nil, bundle: nil)
+    }
+
+    public convenience init(
+        moduleID: DexModuleID,
+        sections: [DetailSectionSpec],
+        context: DexWindowContext,
+        errorTitle: String,
+        reloadTrigger: (@MainActor () -> String)? = nil,
+        load: @escaping Load
+    ) {
+        self.init(
+            moduleID: moduleID,
+            sections: sections,
+            navigator: context.navigator,
+            errorTitle: errorTitle,
+            settings: context.settings,
+            database: context.database,
+            reloadTrigger: reloadTrigger,
+            load: load
+        )
     }
 
     @available(*, unavailable)

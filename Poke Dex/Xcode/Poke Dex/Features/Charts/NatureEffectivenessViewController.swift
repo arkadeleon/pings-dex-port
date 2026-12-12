@@ -32,7 +32,7 @@ final class NatureEffectivenessViewController: NSViewController {
     private var searchTask: Task<Void, Never>?
     private var loadTask: Task<Void, Never>?
 
-    init(database: Result<Database, DatabaseError> = PokeDatabase.shared, listState: ListState, settings: DexSettings? = nil) {
+    init(database: Result<Database, DatabaseError>, listState: ListState, settings: DexSettings? = nil) {
         self.database = database
         self.settings = settings ?? .shared
         self.listState = listState

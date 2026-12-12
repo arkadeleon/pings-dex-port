@@ -19,7 +19,8 @@ enum ArmorSetPickerTarget: Equatable {
 /// Collapsible right-hand picker panel inside the Armor Set Builder document window.
 /// Switches automatically between Armor, Decoration, and Talisman selection modes.
 final class ArmorSetPickerViewController: NSViewController {
-    private let settings = AppSettings.shared
+    private let database = DexAppDelegate.currentDatabase
+    private let settings = DexAppDelegate.shared?.settings ?? .shared
 
     var onSelectArmor: ((ArmorPart, Armor?) -> Void)?
     var onSelectDecoration: ((EquipmentSlot, Int?, Decoration) -> Void)?
@@ -402,7 +403,7 @@ final class ArmorSetPickerViewController: NSViewController {
         loadTask?.cancel()
         loadTask = Task { [weak self] in
             guard let self else { return }
-            guard case .success(let database) = Database.game else { return }
+            guard case .success(let database) = self.database else { return }
             do {
                 async let armor = Armor.all(in: database, language: language)
                 async let decorations = Decoration.all(in: database, language: language)

@@ -14,6 +14,7 @@ import MHDexKit
 /// set's totals.
 final class ArmorDetailViewController: NSViewController {
     private let navigator: Navigator
+    private let database: Result<Database, DatabaseError>
     private let settings: AppSettings
 
     private let stackView = DetailStackView()
@@ -31,9 +32,10 @@ final class ArmorDetailViewController: NSViewController {
     private var loadTask: Task<Void, Never>?
     private var shownRequest: ArmorDetailRequest?
 
-    init(navigator: Navigator, settings: AppSettings = .shared) {
-        self.navigator = navigator
-        self.settings = settings
+    init(context: DexWindowContext) {
+        self.navigator = context.navigator
+        self.database = context.database
+        self.settings = context.settings
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -137,9 +139,10 @@ final class ArmorDetailViewController: NSViewController {
             return
         }
         let sections = sections.map(\.section)
+        let databaseResult = database
         loadTask = Task { [weak self] in
             do {
-                let database = try Database.game.get()
+                let database = try databaseResult.get()
                 var content: ArmorDetailContent?
                 if let armor = try await Armor.find(armorID, in: database, language: request.language) {
                     let set = try await Armor.set(of: armor, in: database, language: request.language)

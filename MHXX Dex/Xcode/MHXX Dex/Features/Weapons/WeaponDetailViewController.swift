@@ -15,6 +15,7 @@ import MHDexKit
 final class WeaponDetailViewController: NSViewController {
     private let navigator: Navigator
     private let module: Module
+    private let database: Result<Database, DatabaseError>
     private let settings: AppSettings
 
     private let stackView = DetailStackView()
@@ -42,10 +43,11 @@ final class WeaponDetailViewController: NSViewController {
 
     /// - Parameter module: The module whose entries are weapon IDs, such as Weapons, or the
     ///   Bowgun Ammo finder, which lists bowguns.
-    init(navigator: Navigator, module: Module = .weapon, settings: AppSettings = .shared) {
+    init(context: DexWindowContext, module: Module = .weapon) {
         self.module = module
-        self.navigator = navigator
-        self.settings = settings
+        self.navigator = context.navigator
+        self.database = context.database
+        self.settings = context.settings
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -168,9 +170,10 @@ final class WeaponDetailViewController: NSViewController {
             return
         }
         let sections = sections.map(\.section)
+        let databaseResult = database
         loadTask = Task { [weak self] in
             do {
-                let database = try Database.game.get()
+                let database = try databaseResult.get()
                 var content: WeaponDetailContent?
                 if let detail = try await WeaponDetail.find(weaponID, in: database, language: request.language) {
                     var rows: [WeaponDetailSection: [DetailRow]] = [:]

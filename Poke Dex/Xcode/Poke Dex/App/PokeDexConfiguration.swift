@@ -39,7 +39,7 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
         AboutPanel.show()
     }
 
-    func makeWindowToolbarAccessory(navigator: DexNavigator) -> WindowToolbarAccessory? {
+    func makeWindowToolbarAccessory(context: DexWindowContext) -> WindowToolbarAccessory? {
         let popUp = GameVersionPopUpButton()
         popUp.controlSize = .regular
         popUp.widthAnchor.constraint(lessThanOrEqualToConstant: 210).isActive = true
@@ -76,22 +76,22 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
         ]
     }
 
-    func makeModuleController(for moduleID: DexModuleID, navigator: DexNavigator) -> any DexModuleController {
+    func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
         guard let module = PokeModule(moduleID: moduleID) else {
             return PlaceholderModuleController(title: moduleID.rawValue)
         }
         return switch module {
-        case .pokemon: PokemonModuleController(navigator: navigator)
-        case .move: MoveModuleController(navigator: navigator)
-        case .ability: AbilityModuleController(navigator: navigator)
-        case .item: ItemModuleController(navigator: navigator)
-        case .typeEffectiveness: TypeEffectivenessModuleController()
-        case .natureEffectiveness: NatureEffectivenessModuleController()
-        case .moveEffectiveness: MoveEffectivenessModuleController(navigator: navigator)
-        case .speedCalculator: TargetSpeedModuleController(navigator: navigator)
-        case .ivCalculator: IVCalculatorModuleController(navigator: navigator)
-        case .catchRate: CatchRateModuleController(navigator: navigator)
-        case .breedingChain: BreedingChainModuleController(navigator: navigator)
+        case .pokemon: PokemonModuleController(context: context)
+        case .move: MoveModuleController(context: context)
+        case .ability: AbilityModuleController(context: context)
+        case .item: ItemModuleController(context: context)
+        case .typeEffectiveness: TypeEffectivenessModuleController(context: context)
+        case .natureEffectiveness: NatureEffectivenessModuleController(context: context)
+        case .moveEffectiveness: MoveEffectivenessModuleController(context: context)
+        case .speedCalculator: TargetSpeedModuleController(context: context)
+        case .ivCalculator: IVCalculatorModuleController(context: context)
+        case .catchRate: CatchRateModuleController(context: context)
+        case .breedingChain: BreedingChainModuleController(context: context)
         }
     }
 

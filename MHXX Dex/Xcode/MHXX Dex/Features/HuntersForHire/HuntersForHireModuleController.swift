@@ -12,7 +12,7 @@ import DexAppKit
 final class HuntersForHireModuleController: ModuleController {
     let listState: ListState?
     private let filters = HunterForHireFilters()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `s`'s grid: number, level, quest, location, success and big success rates, fee and
     /// additional fee, and the two monster icons. Its search box matches quest names.
@@ -30,18 +30,18 @@ final class HuntersForHireModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Hunters for Hire"),
             noMatchesTitle: String(localized: "No Matching Quests")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .huntersForHire, sections: HunterForHireQuest.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Quest")
+        module: .huntersForHire, sections: HunterForHireQuest.sections, context: context, errorTitle: String(localized: "Can’t Load Quest")
     ) { database, language, id throws(DatabaseError) in
         try await HunterForHireQuest.detail(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         listState = ListState(filterGroups: filters.groups)
     }
 

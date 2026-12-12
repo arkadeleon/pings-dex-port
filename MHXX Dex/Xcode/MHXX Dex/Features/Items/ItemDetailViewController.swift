@@ -13,6 +13,7 @@ import MHDexKit
 /// each way to get it and each use, as in form `d`.
 final class ItemDetailViewController: NSViewController {
     private let navigator: Navigator
+    private let database: Result<Database, DatabaseError>
     private let settings: AppSettings
 
     private let stackView = DetailStackView()
@@ -29,9 +30,10 @@ final class ItemDetailViewController: NSViewController {
     /// The item and language the pane shows, once loaded.
     private var shownRequest: ItemDetailRequest?
 
-    init(navigator: Navigator, settings: AppSettings = .shared) {
-        self.navigator = navigator
-        self.settings = settings
+    init(context: DexWindowContext) {
+        self.navigator = context.navigator
+        self.database = context.database
+        self.settings = context.settings
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -126,9 +128,10 @@ final class ItemDetailViewController: NSViewController {
             return
         }
         let sections = sections.map(\.section)
+        let databaseResult = database
         loadTask = Task { [weak self] in
             do {
-                let database = try Database.game.get()
+                let database = try databaseResult.get()
                 let item = try await Item.find(itemID, in: database, language: request.language)
                 var rows: [ItemDetailSection: [DetailRow]] = [:]
                 if let item {

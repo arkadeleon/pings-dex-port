@@ -15,18 +15,20 @@ final class PokemonModuleController: DexModuleController {
 
     private let filters = PokemonFilters()
     let listState: ListState?
-    private let navigator: DexNavigator
+    private let context: DexWindowContext
 
     private(set) lazy var listViewController: NSViewController = makeListViewController()
 
     private(set) lazy var detailViewController: NSViewController = PokemonDetailViewController(
-        navigator: navigator
+        navigator: context.navigator,
+        settings: context.settings,
+        database: context.database
     )
 
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
 
-    init(navigator: DexNavigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         self.listState = ListState(
             filterGroups: filters.allGroups,
             rangeFilters: filters.allRangeFilters
@@ -154,9 +156,8 @@ final class PokemonModuleController: DexModuleController {
                 loadErrorTitle: String(localized: "Can’t Load Pokémon"),
                 noMatchesTitle: String(localized: "No Matching Pokémon")
             ),
-            navigator: navigator,
-            state: listState!,
-            database: PokeDatabase.shared
+            context: context,
+            state: listState!
         )
     }
 }

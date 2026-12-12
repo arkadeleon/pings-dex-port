@@ -15,7 +15,10 @@ final class TypeEffectivenessModuleController: DexModuleController {
 
     var layout: DexModuleLayout { .singlePane(content: contentViewController, extendsUnderTitlebar: true) }
 
-    init(database: Result<Database, DatabaseError> = PokeDatabase.shared) {
-        self.contentViewController = TypeEffectivenessViewController(database: database)
+    init(context: DexWindowContext) {
+        self.contentViewController = TypeEffectivenessViewController(
+            database: context.database,
+            settings: context.settings
+        )
     }
 }

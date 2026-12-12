@@ -42,7 +42,7 @@ final class IVCalculatorViewController: NSViewController {
 
     init(
         navigator: DexNavigator,
-        database: Result<Database, DatabaseError> = PokeDatabase.shared,
+        database: Result<Database, DatabaseError>,
         settings: DexSettings? = nil
     ) {
         self.navigator = navigator

@@ -12,6 +12,7 @@ import DexAppKit
 /// and clear times, its monsters, the five gear sets and the rewards.
 final class ArenaQuestDetailViewController: NSViewController {
     private let navigator: Navigator
+    private let database: Result<Database, DatabaseError>
     private let settings: AppSettings
 
     private let stackView = DetailStackView()
@@ -33,9 +34,10 @@ final class ArenaQuestDetailViewController: NSViewController {
     private var loadTask: Task<Void, Never>?
     private var shownRequest: ArenaQuestDetailRequest?
 
-    init(navigator: Navigator, settings: AppSettings = .shared) {
-        self.navigator = navigator
-        self.settings = settings
+    init(context: DexWindowContext) {
+        self.navigator = context.navigator
+        self.database = context.database
+        self.settings = context.settings
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -126,9 +128,10 @@ final class ArenaQuestDetailViewController: NSViewController {
             show(nil)
             return
         }
+        let databaseResult = database
         loadTask = Task { [weak self] in
             do {
-                let database = try Database.game.get()
+                let database = try databaseResult.get()
                 var content: ArenaQuestDetailContent?
                 if let quest = try await ArenaQuest.find(questID, in: database, language: request.language) {
                     content = ArenaQuestDetailContent(

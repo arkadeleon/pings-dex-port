@@ -36,7 +36,7 @@ final class TypeEffectivenessViewController: NSViewController {
     private var languageTask: Task<Void, Never>?
     private var loadTask: Task<Void, Never>?
 
-    init(database: Result<Database, DatabaseError> = PokeDatabase.shared, settings: DexSettings? = nil) {
+    init(database: Result<Database, DatabaseError>, settings: DexSettings? = nil) {
         self.database = database
         self.settings = settings ?? .shared
         self.ruleControl = NSSegmentedControl(

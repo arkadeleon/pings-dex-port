@@ -50,9 +50,9 @@ public protocol DexAppConfiguration: AnyObject {
     /// Called before `NSApplication.shared.run()`, for example to install a custom `NSDocumentController`.
     func setupBeforeLaunch()
     /// Builds the module controller for `moduleID` inside one window.
-    func makeModuleController(for moduleID: DexModuleID, navigator: DexNavigator) -> any DexModuleController
+    func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController
     /// Optional window-level toolbar accessory shared across multiple modules in one window.
-    func makeWindowToolbarAccessory(navigator: DexNavigator) -> WindowToolbarAccessory?
+    func makeWindowToolbarAccessory(context: DexWindowContext) -> WindowToolbarAccessory?
     /// Presents the app's About panel.
     func showAboutPanel()
     /// Extra labeled rows appended to the General settings pane.
@@ -67,7 +67,7 @@ public extension DexAppConfiguration {
     var menuExtensions: DexMenuExtensions { DexMenuExtensions() }
 
     func setupBeforeLaunch() {}
-    func makeWindowToolbarAccessory(navigator: DexNavigator) -> WindowToolbarAccessory? { nil }
+    func makeWindowToolbarAccessory(context: DexWindowContext) -> WindowToolbarAccessory? { nil }
     func showAboutPanel() {
         NSApp.orderFrontStandardAboutPanel(nil)
     }

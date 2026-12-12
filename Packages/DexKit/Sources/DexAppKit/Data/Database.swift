@@ -176,16 +176,6 @@ public actor Database {
 }
 
 extension Database {
-    private nonisolated(unsafe) static var configuredResourceName = "game"
-    private nonisolated(unsafe) static var configuredBundle: Bundle = .main
-
-    /// Configures the bundled SQLite database opened lazily by `Database.game`.
-    /// Call once at startup (handled automatically by `DexAppDelegate.run(configuration:)`).
-    public static func configureGameDatabase(resourceName: String, bundle: Bundle = .main) {
-        configuredResourceName = resourceName
-        configuredBundle = bundle
-    }
-
     /// Opens a bundled SQLite database by resource name.
     public static func open(resourceName: String, bundle: Bundle = .main) -> Result<Database, DatabaseError> {
         Result { () throws(DatabaseError) in
@@ -195,12 +185,6 @@ extension Database {
             return try Database(url: url)
         }
     }
-
-    /// The bundled game database, opened on first use and shared by every window.
-    public static let game: Result<Database, DatabaseError> = open(
-        resourceName: configuredResourceName,
-        bundle: configuredBundle
-    )
 }
 
 /// Owns an SQLite connection and its cached statements, and closes them when released.

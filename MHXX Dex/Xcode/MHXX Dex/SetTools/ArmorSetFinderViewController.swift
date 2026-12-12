@@ -53,7 +53,8 @@ final class ArmorSetFinderState {
 
 final class ArmorSetFinderCriteriaViewController: NSViewController {
     private let state: ArmorSetFinderState
-    private let settings = AppSettings.shared
+    private let database: Result<Database, DatabaseError>
+    private let settings: AppSettings
     private let talismanStore = TalismanStore.shared
     private let exclusionStore = ExclusionStore.shared
 
@@ -107,8 +108,10 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     private let progressBar = NSProgressIndicator()
     private let statusLabel = NSTextField(labelWithString: "")
 
-    init(state: ArmorSetFinderState) {
+    init(state: ArmorSetFinderState, database: Result<Database, DatabaseError>, settings: AppSettings) {
         self.state = state
+        self.database = database
+        self.settings = settings
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -356,7 +359,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         loadTask?.cancel()
         loadTask = Task { [weak self] in
             guard let self else { return }
-            guard case .success(let database) = Database.game else { return }
+            guard case .success(let database) = self.database else { return }
             do {
                 let loaded = try await FinderSkillOption.all(in: database, language: language)
                 guard !Task.isCancelled else { return }
@@ -510,7 +513,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
             if let existingDataset {
                 dataset = existingDataset
             } else {
-                guard case .success(let database) = Database.game else {
+                guard case .success(let database) = self.database else {
                     self.finishSearch(results: [], message: String(localized: "Database unavailable."))
                     return
                 }
@@ -645,7 +648,8 @@ private final class FinderSkillActionCellView: NSTableCellView {
 
 final class ArmorSetFinderResultsViewController: NSViewController {
     private let state: ArmorSetFinderState
-    private let settings = AppSettings.shared
+    private let database: Result<Database, DatabaseError>
+    private let settings: AppSettings
 
     private var armorByID: [Int: Armor] = [:]
     private var skillTreeNamesByID: [Int: String] = [:]
@@ -670,8 +674,10 @@ final class ArmorSetFinderResultsViewController: NSViewController {
     private var catalogTask: Task<Void, Never>?
     private var previewTask: Task<Void, Never>?
 
-    init(state: ArmorSetFinderState) {
+    init(state: ArmorSetFinderState, database: Result<Database, DatabaseError>, settings: AppSettings) {
         self.state = state
+        self.database = database
+        self.settings = settings
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -855,7 +861,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
         catalogTask?.cancel()
         catalogTask = Task { [weak self] in
             guard let self else { return }
-            guard case .success(let database) = Database.game else { return }
+            guard case .success(let database) = self.database else { return }
             do {
                 async let armor = Armor.all(in: database, language: language)
                 async let trees = TalismanSkillTreeOption.all(in: database, language: language)
@@ -944,7 +950,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
         previewTask?.cancel()
         previewTask = Task { [weak self] in
             guard let self else { return }
-            guard case .success(let database) = Database.game else { return }
+            guard case .success(let database) = self.database else { return }
             do {
                 let summary = try await ArmorSetSummary.load(for: set, in: database, language: language)
                 guard !Task.isCancelled else { return }

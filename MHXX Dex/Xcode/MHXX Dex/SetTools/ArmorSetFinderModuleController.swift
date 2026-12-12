@@ -18,8 +18,16 @@ final class ArmorSetFinderModuleController: ModuleController {
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     let listState: ListState? = nil
 
-    init() {
-        listViewController = ArmorSetFinderCriteriaViewController(state: state)
-        detailViewController = ArmorSetFinderResultsViewController(state: state)
+    init(context: DexWindowContext) {
+        listViewController = ArmorSetFinderCriteriaViewController(
+            state: state,
+            database: context.database,
+            settings: context.settings
+        )
+        detailViewController = ArmorSetFinderResultsViewController(
+            state: state,
+            database: context.database,
+            settings: context.settings
+        )
     }
 }

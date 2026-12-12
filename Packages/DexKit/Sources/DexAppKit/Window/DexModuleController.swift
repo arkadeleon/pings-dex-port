@@ -8,6 +8,24 @@
 import AppKit
 import Observation
 
+/// Shared per-window dependencies passed to module controllers and window-level accessories.
+@MainActor
+public struct DexWindowContext {
+    public let navigator: DexNavigator
+    public let database: Result<Database, DatabaseError>
+    public let settings: DexSettings
+
+    public init(
+        navigator: DexNavigator,
+        database: Result<Database, DatabaseError>,
+        settings: DexSettings
+    ) {
+        self.navigator = navigator
+        self.database = database
+        self.settings = settings
+    }
+}
+
 /// How a module arranges its content panes to the right of the sidebar.
 @MainActor
 public enum DexModuleLayout {

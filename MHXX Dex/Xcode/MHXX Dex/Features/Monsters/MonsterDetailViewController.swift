@@ -12,6 +12,7 @@ import DexAppKit
 /// under the part map, its status tolerances and how traps work on it, as in form `w`.
 final class MonsterDetailViewController: NSViewController {
     private let navigator: Navigator
+    private let database: Result<Database, DatabaseError>
     private let settings: AppSettings
 
     private let stackView = DetailStackView()
@@ -37,9 +38,10 @@ final class MonsterDetailViewController: NSViewController {
     /// The monster and language the pane shows, once loaded.
     private var shownRequest: MonsterDetailRequest?
 
-    init(navigator: Navigator, settings: AppSettings = .shared) {
-        self.navigator = navigator
-        self.settings = settings
+    init(context: DexWindowContext) {
+        self.navigator = context.navigator
+        self.database = context.database
+        self.settings = context.settings
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -196,9 +198,10 @@ final class MonsterDetailViewController: NSViewController {
             return
         }
         let sections = sections.map(\.section)
+        let databaseResult = database
         loadTask = Task { [weak self] in
             do {
-                let database = try Database.game.get()
+                let database = try databaseResult.get()
                 let monster = try await Monster.find(monsterID, in: database, language: request.language)
                 var content: MonsterDetailContent?
                 if let monster {

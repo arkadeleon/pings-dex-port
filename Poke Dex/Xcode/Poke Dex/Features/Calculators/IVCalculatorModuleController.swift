@@ -15,7 +15,11 @@ final class IVCalculatorModuleController: DexModuleController {
 
     var layout: DexModuleLayout { .singlePane(content: contentViewController, extendsUnderTitlebar: true) }
 
-    init(navigator: DexNavigator, database: Result<Database, DatabaseError> = PokeDatabase.shared) {
-        self.contentViewController = IVCalculatorViewController(navigator: navigator, database: database)
+    init(context: DexWindowContext) {
+        self.contentViewController = IVCalculatorViewController(
+            navigator: context.navigator,
+            database: context.database,
+            settings: context.settings
+        )
     }
 }

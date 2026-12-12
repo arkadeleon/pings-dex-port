@@ -14,7 +14,7 @@ import DexAppKit
 final class BowgunAmmoModuleController: ModuleController {
     let listState: ListState?
     private let filters = BowgunAmmoFilters()
-    private let navigator: Navigator
+    private let context: DexWindowContext
     private let table = ListTable<BowgunAmmo>(autosaveName: "BowgunAmmoList", columns: BowgunAmmoModuleController.columns, id: \.id)
 
     private(set) lazy var listViewController: NSViewController = EntryListViewController(
@@ -26,14 +26,14 @@ final class BowgunAmmoModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Bowguns"),
             noMatchesTitle: String(localized: "No Matching Bowguns")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
-    private(set) lazy var detailViewController: NSViewController = WeaponDetailViewController(navigator: navigator, module: .bowgunAmmo)
+    private(set) lazy var detailViewController: NSViewController = WeaponDetailViewController(context: context, module: .bowgunAmmo)
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         listState = ListState(filterGroups: filters.groups)
     }
 

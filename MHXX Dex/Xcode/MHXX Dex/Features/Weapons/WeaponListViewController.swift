@@ -18,6 +18,7 @@ final class WeaponListViewController: NSViewController {
     private let navigator: Navigator
     private let state: ListState
     private let filters: WeaponFilters
+    private let database: Result<Database, DatabaseError>
     private let settings: AppSettings
 
     /// The toolbar's class picker: the exe's 14 icon radios.
@@ -40,11 +41,12 @@ final class WeaponListViewController: NSViewController {
     private var loadTask: Task<Void, Never>?
     private var loadError: (any Error)?
 
-    init(navigator: Navigator, state: ListState, filters: WeaponFilters, settings: AppSettings = .shared) {
-        self.navigator = navigator
+    init(context: DexWindowContext, state: ListState, filters: WeaponFilters) {
+        self.navigator = context.navigator
+        self.database = context.database
         self.state = state
         self.filters = filters
-        self.settings = settings
+        self.settings = context.settings
         super.init(nibName: nil, bundle: nil)
         makeClassPicker()
     }
@@ -245,9 +247,10 @@ final class WeaponListViewController: NSViewController {
 
     private func load(_ language: GameLanguage) {
         loadTask?.cancel()
+        let databaseResult = database
         loadTask = Task { [weak self] in
             do {
-                let database = try Database.game.get()
+                let database = try databaseResult.get()
                 let weapons = try await WeaponDetail.all(in: database, language: language)
                 let ammoIndex = try await WeaponFilterOptionNames.loadAmmoIndex(in: database)
                 let optionNames = try await WeaponFilterOptionNames.load(in: database, language: language)

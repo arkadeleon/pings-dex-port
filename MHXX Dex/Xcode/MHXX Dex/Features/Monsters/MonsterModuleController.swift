@@ -12,7 +12,7 @@ import DexAppKit
 final class MonsterModuleController: ModuleController {
     /// Form `w` has a name search and no filters.
     let listState: ListState? = ListState()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `w`'s list of number, icon and name.
     private(set) lazy var listViewController: NSViewController = EntryListViewController(
@@ -31,13 +31,13 @@ final class MonsterModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Monsters"),
             noMatchesTitle: String(localized: "No Matching Monsters")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
-    private(set) lazy var detailViewController: NSViewController = MonsterDetailViewController(navigator: navigator)
+    private(set) lazy var detailViewController: NSViewController = MonsterDetailViewController(context: context)
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
     }
 }

@@ -15,8 +15,12 @@ import UniformTypeIdentifiers
 final class TalismanWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate, NSToolbarItemValidation {
     private let listViewController: TalismanListViewController
 
-    init(store: TalismanStore = .shared) {
-        listViewController = TalismanListViewController(store: store)
+    init(store: TalismanStore? = nil) {
+        listViewController = TalismanListViewController(
+            store: store ?? .shared,
+            database: DexAppDelegate.currentDatabase,
+            settings: DexAppDelegate.shared?.settings ?? .shared
+        )
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 720, height: 440),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -109,7 +113,8 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
     let talismanUndoManager = UndoManager()
 
     private let store: TalismanStore
-    private let settings = AppSettings.shared
+    private let database: Result<Database, DatabaseError>
+    private let settings: AppSettings
     private let table: ListTable<TalismanRow>
     private let emptyState = EmptyStateView(
         title: String(localized: "No Talismans"),
@@ -123,8 +128,10 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
     private var loadTask: Task<Void, Never>?
     private var observationTasks: [Task<Void, Never>] = []
 
-    init(store: TalismanStore) {
+    init(store: TalismanStore, database: Result<Database, DatabaseError>, settings: AppSettings) {
         self.store = store
+        self.database = database
+        self.settings = settings
         let columns: [TableColumnSpec<TalismanRow>] = [
             TableColumnSpec(
                 id: "Rare",
@@ -242,7 +249,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
         loadTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let database = try Database.game.get()
+                let database = try self.database.get()
                 let trees = try await TalismanSkillTreeOption.all(in: database, language: language)
                 guard !Task.isCancelled else { return }
                 self.skillTrees = trees

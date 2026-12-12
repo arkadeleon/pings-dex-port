@@ -12,6 +12,7 @@ import DexAppKit
 /// one rank at a time, filtered by area, gathering type, and item name.
 final class LocationDetailViewController: NSViewController, NSSearchFieldDelegate {
     private let navigator: Navigator
+    private let database: Result<Database, DatabaseError>
     private let settings: AppSettings
 
     private let stackView = DetailStackView()
@@ -40,9 +41,10 @@ final class LocationDetailViewController: NSViewController, NSSearchFieldDelegat
     private var loadTask: Task<Void, Never>?
     private var shownRequest: LocationDetailRequest?
 
-    init(navigator: Navigator, settings: AppSettings = .shared) {
-        self.navigator = navigator
-        self.settings = settings
+    init(context: DexWindowContext) {
+        self.navigator = context.navigator
+        self.database = context.database
+        self.settings = context.settings
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -263,9 +265,10 @@ final class LocationDetailViewController: NSViewController, NSSearchFieldDelegat
             show(nil)
             return
         }
+        let databaseResult = database
         loadTask = Task { [weak self] in
             do {
-                let database = try Database.game.get()
+                let database = try databaseResult.get()
                 var content: LocationDetailContent?
                 if let location = try await Location.find(locationID, in: database, language: request.language) {
                     content = LocationDetailContent(

@@ -12,7 +12,7 @@ import DexAppKit
 final class KinsectModuleController: ModuleController {
     /// Form `y` has only its tree; the list adds a name search.
     let listState: ListState? = ListState()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `y`'s tree: its five roots and their upgrades, all expanded.
     private(set) lazy var listViewController: NSViewController = EntryTreeListViewController(
@@ -35,17 +35,17 @@ final class KinsectModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Kinsects"),
             noMatchesTitle: String(localized: "No Matching Kinsects")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .kinsect, sections: Kinsect.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Kinsect")
+        module: .kinsect, sections: Kinsect.sections, context: context, errorTitle: String(localized: "Can’t Load Kinsect")
     ) { database, language, id throws(DatabaseError) in
         try await Kinsect.detail(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
     }
 }

@@ -13,7 +13,8 @@ import Observation
 /// (matching form `p`, `Form_Dex_Asf_Excl`).
 final class ExclusionSheetViewController: NSViewController {
     private let store = ExclusionStore.shared
-    private let settings = AppSettings.shared
+    private let database = DexAppDelegate.currentDatabase
+    private let settings = DexAppDelegate.shared?.settings ?? .shared
 
     private enum Mode: Int {
         case armor = 0
@@ -183,7 +184,7 @@ final class ExclusionSheetViewController: NSViewController {
         loadTask?.cancel()
         loadTask = Task { [weak self] in
             guard let self else { return }
-            guard case .success(let database) = Database.game else { return }
+            guard case .success(let database) = self.database else { return }
             do {
                 async let armor = Armor.all(in: database, language: language)
                 async let jewels = Decoration.all(in: database, language: language)

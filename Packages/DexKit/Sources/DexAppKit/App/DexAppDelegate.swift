@@ -18,6 +18,7 @@ public final class DexAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemVa
     }
 
     public let configuration: any DexAppConfiguration
+    public let database: Result<Database, DatabaseError>
     public let settings: DexSettings
 
     /// The open main windows. A window controller is released when its window closes.
@@ -30,18 +31,29 @@ public final class DexAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemVa
         additionalTabs: configuration.makeAdditionalSettingsTabs()
     )
 
-    public init(configuration: any DexAppConfiguration, settings: DexSettings? = nil) {
+    public init(
+        configuration: any DexAppConfiguration,
+        database: Result<Database, DatabaseError>? = nil,
+        settings: DexSettings? = nil
+    ) {
         self.configuration = configuration
+        self.database = database ?? Database.open(
+            resourceName: configuration.databaseResourceName,
+            bundle: configuration.databaseBundle
+        )
         self.settings = settings ?? .shared
         super.init()
     }
 
     /// Starts the app without a main nib: the database, menu, and windows are configured in code.
-    public static func run(configuration: any DexAppConfiguration, settings: DexSettings? = nil) -> Never {
-        Database.configureGameDatabase(resourceName: configuration.databaseResourceName, bundle: configuration.databaseBundle)
+    public static func run(
+        configuration: any DexAppConfiguration,
+        database: Result<Database, DatabaseError>? = nil,
+        settings: DexSettings? = nil
+    ) -> Never {
         configuration.setupBeforeLaunch()
         let application = NSApplication.shared
-        let delegate = DexAppDelegate(configuration: configuration, settings: settings ?? .shared)
+        let delegate = DexAppDelegate(configuration: configuration, database: database, settings: settings)
         application.delegate = delegate
         application.run()
         fatalError("NSApplication.run() returned unexpectedly")
@@ -81,7 +93,12 @@ public final class DexAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemVa
         tabbedWith window: NSWindow? = nil
     ) -> DexMainWindowController {
         let resolvedDestination = destination ?? DexDestination(moduleID: configuration.defaultModuleID)
-        let controller = DexMainWindowController(configuration: configuration, destination: resolvedDestination)
+        let controller = DexMainWindowController(
+            configuration: configuration,
+            destination: resolvedDestination,
+            database: database,
+            settings: settings
+        )
         windowControllers.append(controller)
         controller.onClose = { [weak self, unowned controller] in
             self?.windowControllers.removeAll { $0 === controller }
@@ -107,6 +124,8 @@ public final class DexAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemVa
         let controller = DexMainWindowController(
             configuration: configuration,
             destination: DexDestination(moduleID: configuration.defaultModuleID),
+            database: database,
+            settings: settings,
             identifier: identifier
         )
         windowControllers.append(controller)

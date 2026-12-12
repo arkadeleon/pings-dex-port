@@ -17,14 +17,14 @@ final class ItemModuleController: DexModuleController {
 
     private let filters = ItemFilters()
     let listState: ListState?
-    private let navigator: DexNavigator
+    private let context: DexWindowContext
 
     private(set) lazy var listViewController: NSViewController = makeListViewController()
     private(set) lazy var detailViewController: NSViewController = makeDetailViewController()
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
 
-    init(navigator: DexNavigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         self.listState = ListState(
             filterGroups: filters.allGroups,
             rangeFilters: filters.allRangeFilters
@@ -101,9 +101,8 @@ final class ItemModuleController: DexModuleController {
                 loadErrorTitle: String(localized: "Can’t Load Items"),
                 noMatchesTitle: String(localized: "No Matching Items")
             ),
-            navigator: navigator,
-            state: listState!,
-            database: PokeDatabase.shared
+            context: context,
+            state: listState!
         )
     }
 
@@ -124,9 +123,8 @@ final class ItemModuleController: DexModuleController {
         return EntryDetailViewController(
             moduleID: PokeModule.item.moduleID,
             sections: sections,
-            navigator: navigator,
-            errorTitle: String(localized: "Can’t Load Item"),
-            database: PokeDatabase.shared
+            context: context,
+            errorTitle: String(localized: "Can’t Load Item")
         ) { database, language, itemID throws(DatabaseError) in
             guard let item = try await Item.load(id: itemID, in: database, language: language) else {
                 return nil

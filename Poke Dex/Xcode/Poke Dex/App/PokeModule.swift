@@ -128,19 +128,16 @@ extension EntryDetailViewController {
     convenience init(
         module: PokeModule,
         sections: [DetailSectionSpec],
-        navigator: DexNavigator,
+        context: DexWindowContext,
         errorTitle: String,
-        settings: DexSettings? = nil,
         reloadTrigger: (@MainActor () -> String)? = nil,
         load: @escaping Load
     ) {
         self.init(
             moduleID: module.moduleID,
             sections: sections,
-            navigator: navigator,
+            context: context,
             errorTitle: errorTitle,
-            settings: settings ?? .shared,
-            database: PokeDatabase.shared,
             reloadTrigger: reloadTrigger,
             load: load
         )

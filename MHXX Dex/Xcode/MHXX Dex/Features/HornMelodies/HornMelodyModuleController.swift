@@ -12,7 +12,7 @@ import DexAppKit
 final class HornMelodyModuleController: ModuleController {
     let listState: ListState?
     private let filters = HornMelodyFilters()
-    private let navigator: Navigator
+    private let context: DexWindowContext
 
     /// Form `n`'s grid: number, the four notes, the effect with its durations, and the bonus
     /// effect with its durations. Its two sort buttons become header sorts: the notes sort by
@@ -29,18 +29,18 @@ final class HornMelodyModuleController: ModuleController {
             loadErrorTitle: String(localized: "Can’t Load Horn Melodies"),
             noMatchesTitle: String(localized: "No Matching Melodies")
         ),
-        navigator: navigator,
+        context: context,
         state: listState!
     )
     var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
     private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .hornMelody, sections: HornMelody.sections, navigator: navigator, errorTitle: String(localized: "Can’t Load Horn Melody")
+        module: .hornMelody, sections: HornMelody.sections, context: context, errorTitle: String(localized: "Can’t Load Horn Melody")
     ) { database, language, id throws(DatabaseError) in
         try await HornMelody.detail(id, in: database, language: language)
     }
 
-    init(navigator: Navigator) {
-        self.navigator = navigator
+    init(context: DexWindowContext) {
+        self.context = context
         listState = ListState(filterGroups: filters.groups)
     }
 
