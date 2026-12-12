@@ -22,7 +22,7 @@ public final class ModulePlaceholderViewController: NSViewController {
     }
 
     public override func loadView() {
-        view = EmptyStateView(title: moduleTitle, message: String(localized: "Not available yet."))
+        view = EmptyStateView(title: moduleTitle, message: String(localized: "Not available yet.", bundle: .module))
     }
 }
 
@@ -38,6 +38,6 @@ public final class NoSelectionViewController: NSViewController {
     }
 
     public override func loadView() {
-        view = EmptyStateView(title: String(localized: "No Selection"))
+        view = EmptyStateView(title: String(localized: "No Selection", bundle: .module))
     }
 }

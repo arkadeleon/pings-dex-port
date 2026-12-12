@@ -90,7 +90,7 @@ public final class ListState {
         if shownCount == totalCount {
             return totalCount.formatted()
         }
-        return String(localized: "\(shownCount.formatted()) of \(totalCount.formatted())")
+        return String(localized: "\(shownCount.formatted()) of \(totalCount.formatted())", bundle: .module)
     }
 
     /// Whether `text` matches the search, ignoring case and diacritics as Finder does.

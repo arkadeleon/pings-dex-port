@@ -20,7 +20,7 @@ public enum DatabaseError: Error, Equatable {
 
 extension DatabaseError: LocalizedError {
     public var errorDescription: String? {
-        String(localized: "The game data couldn’t be read.")
+        String(localized: "The game data couldn’t be read.", bundle: .module)
     }
 
     public var failureReason: String? {

@@ -58,30 +58,30 @@ public enum DexMainMenu {
 
     private static func appMenu() -> NSMenu {
         let menu = NSMenu(title: appName)
-        menu.addItem(item(String(localized: "About \(appName)"), #selector(DexActions.showAboutPanel(_:))))
+        menu.addItem(item(String(localized: "About \(appName)", bundle: .module), #selector(DexActions.showAboutPanel(_:))))
         menu.addItem(.separator())
-        menu.addItem(item(String(localized: "Settings…"), #selector(DexActions.showSettingsWindow(_:)), ","))
+        menu.addItem(item(String(localized: "Settings…", bundle: .module), #selector(DexActions.showSettingsWindow(_:)), ","))
         menu.addItem(.separator())
 
-        let services = NSMenu(title: String(localized: "Services"))
+        let services = NSMenu(title: String(localized: "Services", bundle: .module))
         let servicesItem = NSMenuItem(title: services.title, action: nil, keyEquivalent: "")
         servicesItem.submenu = services
         NSApp.servicesMenu = services
         menu.addItem(servicesItem)
         menu.addItem(.separator())
 
-        menu.addItem(item(String(localized: "Hide \(appName)"), #selector(NSApplication.hide(_:)), "h"))
-        menu.addItem(item(String(localized: "Hide Others"), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]))
-        menu.addItem(item(String(localized: "Show All"), #selector(NSApplication.unhideAllApplications(_:))))
+        menu.addItem(item(String(localized: "Hide \(appName)", bundle: .module), #selector(NSApplication.hide(_:)), "h"))
+        menu.addItem(item(String(localized: "Hide Others", bundle: .module), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]))
+        menu.addItem(item(String(localized: "Show All", bundle: .module), #selector(NSApplication.unhideAllApplications(_:))))
         menu.addItem(.separator())
-        menu.addItem(item(String(localized: "Quit \(appName)"), #selector(NSApplication.terminate(_:)), "q"))
+        menu.addItem(item(String(localized: "Quit \(appName)", bundle: .module), #selector(NSApplication.terminate(_:)), "q"))
         return menu
     }
 
     private static func fileMenu(extraItems: [NSMenuItem]) -> NSMenu {
-        let menu = NSMenu(title: String(localized: "File"))
-        menu.addItem(item(String(localized: "New Window"), #selector(DexActions.newWindow(_:)), "n"))
-        menu.addItem(item(String(localized: "New Tab"), #selector(NSResponder.newWindowForTab(_:)), "t"))
+        let menu = NSMenu(title: String(localized: "File", bundle: .module))
+        menu.addItem(item(String(localized: "New Window", bundle: .module), #selector(DexActions.newWindow(_:)), "n"))
+        menu.addItem(item(String(localized: "New Tab", bundle: .module), #selector(NSResponder.newWindowForTab(_:)), "t"))
         for extra in extraItems {
             menu.addItem(extra)
         }
@@ -91,29 +91,29 @@ public enum DexMainMenu {
             let hasClose = extraItems.contains { $0.action == #selector(NSWindow.performClose(_:)) }
             if !hasClose {
                 menu.addItem(.separator())
-                menu.addItem(item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"))
+                menu.addItem(item(String(localized: "Close", bundle: .module), #selector(NSWindow.performClose(_:)), "w"))
             }
         } else {
             menu.addItem(.separator())
-            menu.addItem(item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"))
+            menu.addItem(item(String(localized: "Close", bundle: .module), #selector(NSWindow.performClose(_:)), "w"))
         }
         return menu
     }
 
     private static func editMenu() -> NSMenu {
-        let menu = NSMenu(title: String(localized: "Edit"))
-        menu.addItem(item(String(localized: "Undo"), Selector(("undo:")), "z"))
-        menu.addItem(item(String(localized: "Redo"), Selector(("redo:")), "z", [.command, .shift]))
+        let menu = NSMenu(title: String(localized: "Edit", bundle: .module))
+        menu.addItem(item(String(localized: "Undo", bundle: .module), Selector(("undo:")), "z"))
+        menu.addItem(item(String(localized: "Redo", bundle: .module), Selector(("redo:")), "z", [.command, .shift]))
         menu.addItem(.separator())
-        menu.addItem(item(String(localized: "Cut"), #selector(NSText.cut(_:)), "x"))
-        menu.addItem(item(String(localized: "Copy"), #selector(NSText.copy(_:)), "c"))
-        menu.addItem(item(String(localized: "Paste"), #selector(NSText.paste(_:)), "v"))
-        menu.addItem(item(String(localized: "Delete"), #selector(NSText.delete(_:))))
-        menu.addItem(item(String(localized: "Select All"), #selector(NSText.selectAll(_:)), "a"))
+        menu.addItem(item(String(localized: "Cut", bundle: .module), #selector(NSText.cut(_:)), "x"))
+        menu.addItem(item(String(localized: "Copy", bundle: .module), #selector(NSText.copy(_:)), "c"))
+        menu.addItem(item(String(localized: "Paste", bundle: .module), #selector(NSText.paste(_:)), "v"))
+        menu.addItem(item(String(localized: "Delete", bundle: .module), #selector(NSText.delete(_:))))
+        menu.addItem(item(String(localized: "Select All", bundle: .module), #selector(NSText.selectAll(_:)), "a"))
         menu.addItem(.separator())
 
-        let find = NSMenu(title: String(localized: "Find"))
-        find.addItem(item(String(localized: "Find…"), #selector(NSResponder.performTextFinderAction(_:)), "f",
+        let find = NSMenu(title: String(localized: "Find", bundle: .module))
+        find.addItem(item(String(localized: "Find…", bundle: .module), #selector(NSResponder.performTextFinderAction(_:)), "f",
                           tag: NSTextFinder.Action.showFindInterface.rawValue))
         let findItem = NSMenuItem(title: find.title, action: nil, keyEquivalent: "")
         findItem.submenu = find
@@ -122,14 +122,14 @@ public enum DexMainMenu {
     }
 
     private static func viewMenu(extraItems: [NSMenuItem]) -> NSMenu {
-        let menu = NSMenu(title: String(localized: "View"))
-        menu.addItem(item(String(localized: "Show Toolbar"), #selector(NSWindow.toggleToolbarShown(_:)), "t", [.command, .option]))
-        menu.addItem(item(String(localized: "Customize Toolbar…"), #selector(NSWindow.runToolbarCustomizationPalette(_:))))
+        let menu = NSMenu(title: String(localized: "View", bundle: .module))
+        menu.addItem(item(String(localized: "Show Toolbar", bundle: .module), #selector(NSWindow.toggleToolbarShown(_:)), "t", [.command, .option]))
+        menu.addItem(item(String(localized: "Customize Toolbar…", bundle: .module), #selector(NSWindow.runToolbarCustomizationPalette(_:))))
         menu.addItem(.separator())
-        menu.addItem(item(String(localized: "Show Sidebar"), #selector(NSSplitViewController.toggleSidebar(_:)), "s", [.command, .control]))
+        menu.addItem(item(String(localized: "Show Sidebar", bundle: .module), #selector(NSSplitViewController.toggleSidebar(_:)), "s", [.command, .control]))
         menu.addItem(.separator())
 
-        let languages = NSMenu(title: String(localized: "Game Data Language"))
+        let languages = NSMenu(title: String(localized: "Game Data Language", bundle: .module))
         for language in GameLanguage.allCases {
             languages.addItem(item(language.nativeName, #selector(DexActions.selectGameLanguage(_:)), tag: language.rawValue))
         }
@@ -139,27 +139,27 @@ public enum DexMainMenu {
         for extra in extraItems {
             menu.addItem(extra)
         }
-        menu.addItem(item(String(localized: "Filter…"), #selector(DexActions.showFilter(_:))))
+        menu.addItem(item(String(localized: "Filter…", bundle: .module), #selector(DexActions.showFilter(_:))))
         menu.addItem(.separator())
-        menu.addItem(item(String(localized: "Enter Full Screen"), #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]))
+        menu.addItem(item(String(localized: "Enter Full Screen", bundle: .module), #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]))
         return menu
     }
 
     private static func goMenu() -> NSMenu {
-        let menu = NSMenu(title: String(localized: "Go"))
-        menu.addItem(item(String(localized: "Back"), #selector(DexActions.goBack(_:)), "["))
-        menu.addItem(item(String(localized: "Forward"), #selector(DexActions.goForward(_:)), "]"))
+        let menu = NSMenu(title: String(localized: "Go", bundle: .module))
+        menu.addItem(item(String(localized: "Back", bundle: .module), #selector(DexActions.goBack(_:)), "["))
+        menu.addItem(item(String(localized: "Forward", bundle: .module), #selector(DexActions.goForward(_:)), "]"))
         menu.addItem(.separator())
-        menu.addItem(item(String(localized: "Focus Sidebar"), #selector(DexActions.focusSidebar(_:)), "1", [.command, .option]))
-        menu.addItem(item(String(localized: "Focus List"), #selector(DexActions.focusList(_:)), "2", [.command, .option]))
-        menu.addItem(item(String(localized: "Focus Detail"), #selector(DexActions.focusDetail(_:)), "3", [.command, .option]))
+        menu.addItem(item(String(localized: "Focus Sidebar", bundle: .module), #selector(DexActions.focusSidebar(_:)), "1", [.command, .option]))
+        menu.addItem(item(String(localized: "Focus List", bundle: .module), #selector(DexActions.focusList(_:)), "2", [.command, .option]))
+        menu.addItem(item(String(localized: "Focus Detail", bundle: .module), #selector(DexActions.focusDetail(_:)), "3", [.command, .option]))
         return menu
     }
 
     private static func windowMenu(extraItems: [NSMenuItem]) -> NSMenu {
-        let menu = NSMenu(title: String(localized: "Window"))
-        menu.addItem(item(String(localized: "Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"))
-        menu.addItem(item(String(localized: "Zoom"), #selector(NSWindow.performZoom(_:))))
+        let menu = NSMenu(title: String(localized: "Window", bundle: .module))
+        menu.addItem(item(String(localized: "Minimize", bundle: .module), #selector(NSWindow.performMiniaturize(_:)), "m"))
+        menu.addItem(item(String(localized: "Zoom", bundle: .module), #selector(NSWindow.performZoom(_:))))
         menu.addItem(.separator())
         if !extraItems.isEmpty {
             for extra in extraItems {
@@ -167,14 +167,14 @@ public enum DexMainMenu {
             }
             menu.addItem(.separator())
         }
-        menu.addItem(item(String(localized: "Bring All to Front"), #selector(NSApplication.arrangeInFront(_:))))
+        menu.addItem(item(String(localized: "Bring All to Front", bundle: .module), #selector(NSApplication.arrangeInFront(_:))))
         NSApp.windowsMenu = menu
         return menu
     }
 
     /// Holds the menu search field that AppKit adds, plus any app-specific help links.
     private static func helpMenu(extraItems: [NSMenuItem]) -> NSMenu {
-        let menu = NSMenu(title: String(localized: "Help"))
+        let menu = NSMenu(title: String(localized: "Help", bundle: .module))
         for extra in extraItems {
             menu.addItem(extra)
         }

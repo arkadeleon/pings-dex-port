@@ -241,8 +241,8 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
             searchField.stringValue = controller.listState?.searchText ?? ""
             searchField.isEnabled = hasSearch
             searchField.placeholderString = hasSearch
-                ? String(localized: "Search \(moduleTitle)")
-                : String(localized: "Search")
+                ? String(localized: "Search \(moduleTitle)", bundle: .module)
+                : String(localized: "Search", bundle: .module)
         }
         filterItem?.isHidden = !(controller.listState?.hasFilters ?? false)
         if let accessoryItem {
@@ -437,11 +437,11 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
     public func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
         switch itemIdentifier {
         case Self.backItem:
-            return button(itemIdentifier, label: String(localized: "Back"), symbol: "chevron.backward", action: #selector(goBack(_:)), isNavigational: true)
+            return button(itemIdentifier, label: String(localized: "Back", bundle: .module), symbol: "chevron.backward", action: #selector(goBack(_:)), isNavigational: true)
         case Self.forwardItem:
-            return button(itemIdentifier, label: String(localized: "Forward"), symbol: "chevron.forward", action: #selector(goForward(_:)), isNavigational: true)
+            return button(itemIdentifier, label: String(localized: "Forward", bundle: .module), symbol: "chevron.forward", action: #selector(goForward(_:)), isNavigational: true)
         case Self.filterItemIdentifier:
-            let item = button(itemIdentifier, label: String(localized: "Filter", table: "Dex"), symbol: "line.3.horizontal.decrease", action: #selector(showFilter(_:)), isNavigational: false)
+            let item = button(itemIdentifier, label: String(localized: "Filter", bundle: .module), symbol: "line.3.horizontal.decrease", action: #selector(showFilter(_:)), isNavigational: false)
             if flag {
                 item.isHidden = !(currentController?.listState?.hasFilters ?? false)
                 filterItem = item
@@ -449,7 +449,7 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
             return item
         case Self.accessoryItemIdentifier:
             let item = NSToolbarItem(itemIdentifier: itemIdentifier)
-            item.paletteLabel = String(localized: "Module Options")
+            item.paletteLabel = String(localized: "Module Options", bundle: .module)
             showAccessory(flag ? currentController?.toolbarAccessory : nil, in: item)
             if flag {
                 accessoryItem = item
@@ -463,8 +463,8 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
             item.searchField.stringValue = currentController?.listState?.searchText ?? ""
             let moduleTitle = configuration.descriptor(for: navigator.destination.moduleID)?.title ?? navigator.destination.moduleID.rawValue
             item.searchField.placeholderString = hasSearch
-                ? String(localized: "Search \(moduleTitle)")
-                : String(localized: "Search")
+                ? String(localized: "Search \(moduleTitle)", bundle: .module)
+                : String(localized: "Search", bundle: .module)
             if flag {
                 item.isHidden = !hasSearch
                 searchItem = item

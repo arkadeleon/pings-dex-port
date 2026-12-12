@@ -14,7 +14,7 @@ public typealias EquipmentPicturesView = DetailPicturesView
 public extension BadgeView {
     /// "Rare 5", in the game data's own word for rarity.
     nonisolated static func rarity(_ rarity: Int) -> String {
-        "\(String(localized: "Rare", table: "Dex")) \(rarity)"
+        "\(String(localized: "Rare", bundle: .module)) \(rarity)"
     }
 }
 

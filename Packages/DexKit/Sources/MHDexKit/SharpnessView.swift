@@ -97,9 +97,9 @@ public final class SharpnessView: NSView {
 
     public nonisolated static var colorNames: [String] {
         [
-            String(localized: "Red"), String(localized: "Orange"), String(localized: "Yellow"),
-            String(localized: "Green"), String(localized: "Blue"), String(localized: "White"),
-            String(localized: "Purple"),
+            String(localized: "Red", bundle: .module), String(localized: "Orange", bundle: .module), String(localized: "Yellow", bundle: .module),
+            String(localized: "Green", bundle: .module), String(localized: "Blue", bundle: .module), String(localized: "White", bundle: .module),
+            String(localized: "Purple", bundle: .module),
         ]
     }
 
@@ -142,7 +142,7 @@ public final class SharpnessView: NSView {
 
     private func updateAccessibility() {
         let summary = sharpness.map(Self.description(of:))
-        setAccessibilityLabel(summary.map { String(localized: "Sharpness", table: "Dex") + ": " + $0 })
+        setAccessibilityLabel(summary.map { String(localized: "Sharpness", bundle: .module) + ": " + $0 })
         toolTip = summary
     }
 

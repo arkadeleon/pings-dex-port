@@ -16,6 +16,7 @@ let sharedSwiftSettings: [SwiftSetting] = [
 
 let package = Package(
     name: "DexKit",
+    defaultLocalization: "en",
     platforms: [
         .macOS(.v26),
     ],
@@ -26,6 +27,9 @@ let package = Package(
     targets: [
         .target(
             name: "DexAppKit",
+            resources: [
+                .process("Resources"),
+            ],
             swiftSettings: sharedSwiftSettings,
             linkerSettings: [
                 .linkedLibrary("sqlite3"),
@@ -34,6 +38,9 @@ let package = Package(
         .target(
             name: "MHDexKit",
             dependencies: ["DexAppKit"],
+            resources: [
+                .process("Resources"),
+            ],
             swiftSettings: sharedSwiftSettings
         ),
     ],

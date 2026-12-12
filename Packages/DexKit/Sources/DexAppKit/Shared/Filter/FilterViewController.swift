@@ -88,7 +88,7 @@ public final class FilterViewController: NSViewController, NSTextFieldDelegate {
 
             case .popUp:
                 let popUp = NSPopUpButton()
-                popUp.addItem(withTitle: String(localized: "All"))
+                popUp.addItem(withTitle: String(localized: "All", bundle: .module))
                 popUp.lastItem?.tag = Int.min
                 popUp.menu?.addItem(.separator())
                 for option in options {
@@ -108,12 +108,12 @@ public final class FilterViewController: NSViewController, NSTextFieldDelegate {
         for (index, filter) in rangeFilters.enumerated() {
             let title = NSTextField(labelWithString: filter.title + ":")
             let minField = makeRangeField(
-                placeholder: filter.bounds.map { String($0.lowerBound) } ?? String(localized: "Min"),
+                placeholder: filter.bounds.map { String($0.lowerBound) } ?? String(localized: "Min", bundle: .module),
                 tag: index * 2
             )
             let dash = NSTextField(labelWithString: "–")
             let maxField = makeRangeField(
-                placeholder: filter.bounds.map { String($0.upperBound) } ?? String(localized: "Max"),
+                placeholder: filter.bounds.map { String($0.upperBound) } ?? String(localized: "Max", bundle: .module),
                 tag: index * 2 + 1
             )
             let pair = NSStackView(views: [minField, dash, maxField])
@@ -123,7 +123,7 @@ public final class FilterViewController: NSViewController, NSTextFieldDelegate {
             rows.append([title, pair])
         }
 
-        let reset = NSButton(title: String(localized: "Reset", table: "Dex"), target: self, action: #selector(reset(_:)))
+        let reset = NSButton(title: String(localized: "Reset", bundle: .module), target: self, action: #selector(reset(_:)))
         rows.append([NSGridCell.emptyContentView, reset])
 
         let grid = NSGridView(views: rows)

@@ -14,8 +14,8 @@ public func makeRowMenu(opening destination: DexDestination?, copyingFrom tableV
     let menu = NSMenu()
     if let destination {
         for (title, action) in [
-            (String(localized: "Open in New Tab"), #selector(DexActions.openInNewTab(_:))),
-            (String(localized: "Open in New Window"), #selector(DexActions.openInNewWindow(_:))),
+            (String(localized: "Open in New Tab", bundle: .module), #selector(DexActions.openInNewTab(_:))),
+            (String(localized: "Open in New Window", bundle: .module), #selector(DexActions.openInNewWindow(_:))),
         ] {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
             item.representedObject = DestinationBox(destination)
@@ -23,7 +23,7 @@ public func makeRowMenu(opening destination: DexDestination?, copyingFrom tableV
         }
         menu.addItem(.separator())
     }
-    let copy = NSMenuItem(title: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "")
+    let copy = NSMenuItem(title: String(localized: "Copy", bundle: .module), action: #selector(NSText.copy(_:)), keyEquivalent: "")
     copy.target = tableView
     menu.addItem(copy)
     return menu

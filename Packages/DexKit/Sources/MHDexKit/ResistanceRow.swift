@@ -35,11 +35,11 @@ public enum ResistanceShade {
 
     public static var titles: [String] {
         [
-            String(localized: "Fire"),
-            String(localized: "Water"),
-            String(localized: "Thunder"),
-            String(localized: "Ice"),
-            String(localized: "Dragon"),
+            String(localized: "Fire", bundle: .module),
+            String(localized: "Water", bundle: .module),
+            String(localized: "Thunder", bundle: .module),
+            String(localized: "Ice", bundle: .module),
+            String(localized: "Dragon", bundle: .module),
         ]
     }
 }

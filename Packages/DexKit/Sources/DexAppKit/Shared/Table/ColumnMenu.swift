@@ -42,7 +42,7 @@ public final class ColumnMenu: NSObject, NSMenuDelegate {
             if !menu.items.isEmpty {
                 menu.addItem(.separator())
             }
-            let item = NSMenuItem(title: String(localized: "Default Order"), action: #selector(useDefaultOrder(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: String(localized: "Default Order", bundle: .module), action: #selector(useDefaultOrder(_:)), keyEquivalent: "")
             item.target = self
             item.state = tableView.sortDescriptors.isEmpty ? .on : .off
             menu.addItem(item)

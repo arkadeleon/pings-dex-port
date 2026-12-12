@@ -46,6 +46,6 @@ public final class SlotsView: NSStackView {
         for (index, view) in arrangedSubviews.enumerated() {
             (view as? NSImageView)?.image = NSImage(systemSymbolName: index < count ? "circle" : "minus", accessibilityDescription: nil)
         }
-        setAccessibilityLabel(String(localized: "\(count) slots"))
+        setAccessibilityLabel(String(localized: "\(count) slots", bundle: .module))
     }
 }

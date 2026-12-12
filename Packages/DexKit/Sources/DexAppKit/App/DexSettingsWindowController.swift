@@ -25,7 +25,7 @@ public final class DexSettingsWindowController: NSWindowController {
                 additionalRows: additionalGeneralRows
             )
         )
-        general.label = String(localized: "General")
+        general.label = String(localized: "General", bundle: .module)
         general.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
         tabs.addTabViewItem(general)
 
@@ -54,8 +54,8 @@ public final class GeneralSettingsViewController: NSViewController {
     private let additionalRows: [[NSView]]
 
     private let languagePopUp = NSPopUpButton()
-    private let hidesEmptySectionsCheckbox = NSButton(checkboxWithTitle: String(localized: "HideEmptyPanels", table: "Dex"), target: nil, action: nil)
-    private let sortsFilterOptionsCheckbox = NSButton(checkboxWithTitle: String(localized: "SortFilterListsAlphabetically", table: "Dex"), target: nil, action: nil)
+    private let hidesEmptySectionsCheckbox = NSButton(checkboxWithTitle: String(localized: "Hide Empty Panels", bundle: .module), target: nil, action: nil)
+    private let sortsFilterOptionsCheckbox = NSButton(checkboxWithTitle: String(localized: "Sort Filter Lists Alphabetically", bundle: .module), target: nil, action: nil)
 
     public init(
         settings: DexSettings,
@@ -67,7 +67,7 @@ public final class GeneralSettingsViewController: NSViewController {
         self.additionalRows = additionalRows
         super.init(nibName: nil, bundle: nil)
         // The tab view controller shows the selected pane's title as the window title.
-        title = String(localized: "General")
+        title = String(localized: "General", bundle: .module)
     }
 
     @available(*, unavailable)
@@ -83,13 +83,13 @@ public final class GeneralSettingsViewController: NSViewController {
         languagePopUp.target = self
         languagePopUp.action = #selector(selectLanguage(_:))
 
-        let languageNote = NSTextField(wrappingLabelWithString: String(localized: "Used for the names of items, monsters, quests and other game data. The interface follows the system language."))
+        let languageNote = NSTextField(wrappingLabelWithString: String(localized: "Used for the names of in-game data. The interface follows the system language.", bundle: .module))
         languageNote.font = .preferredFont(forTextStyle: .subheadline)
         languageNote.textColor = .secondaryLabelColor
         languageNote.preferredMaxLayoutWidth = 300
 
         var rows: [[NSView]] = [
-            [NSTextField(labelWithString: String(localized: "Game Data Language:")), languagePopUp],
+            [NSTextField(labelWithString: String(localized: "Game Data Language:", bundle: .module)), languagePopUp],
             [NSGridCell.emptyContentView, languageNote],
         ]
 
@@ -99,7 +99,7 @@ public final class GeneralSettingsViewController: NSViewController {
             hidesEmptySectionsCheckbox.action = #selector(toggleHidesEmptySections(_:))
             sortsFilterOptionsCheckbox.target = self
             sortsFilterOptionsCheckbox.action = #selector(toggleSortsFilterOptions(_:))
-            rows.append([NSTextField(labelWithString: String(localized: "Display:")), hidesEmptySectionsCheckbox])
+            rows.append([NSTextField(labelWithString: String(localized: "Display:", bundle: .module)), hidesEmptySectionsCheckbox])
             rows.append([NSGridCell.emptyContentView, sortsFilterOptionsCheckbox])
         }
 

@@ -59,7 +59,7 @@ public final class DexSidebarViewController: NSViewController, NSOutlineViewData
         outlineView.dataSource = self
         outlineView.delegate = self
         outlineView.onFocusList = { [weak self] in self?.onFocusList?() }
-        outlineView.setAccessibilityLabel(String(localized: "Modules"))
+        outlineView.setAccessibilityLabel(String(localized: "Modules", bundle: .module))
 
         let scrollView = SwipeScrollView()
         scrollView.documentView = outlineView

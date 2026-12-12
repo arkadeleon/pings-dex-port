@@ -88,7 +88,7 @@ public final class EntryDetailViewController: NSViewController {
     private let reloadTrigger: (@MainActor () -> String)?
 
     private let stackView = DetailStackView()
-    private let emptyState = EmptyStateView(title: String(localized: "No Selection"))
+    private let emptyState = EmptyStateView(title: String(localized: "No Selection", bundle: .module))
     private let iconView = PixelImageView()
     private let nameField = NSTextField(labelWithString: "")
     private let badges = NSStackView()
@@ -280,7 +280,7 @@ public final class EntryDetailViewController: NSViewController {
         guard let detail else {
             stackView.isHidden = true
             emptyState.isHidden = false
-            emptyState.title = error == nil ? String(localized: "No Selection") : errorTitle
+            emptyState.title = error == nil ? String(localized: "No Selection", bundle: .module) : errorTitle
             emptyState.message = error?.localizedDescription ?? ""
             return
         }

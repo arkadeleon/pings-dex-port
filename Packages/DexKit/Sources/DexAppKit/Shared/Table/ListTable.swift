@@ -429,7 +429,7 @@ public final class TableCellView: NSTableCellView {
                 linkButtonLeading.isActive = false
                 textFieldTrailing.isActive = true
             }
-            linkButton.setAccessibilityLabel(String(localized: "Show \(textField?.stringValue ?? "")"))
+            linkButton.setAccessibilityLabel(String(localized: "Show \(textField?.stringValue ?? "")", bundle: .module))
             updateLinkButton()
         }
     }
