@@ -85,8 +85,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 - **Phase 9: Buddy Gear & Meowcenaries [1–2 d]** ✅ done 2026-12-22
   - `Features/Buddy/PalicoWeapon.swift`, `PalicoArmor.swift`, `BuddyModuleControllers.swift`: 349 Palico/Palamute weapons (`ota_Wpn`/`otd_Wpn` pictures, 430 material rows) & 684 armor pieces (`ota_Amr`/`otd_Amr` pictures, `ResistanceShade.palicoStyle`, 784 material rows), with companion/part and rarity filters.
   - `Features/Meowcenaries/MeowcenariesReward.swift`, `MeowcenariesModuleController.swift`: 1,673 Meowcenaries rewards (`DB_ItmtoPaliTeam`, `PaliTeam_%03d` target icons) with Rank, Target Type, and Location filters plus per-target reward details.
-- **Phase 10: Combinations & Awards [1 d]**
-  - Combinations (`DB_ItmtoCbo` 99) and Awards (`ID_Awd_Name` 100).
+- **Phase 10: Combinations & Awards [1 d]** ✅ done 2026-12-22
+  - `Features/Combinations/Combination.swift`, `CombinationModuleController.swift`: 99 crafting recipes (`DB_ItmtoCbo`, supporting 20 single-item recipes with `ItmB_ID = -1`) with item cross-links for Result, Item A, and Item B.
+  - `Features/Awards/Award.swift`, `AwardModuleController.swift`: 100 Guild Card awards (`ID_Awd_Name` + `ID_Awd_Des`, `Awd_%02d` icons) searchable by name and description.
 
 ### M4: Set Tools
 
@@ -109,6 +110,6 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 | M0 Groundwork | G1 | ✅ Done 2026-12-22 |
 | M1 Foundation | 1 | ✅ Done 2026-12-22 |
 | M2 Core | 2–7 | ✅ Done 2026-12-22 |
-| M3 Secondary | 8–10 | In progress (Phases 8–9 done) |
+| M3 Secondary | 8–10 | ✅ Done 2026-12-22 |
 | M4 Set tools | 11–12 | Not started |
 | M5 Polish | 13 | Not started |

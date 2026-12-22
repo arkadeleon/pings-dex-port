@@ -359,14 +359,16 @@ public final class TableCellView: NSTableCellView {
         NSLayoutConstraint.activate(constraints)
     }
 
-    /// The pixel-art icon, shown at its own size so its pixels scale evenly.
+    /// The pixel-art icon, shown at its own size up to 20 pt so larger icons fit the row height.
     public var icon: NSImage? {
         get { imageView?.image }
         set {
             imageView?.image = newValue
-            let size = newValue?.size ?? NSSize(width: 16, height: 16)
-            iconWidth?.constant = size.width
-            iconHeight?.constant = size.height
+            let raw = newValue?.size ?? NSSize(width: 16, height: 16)
+            let maxSide = max(raw.width, raw.height)
+            let scale = maxSide > 20 ? 20 / maxSide : 1
+            iconWidth?.constant = raw.width * scale
+            iconHeight?.constant = raw.height * scale
         }
     }
 

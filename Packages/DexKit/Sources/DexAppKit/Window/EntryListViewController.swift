@@ -116,8 +116,10 @@ public final class EntryListViewController<Row>: NSViewController {
         table.onSelectionChange = { [navigator, table] row in
             navigator.select(entryID: row.map(table.id))
         }
-        table.tableView.menuForRow = { [unowned self] row in
-            makeRowMenu(opening: DexDestination(moduleID: moduleID, entryID: table.id(table.rows[row])), copyingFrom: table.tableView)
+        if table.tableView.menuForRow == nil {
+            table.tableView.menuForRow = { [unowned self] row in
+                makeRowMenu(opening: DexDestination(moduleID: moduleID, entryID: table.id(table.rows[row])), copyingFrom: table.tableView)
+            }
         }
     }
 
