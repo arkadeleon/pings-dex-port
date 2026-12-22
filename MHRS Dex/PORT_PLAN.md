@@ -1,0 +1,106 @@
+# MHRS Dex Port Plan
+
+Port of the Windows app `MHRS Dex.exe` (v1.3 Build 6, 2023-07-13) to a native **macOS** app in the Xcode project at `Xcode/`. Paths in this plan are relative to this folder (`MHRS Dex/` in the repo).
+
+- **Source:** `Windows/MHRS Dex.exe`, a 32-bit WinForms app obfuscated with Dotfuscator, reading SQLite through System.Data.SQLite.
+- **Target:** `Xcode/MHRS Dex.xcodeproj`, macOS only, minimum **macOS 26 Tahoe**. Swift 6 language mode with `nonisolated` default isolation and upcoming features (`NonisolatedNonsendingByDefault`, `InferIsolatedConformances`, `MemberImportVisibility`), matching `Packages/DexKit` and `MHXX Dex` / `Poke Dex`.
+- **Shared packages:** `Packages/DexKit` (`DexAppKit` + `MHDexKit`).
+- **UI:** AppKit built in code, reusing `DexAppKit` (`DexMainWindowController`, `DexNavigator`, `DexWindowContext`, `EntryListViewController`, `EntryDetailViewController`, `EntryTreeListViewController`, `FilterViewController`, `DexSettingsRow`, state restoration hooks).
+
+---
+
+## 1. Evidence summary (static analysis of `Windows/`)
+
+| Fact | Evidence |
+|---|---|
+| Database is disguised & RC4-encrypted | `System.Data.SQLite.Linq.dll` (5.5 MB). Password across three int32 FieldRVA arrays at offsets `0x6da000/30/60`: `Steal_My_Stuff_Then_Make_$Money$?`. 1024-byte pages, System.Data.SQLite legacy RC4 codec. |
+| Schema | **69 tables**, 9 language columns (`_0`…`_8`: en, zh-CN, zh-TW, ja, ko, de, fr, it, es), **0 empty language columns**. |
+| UI strings | `Windows/Language/Language.*.resources`: **246 keys × 9 languages**. |
+| Game icons | `MHRS_Dex.Resource Image.resources` + launcher `n.resources`: **2,085 images** (18 `Module_*` icons). |
+| Equipment pictures | `System.Data.SQLite.EF6.dll` (6.5 MB, assembly `Image_MHRS_ImgFile`): **1,656 pictures (5.9 MB)** across `WpnImg` (1,001), `AmrImgM` (172), `AmrImgF` (172), `PaliWpnImg` (157), `PaliAmrImg` (154). |
+| Weapon upgrade tree | Hard-coded in MethodDef `0x060001C6` (146,927 bytes) filling `TreeNode[]` indexed by `Wpn_ID`, starting at `IL_002D` after a Dotfuscator switch prologue. |
+| 18 modules (no `winbind.dll`) | `Itm`, `Wpn`, `Amr`, `Mon`, `Qst`, `Skl`, `Loc`, `Dco`, `RampSkl`, `RampDco`, `PaliWpn`, `PaliAmr`, `PaliTeam`, `HHSong`, `Cbo`, `Asb`, `Asf`, `Awd`. |
+
+### 1.1 `DexKit` / `MHDexKit` reuse assessment
+
+| Component | Status | Notes |
+|---|---|---|
+| `DexAppKit` (entire layer) | **100% reused** | Window chrome, sidebar, history, `DexWindowContext` DI, `EntryListViewController`, `EntryDetailViewController`, `EntryTreeListViewController`, `FilterViewController`, `DexSettingsRow`, state restoration, self-contained 9-language localizations. |
+| `Sharpness` / `SharpnessView` | **Reused as-is** | `DB_Wpn.Sharp` uses the identical 14-digit 7-color encoding and `SharpP1` flag (0/1). |
+| `ResistanceShade` / `ResistanceRow` | **Reused as-is** | Same `Stat_01`…`Stat_05` icons and shading ramp. Note: `DB_Amr` orders Ice before Thunder; align in SQL/decoder. |
+| `EquipmentPicturesView` / `BadgeView.rarity(_:)` | **Reused as-is** | Same display strip and localized rarity badge. |
+| `SlotsView` | **Extend in `MHDexKit`** | Old-gen uses slot count `0…3` (`◯◯–`). MHRS uses **tiered slots** (`Slot1..3` each `0…4`) plus weapon **Rampage slots** (`SlotR` `0…3`). Add a tiered `SlotLevelsView` (and `TableCell` helper) in `MHDexKit` while keeping `SlotsView` intact for `MHXX Dex`. |
+
+---
+
+## 2. Phases
+
+Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+ (or `swiftc -swift-version 6` when `xcodebuild` is unavailable in sandbox) and verify queries against `mhrs.sqlite` via throwaway scripts.
+
+### M0: Groundwork
+
+- **G1: Data, strings, images, and weapon tree [1 d]** ✅ done 2026-12-22
+  - `Tools/decrypt_db.py` → `Xcode/MHRS Dex/Resources/mhrs.sqlite` (5.3 MB, `integrity_check: ok`).
+  - `Tools/dump_schema.py` → `Tools/schema.md` (69 tables, 0 empty language columns).
+  - `Tools/extract_strings.py` → `Xcode/MHRS Dex/Resources/Dex.xcstrings` (246 keys × 9 languages).
+  - `Tools/extract_images.py` → `GameImages.xcassets` (2,085 icons) and `EquipmentImages.xcassets` (1,656 pictures, 5.9 MB).
+  - `Tools/extract_weapon_tree.py` → `Xcode/MHRS Dex/Resources/WeaponTree.json` (3,007 nodes, 3,567 links, 361 roots).
+  - **Verification:** `DB_Wpn.Child` count mismatches: **0** across all 3,925 weapons; cross-type links: **0**; note 3 duplicate parent links in the original tree to handle in Phase 4.
+  - **Done when:** ✅ all resources extracted and `WeaponTree.json` matches `DB_Wpn.Child` with 0 mismatches.
+
+### M1: Foundation & `MHDexKit` Extension
+
+- **Phase 1: Extend `MHDexKit` with tiered slots & scaffold `MHRS Dex.xcodeproj` [1 d]**
+  - Add `SlotLevelsView` (tiered slots 1–4 and optional Rampage slot 1–3) to `MHDexKit` with `TableCell` / `DetailStatView` helpers.
+  - Create `Xcode/MHRS Dex.xcodeproj` (Swift 6, `nonisolated`, macOS 26 minimum, linking `Packages/DexKit`).
+  - Create `AppDelegate`, `MainMenu`, `MHRSModule` (18 modules), `MHRSSettings`, `SettingsWindowController`, `AboutPanel`, and placeholder module controllers.
+  - **Done when:** builds cleanly with 0 errors/warnings and launches with sidebar, navigation, settings, and state restoration.
+
+### M2: Core Modules
+
+- **Phase 2: Items (list & detail) [1–2 d]**
+  - `DB_Itm` (3,000 rows), rarity/type filters, and cross-link detail sections (combinations, gathering, drops, quests, weapons, armor, decorations, Rampage, buddies, Meowcenaries).
+- **Phase 3: Monsters (hitzones & drops) [1–2 d]**
+  - `ID_Mon_Name` (113 monsters), `DB_Mon_Weak` hitzones (reusing element shading), and ranked `DB_ItmtoMon` drops.
+- **Phase 4: Weapons (tree, list, filters, detail) [2 d]**
+  - 14 weapon classes (3,925 weapons), `WeaponTree.json` outline, class filters, `SharpnessView`, tiered + Rampage slots, ammo/melody/phial/shell details, Rampage skills, and `WpnImg` pictures.
+- **Phase 5: Armor (list, filters, detail) [1–2 d]**
+  - `DB_Amr` (1,331 pieces), `ResistanceRow`, `SlotLevelsView`, skills, materials, same-series sets, and `AmrImgM`/`AmrImgF` pictures.
+- **Phase 6: Skills, Decorations & Rampage [1–2 d]**
+  - Level-based skills (`DB_SklTree` 147 trees, `DB_Skl` 458 levels), decorations (`DB_Dco` 261), Rampage Skills (`DB_RampSkl` 295), and Rampage Decorations (`DB_RampDco` 35).
+- **Phase 7: Quests (list, filters, detail) [1–2 d]**
+  - `DB_Qst` (656 quests), class/rank/type/location/monster filters, monster slots (`Mon1..11_ID`), and rewards.
+
+### M3: Secondary Modules
+
+- **Phase 8: Locations & Horn Melodies [1 d]**
+  - Locations (`ID_Loc_Name` 13) with ranked gathering (`DB_ItmtoLoc`); Hunting Horn melodies (`DB_HHSong` 28) with playable horns.
+- **Phase 9: Buddy Gear & Meowcenaries [1–2 d]**
+  - Palico/Palamute weapons (`DB_PaliWpn` 349) & armor (`DB_PaliAmr` 684) with pictures; Meowcenaries (`DB_ItmtoPaliTeam` 1,673).
+- **Phase 10: Combinations & Awards [1 d]**
+  - Combinations (`DB_ItmtoCbo` 99) and Awards (`ID_Awd_Name` 100).
+
+### M4: Set Tools
+
+- **Phase 11: Armor Set Builder (`Asb`) [2 d]**
+  - Pure-Swift level-based skill calculator, weapon/armor/talisman/decoration slots (including Rampage decoration), materials & resistance totals, `.mhrsset` `NSDocument` with undo/autosave.
+- **Phase 12: Armor Set Finder (`Asf`) [2 d]**
+  - Pure-Swift branch-and-bound solver for Rise/Sunbreak tiered slots (1–4) and level-based skills, talisman & exclusion stores, state restoration hook wired from day one.
+
+### M5: Polish
+
+- **Phase 13: Accessibility, 9-language localization & App Icon [1 d]**
+  - Translate `Localizable.xcstrings`, verify VoiceOver labels and tooltips, add macOS App Icon, full Swift 6 audit.
+
+---
+
+## 3. Milestones
+
+| Milestone | Phases | Status |
+|---|---|---|
+| M0 Groundwork | G1 | ✅ Done 2026-12-22 |
+| M1 Foundation | 1 | Not started |
+| M2 Core | 2–7 | Not started |
+| M3 Secondary | 8–10 | Not started |
+| M4 Set tools | 11–12 | Not started |
+| M5 Polish | 13 | Not started |
