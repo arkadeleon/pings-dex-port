@@ -83,6 +83,12 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
             return LocationModuleController(context: context)
         case .hornMelody:
             return HornMelodyModuleController(context: context)
+        case .palicoWeapon:
+            return PalicoWeaponModuleController(context: context)
+        case .palicoArmor:
+            return PalicoArmorModuleController(context: context)
+        case .meowcenaries:
+            return MeowcenariesModuleController(context: context)
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)
