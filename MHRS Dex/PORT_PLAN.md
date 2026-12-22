@@ -64,8 +64,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 - **Phase 3: Monsters (hitzones & drops) [1–2 d]** ✅ done 2026-12-22
   - `Features/Monsters/Monster.swift`, `MonsterDetail.swift`, `MonsterDetailViewController.swift`, `MonsterModuleController.swift`.
   - Lists 112 monsters (`ID_Mon_Name.Mon_ID >= 1`, 0 missing `Mon_S_%03d`/`Mon_B_%03d` icons), ranked `DB_ItmtoMon` drops (5,335 rows across Low/High/Master with `NSSegmentedControl`), `DB_Mon_Weak` hitzones (885 rows with element shading & ≥ 45 physical bold), and `DB_Qst` quest appearances (3,146 links across `Mon1..11_ID`).
-- **Phase 4: Weapons (tree, list, filters, detail) [2 d]**
-  - 14 weapon classes (3,925 weapons), `WeaponTree.json` outline, class filters, `SharpnessView`, tiered + Rampage slots, ammo/melody/phial/shell details, Rampage skills, and `WpnImg` pictures.
+- **Phase 4: Weapons (tree, list, filters, detail) [2 d]** ✅ done 2026-12-22
+  - `Features/Weapons/Weapon.swift`, `WeaponDetail.swift`, `WeaponFilters.swift`, `WeaponListViewController.swift`, `WeaponDetailViewController.swift`, `WeaponModuleController.swift`.
+  - All 14 weapon classes (3,925 weapons, 0 dropped, 3,925/3,925 `WpnImg` pictures matched), `WeaponTree.json` outline (3,007 parents, 3,564 deduplicated links), class-specific columns & filters (Sp.Atk, Rarity, Tiered & Rampage slots, Fully Upgraded, Melody, Shell Type, Phial, Bowgun Ammo + Rapid Fire, Bow Arc Shot), `SlotLevelsView`, `SharpnessView` (80-unit gauge + Handicraft `+0…+5`), Rampage skills, Hunting Horn melodies, bowgun ammo (`WpnAmmo_1..4`), bow coatings, and state restoration for selected weapon class.
 - **Phase 5: Armor (list, filters, detail) [1–2 d]**
   - `DB_Amr` (1,331 pieces), `ResistanceRow`, `SlotLevelsView`, skills, materials, same-series sets, and `AmrImgM`/`AmrImgF` pictures.
 - **Phase 6: Skills, Decorations & Rampage [1–2 d]**
@@ -102,7 +103,7 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 |---|---|---|
 | M0 Groundwork | G1 | ✅ Done 2026-12-22 |
 | M1 Foundation | 1 | ✅ Done 2026-12-22 |
-| M2 Core | 2–7 | In progress (Phases 2–3 done) |
+| M2 Core | 2–7 | In progress (Phases 2–4 done) |
 | M3 Secondary | 8–10 | Not started |
 | M4 Set tools | 11–12 | Not started |
 | M5 Polish | 13 | Not started |
