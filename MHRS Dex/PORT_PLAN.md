@@ -58,8 +58,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 
 ### M2: Core Modules
 
-- **Phase 2: Items (list & detail) [1–2 d]**
-  - `DB_Itm` (3,000 rows), rarity/type filters, and cross-link detail sections (combinations, gathering, drops, quests, weapons, armor, decorations, Rampage, buddies, Meowcenaries).
+- **Phase 2: Items (list & detail) [1–2 d]** ✅ done 2026-12-22
+  - `Features/Items/Item.swift`, `ItemDetail.swift`, `ItemModuleController.swift` (reusing `EntryListViewController` + `EntryDetailViewController` directly).
+  - Lists 1,589 valid items (`DB_Itm.Valid = 1`, 0 missing `Itm_%03d_%02d` icons), Type (1–6) & Rarity (1–10) filters, and all 13 cross-link detail sections (combinations, gathering, monster drops, quest rewards, Meowcenaries, used in combinations, weapons, armor, decorations, Rampage skills, Rampage decorations, buddy weapons, buddy armor) — 100% row coverage verified against `mhrs.sqlite`.
 - **Phase 3: Monsters (hitzones & drops) [1–2 d]**
   - `ID_Mon_Name` (113 monsters), `DB_Mon_Weak` hitzones (reusing element shading), and ranked `DB_ItmtoMon` drops.
 - **Phase 4: Weapons (tree, list, filters, detail) [2 d]**
@@ -100,7 +101,7 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 |---|---|---|
 | M0 Groundwork | G1 | ✅ Done 2026-12-22 |
 | M1 Foundation | 1 | ✅ Done 2026-12-22 |
-| M2 Core | 2–7 | Not started |
+| M2 Core | 2–7 | In progress (Phase 2 done) |
 | M3 Secondary | 8–10 | Not started |
 | M4 Set tools | 11–12 | Not started |
 | M5 Polish | 13 | Not started |
