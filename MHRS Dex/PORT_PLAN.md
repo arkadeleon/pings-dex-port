@@ -79,8 +79,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 
 ### M3: Secondary Modules
 
-- **Phase 8: Locations & Horn Melodies [1 d]**
-  - Locations (`ID_Loc_Name` 13) with ranked gathering (`DB_ItmtoLoc`); Hunting Horn melodies (`DB_HHSong` 28) with playable horns.
+- **Phase 8: Locations & Horn Melodies [1 d]** ✅ done 2026-12-22
+  - `Features/Locations/Location.swift`, `LocationDetailViewController.swift`, `LocationModuleController.swift`: 13 locations with primary & sub-level 200×200 maps (`Loc_%02d_1`/`_2`), ranked Low/High/Master gathering (`DB_ItmtoLoc`, 1,279 rows) with inline `⌥⌘F` & link-navigation item filtering, and location quests.
+  - `Features/HornMelodies/HornMelody.swift`, `HornMelodyModuleController.swift`: 28 Hunting Horn melodies (`DB_HHSong`) with duration, descriptions, and 837 playable Hunting Horn cross-links (`DB_WpntoHHSong`).
 - **Phase 9: Buddy Gear & Meowcenaries [1–2 d]**
   - Palico/Palamute weapons (`DB_PaliWpn` 349) & armor (`DB_PaliAmr` 684) with pictures; Meowcenaries (`DB_ItmtoPaliTeam` 1,673).
 - **Phase 10: Combinations & Awards [1 d]**
@@ -107,6 +108,6 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 | M0 Groundwork | G1 | ✅ Done 2026-12-22 |
 | M1 Foundation | 1 | ✅ Done 2026-12-22 |
 | M2 Core | 2–7 | ✅ Done 2026-12-22 |
-| M3 Secondary | 8–10 | Not started |
+| M3 Secondary | 8–10 | In progress (Phase 8 done) |
 | M4 Set tools | 11–12 | Not started |
 | M5 Polish | 13 | Not started |
