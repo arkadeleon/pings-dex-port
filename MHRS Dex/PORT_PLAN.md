@@ -67,8 +67,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 - **Phase 4: Weapons (tree, list, filters, detail) [2 d]** ✅ done 2026-12-22
   - `Features/Weapons/Weapon.swift`, `WeaponDetail.swift`, `WeaponFilters.swift`, `WeaponListViewController.swift`, `WeaponDetailViewController.swift`, `WeaponModuleController.swift`.
   - All 14 weapon classes (3,925 weapons, 0 dropped, 3,925/3,925 `WpnImg` pictures matched), `WeaponTree.json` outline (3,007 parents, 3,564 deduplicated links), class-specific columns & filters (Sp.Atk, Rarity, Tiered & Rampage slots, Fully Upgraded, Melody, Shell Type, Phial, Bowgun Ammo + Rapid Fire, Bow Arc Shot), `SlotLevelsView`, `SharpnessView` (80-unit gauge + Handicraft `+0…+5`), Rampage skills, Hunting Horn melodies, bowgun ammo (`WpnAmmo_1..4`), bow coatings, and state restoration for selected weapon class.
-- **Phase 5: Armor (list, filters, detail) [1–2 d]**
-  - `DB_Amr` (1,331 pieces), `ResistanceRow`, `SlotLevelsView`, skills, materials, same-series sets, and `AmrImgM`/`AmrImgF` pictures.
+- **Phase 5: Armor (list, filters, detail) [1–2 d]** ✅ done 2026-12-22
+  - `Features/Armor/Armor.swift`, `ArmorFilters.swift`, `ArmorDetailViewController.swift`, `ArmorModuleController.swift` (reusing `EntryListViewController`).
+  - Lists 1,331 valid pieces (`DB_Amr.Valid = 1`, 0 dropped, 1,331/1,331 `AmrImg_%03d_M`/`F` pictures & `Amr_%02d%02d` icons matched), Part/Rank/Gender (`MorF` 1/2/3)/Rarity/Tiered Slot/Skill A & B filters, `ResistanceShade` (aligning Ice/Thunder order), `SlotLevelsView`, skills (`SklTree_%02d`), materials, and `Series`-grouped sets (292 sets) with summed defense & resistance totals.
 - **Phase 6: Skills, Decorations & Rampage [1–2 d]**
   - Level-based skills (`DB_SklTree` 147 trees, `DB_Skl` 458 levels), decorations (`DB_Dco` 261), Rampage Skills (`DB_RampSkl` 295), and Rampage Decorations (`DB_RampDco` 35).
 - **Phase 7: Quests (list, filters, detail) [1–2 d]**
@@ -103,7 +104,7 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 |---|---|---|
 | M0 Groundwork | G1 | ✅ Done 2026-12-22 |
 | M1 Foundation | 1 | ✅ Done 2026-12-22 |
-| M2 Core | 2–7 | In progress (Phases 2–4 done) |
+| M2 Core | 2–7 | In progress (Phases 2–5 done) |
 | M3 Secondary | 8–10 | Not started |
 | M4 Set tools | 11–12 | Not started |
 | M5 Polish | 13 | Not started |

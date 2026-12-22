@@ -65,6 +65,8 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
             return MonsterModuleController(context: context)
         case .weapon:
             return WeaponModuleController(context: context)
+        case .armor:
+            return ArmorModuleController(context: context)
         case .item:
             return ItemModuleController(context: context)
         default:

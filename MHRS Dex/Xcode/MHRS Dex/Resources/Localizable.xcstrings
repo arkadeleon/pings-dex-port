@@ -1,4156 +1,4841 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "A Mac port of Ping’s Dex for MHRS": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Mac-Portierung von Ping’s Dex für MHRS"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A Mac port of Ping’s Dex for MHRS" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Mac-Portierung von Ping’s Dex für MHRS"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una adaptación para Mac de Ping’s Dex para MHRS"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una adaptación para Mac de Ping’s Dex para MHRS"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un portage Mac de Ping’s Dex pour MHRS"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un portage Mac de Ping’s Dex pour MHRS"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un porting per Mac di Ping’s Dex per MHRS"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un porting per Mac di Ping’s Dex per MHRS"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ping’s MHRS Dex の Mac 移植版"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ping’s MHRS Dex の Mac 移植版"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ping’s MHRS Dex Mac 이식판"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ping’s MHRS Dex Mac 이식판"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ping’s MHRS Dex 的 Mac 移植版"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ping’s MHRS Dex 的 Mac 移植版"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ping’s MHRS Dex 的 Mac 移植版"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ping’s MHRS Dex 的 Mac 移植版"
           }
         }
       }
     },
-    "Ammo": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Munition"
+    "Ammo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Munition"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Munición"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Munición"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Munitions"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Munitions"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Munizioni"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Munizioni"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "弾薬"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弾薬"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "탄환"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탄환"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "弹药"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弹药"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "彈藥"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "彈藥"
           }
         }
       }
     },
-    "Blast": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Explosion"
+    "Arms" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arme"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nitro"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brazos"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Explosion"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bras"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scoppio"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braccia"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "爆破"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腕"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폭파"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팔"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "爆破"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腕部"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "爆破"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腕部"
           }
         }
       }
     },
-    "Bow": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bogen"
+    "Blast" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explosion"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arco"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nitro"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arc"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explosion"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arco"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scoppio"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "弓"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "爆破"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "활"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폭파"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "弓"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "爆破"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "弓"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "爆破"
           }
         }
       }
     },
-    "Buddy": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Begleiter"
+    "Bow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bogen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camaradas"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arco"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pilpoils"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arc"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compagni"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arco"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オトモ"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弓"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동반자"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "활"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "随从"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弓"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隨從"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弓"
           }
         }
       }
     },
-    "Can’t Load Item": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objekt konnte nicht geladen werden"
+    "Buddy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begleiter"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo cargar el objeto"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camaradas"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de charger l’objet"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilpoils"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile caricare l’oggetto"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compagni"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アイテムを読み込めません"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オトモ"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아이템을 불러올 수 없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동반자"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法加载道具"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随从"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無法載入道具"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨從"
           }
         }
       }
     },
-    "Can’t Load Items": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objekte konnten nicht geladen werden"
+    "Can’t Load Armor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rüstung konnte nicht geladen werden"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudieron cargar los objetos"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar la armadura"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de charger les objets"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger l’armure"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile caricare gli oggetti"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare l’armatura"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アイテムを読み込めません"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "防具を読み込めません"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아이템을 불러올 수 없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방어구를 불러올 수 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法加载道具列表"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载防具"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無法載入道具列表"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入防具"
           }
         }
       }
     },
-    "Can’t Load Monster": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monster konnte nicht geladen werden"
+    "Can’t Load Item" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objekt konnte nicht geladen werden"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo cargar el monstruo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar el objeto"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de charger le monstre"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger l’objet"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile caricare il mostro"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare l’oggetto"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "モンスターを読み込めません"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイテムを読み込めません"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "몬스터를 불러올 수 없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이템을 불러올 수 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法加载怪物"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载道具"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無法載入魔物"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入道具"
           }
         }
       }
     },
-    "Can’t Load Monsters": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monster konnten nicht geladen werden"
+    "Can’t Load Items" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objekte konnten nicht geladen werden"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudieron cargar los monstruos"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los objetos"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de charger les monstres"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger les objets"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile caricare i mostri"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare gli oggetti"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "モンスターを読み込めません"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイテムを読み込めません"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "몬스터를 불러올 수 없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이템을 불러올 수 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法加载怪物列表"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载道具列表"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無法載入魔物列表"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入道具列表"
           }
         }
       }
     },
-    "Can’t Load Weapon": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waffe konnte nicht geladen werden"
+    "Can’t Load Monster" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monster konnte nicht geladen werden"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo cargar el arma"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar el monstruo"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de charger l’arme"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger le monstre"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile caricare l’arma"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare il mostro"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "武器を読み込めません"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モンスターを読み込めません"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "무기를 불러올 수 없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "몬스터를 불러올 수 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法加载武器"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载怪物"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無法載入武器"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入魔物"
           }
         }
       }
     },
-    "Can’t Load Weapons": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waffen konnten nicht geladen werden"
+    "Can’t Load Monsters" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monster konnten nicht geladen werden"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudieron cargar las armas"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los monstruos"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de charger les armes"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger les monstres"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile caricare le armi"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare i mostri"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "武器を読み込めません"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モンスターを読み込めません"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "무기를 불러올 수 없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "몬스터를 불러올 수 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法加载武器列表"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载怪物列表"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無法載入武器列表"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入魔物列表"
           }
         }
       }
     },
-    "Carry": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tragbar"
+    "Can’t Load Weapon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waffe konnte nicht geladen werden"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Máx. bolsa"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar el arma"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Max sac"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger l’arme"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Max borsa"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare l’arma"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最大所持数"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "武器を読み込めません"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "최대 소지"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무기를 불러올 수 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "携带上限"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载武器"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "攜帶上限"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入武器"
           }
         }
       }
     },
-    "Charge Blade": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Energieklinge"
+    "Can’t Load Weapons" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waffen konnten nicht geladen werden"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hacha cargada"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar las armas"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volto-hache"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger les armes"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lama caricata"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare le armi"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "チャージアックス"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "武器を読み込めません"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "차지액스"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무기를 불러올 수 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "充能斧"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载武器列表"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "充能斧"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入武器列表"
           }
         }
       }
     },
-    "Coatings & Special": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beschichtungen & Spezial"
+    "Carry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tragbar"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revestimientos y especiales"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máx. bolsa"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enduits et spéciaux"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max sac"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rivestimenti e speciali"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max borsa"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ビン・特殊"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大所持数"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "병·특수"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최대 소지"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "瓶与特殊"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "携带上限"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "瓶與特殊"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "攜帶上限"
           }
         }
       }
     },
-    "Combination": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kombination"
+    "Charge Blade" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energieklinge"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Combinación"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacha cargada"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Combinaison"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volto-hache"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Combinazione"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lama caricata"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "調合"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャージアックス"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "조합"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차지액스"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "调和"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充能斧"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "調合"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充能斧"
           }
         }
       }
     },
-    "Condition": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zustand"
+    "Chest" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brust"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estado"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pecho"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "État"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torse"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condizione"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torso"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "状態"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "胴"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "상태"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "몸통"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "状态"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "身体"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "狀態"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "身體"
           }
         }
       }
     },
-    "Consumables": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbrauchsgegenstände"
+    "Coatings & Special" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschichtungen & Spezial"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consumibles"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revestimientos y especiales"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consommables"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enduits et spéciaux"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consumabili"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rivestimenti e speciali"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "消費アイテム"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビン・特殊"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소비 아이템"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "병·특수"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "消耗品"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瓶与特殊"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "消耗品"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瓶與特殊"
           }
         }
       }
     },
-    "Crafting": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Herstellung"
+    "Combination" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kombination"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fabricación"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinación"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fabrication"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinaison"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creazione"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinazione"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "調合素材"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調合"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "조합 소재"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조합"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "调和素材"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调和"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "調合素材"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調合"
           }
         }
       }
     },
-    "Cut": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hieb"
+    "Condition" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustand"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Corte"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lame"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "État"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taglio"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condizione"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切断"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状態"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "절단"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상태"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切断"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状态"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切斷"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "狀態"
           }
         }
       }
     },
-    "Description": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beschreibung"
+    "Consumables" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbrauchsgegenstände"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Description"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumibles"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descripción"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consommables"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Description"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumabili"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descrizione"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消費アイテム"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "説明"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소비 아이템"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설명"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消耗品"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "说明"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消耗品"
           }
+        }
+      }
+    },
+    "Crafting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herstellung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fabricación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fabrication"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調合素材"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조합 소재"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调和素材"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調合素材"
+          }
+        }
+      }
+    },
+    "Cut" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hieb"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lame"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taglio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切断"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "절단"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切断"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切斷"
+          }
+        }
+      }
+    },
+    "Description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschreibung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descripción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descrizione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "説明"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설명"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说明"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "說明"
+          }
+        }
+      }
+    },
+    "Dragon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dragon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drago"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "龍"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "용"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "龙"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "龍"
+          }
+        }
+      }
+    },
+    "Dual Blades" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppelklingen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espadas dobles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lames doubles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppie lame"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "双剣"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쌍검"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "双剑"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雙劍"
+          }
+        }
+      }
+    },
+    "Duration" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "効果時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지속 시간"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持续时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持續時間"
+          }
+        }
+      }
+    },
+    "Equipment" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausrüstung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equipo"
+          }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "說明"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Équipement"
           }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equipaggiamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "装備"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "装备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裝備"
+          }
         }
       }
     },
-    "Dragon": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drache"
+    "Female" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiblich"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Draco"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mujer"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dragon"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Femme"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drago"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Femmina"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "龍"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "女性"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "용"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여성"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "龙"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "女性"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "龍"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "女性"
           }
         }
       }
     },
-    "Dual Blades": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doppelklingen"
+    "Fire" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feuer"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espadas dobles"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lames doubles"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feu"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doppie lame"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuoco"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "双剣"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "火"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "쌍검"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "双剑"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "火"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "雙劍"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "火"
           }
         }
       }
     },
-    "Duration": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dauer"
+    "Gathering" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammeln"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recogida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collecte"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Duration"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccolta"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Duración"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "採取"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Durée"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채집"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Durata"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "采集"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "効果時間"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "採集"
           }
+        }
+      }
+    },
+    "Great Sword" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großschwert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gran espada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grande épée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spadone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大剣"
+          }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "지속 시간"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대검"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "持续时间"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大剑"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "持續時間"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大劍"
           }
         }
       }
     },
-    "Equipment": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausrüstung"
+    "Gunlance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewehrlanze"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Equipo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanza pistola"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Équipement"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancecanon"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Equipaggiamento"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancia-fucile"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "装備"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ガンランス"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "장비"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건랜스"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "装备"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "铳枪"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "裝備"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "銃槍"
           }
         }
       }
     },
-    "Fire": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Feuer"
+    "Hammer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hammer"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuego"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Martillo"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Feu"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marteau"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuoco"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Martello"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "火"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハンマー"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "불"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해머"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "火"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大锤"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "火"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大錘"
           }
         }
       }
     },
-    "Gathering": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sammeln"
+    "Handicraft" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handwerk"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recogida"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artesano"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collecte"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artisanat"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Raccolta"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artigiano"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "採取"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匠"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "채집"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장인"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "采集"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匠"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "採集"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匠"
           }
         }
       }
     },
-    "Great Sword": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Großschwert"
+    "Head" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopf"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gran espada"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabeza"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grande épée"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tête"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spadone"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testa"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大剣"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頭"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "대검"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "머리"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大剑"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "头部"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大劍"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頭部"
           }
         }
       }
     },
-    "Gunlance": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gewehrlanze"
+    "Heavy Bowgun" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schweres Bogengewehr"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lanza pistola"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ballesta pesada"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lancecanon"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fusarbalète lourd"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lancia-fucile"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balestra pesante"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ガンランス"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘビィボウガン"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "건랜스"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "헤비보우건"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "铳枪"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重弩炮"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "銃槍"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重弩槍"
           }
         }
       }
     },
-    "Hammer": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hammer"
+    "Hunting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jagd"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Martillo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cacería"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marteau"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chasse"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Martello"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caccia"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ハンマー"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "狩猟"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "해머"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수렵"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大锤"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "狩猎"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大錘"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "狩獵"
           }
         }
       }
     },
-    "Handicraft": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handwerk"
+    "Hunting Horn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jagdhorn"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Artesano"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cornamusa"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Artisanat"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corne de chasse"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Artigiano"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corno da caccia"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "匠"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "狩猟笛"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "장인"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수렵피리"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "匠"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "狩猎笛"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "匠"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "狩獵笛"
           }
         }
       }
     },
-    "Heavy Bowgun": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schweres Bogengewehr"
+    "Ice" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eis"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ballesta pesada"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hielo"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fusarbalète lourd"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glace"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Balestra pesante"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghiaccio"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ヘビィボウガン"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "氷"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "헤비보우건"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "얼음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重弩炮"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冰"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重弩槍"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冰"
           }
         }
       }
     },
-    "Hunting": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jagd"
+    "Impact" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlag"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cacería"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impacto"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chasse"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impact"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Caccia"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impatto"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "狩猟"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打撃"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "수렵"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "타격"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "狩猎"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打击"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "狩獵"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打擊"
           }
         }
       }
     },
-    "Hunting Horn": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jagdhorn"
+    "Insect Glaive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insektenglefe"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cornamusa"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glaive insecto"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Corne de chasse"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insectoglaive"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Corno da caccia"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falcione insetto"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "狩猟笛"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操虫棍"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "수렵피리"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조충곤"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "狩猎笛"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操虫棍"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "狩獵笛"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操蟲棍"
           }
         }
       }
     },
-    "Ice": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eis"
+    "Items" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objekte"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hielo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetos"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glace"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objets"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ghiaccio"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggetti"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "氷"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイテム"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "얼음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이템"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "冰"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "道具"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "冰"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "道具"
           }
         }
       }
     },
-    "Impact": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schlag"
+    "Lance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanze"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impacto"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanza"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impact"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lance"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impatto"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancia"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打撃"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ランス"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "타격"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "랜스"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打击"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长枪"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打擊"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長槍"
           }
         }
       }
     },
-    "Insect Glaive": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Insektenglefe"
+    "Legs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beine"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glaive insecto"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piernas"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Insectoglaive"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jambes"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falcione insetto"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gambe"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "操虫棍"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "脚"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "조충곤"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다리"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "操虫棍"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "脚部"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "操蟲棍"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腳部"
           }
         }
       }
     },
-    "Items": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objekte"
+    "Level" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stufe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objetos"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objets"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oggetti"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livello"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アイテム"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レベル"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아이템"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레벨"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "道具"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等级"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "道具"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等級"
           }
         }
       }
     },
-    "Lance": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lanze"
+    "Light Bowgun" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leichtes Bogengewehr"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lanza"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ballesta ligera"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lance"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fusarbalète léger"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lancia"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balestra leggera"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ランス"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライトボウガン"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "랜스"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이트보우건"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "长枪"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻弩炮"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "長槍"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輕弩槍"
           }
         }
       }
     },
-    "Light Bowgun": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leichtes Bogengewehr"
+    "Long Sword" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langschwert"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ballesta ligera"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espada larga"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fusarbalète léger"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épée longue"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Balestra leggera"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spada lunga"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライトボウガン"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太刀"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "라이트보우건"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태도"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻弩炮"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太刀"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "輕弩槍"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太刀"
           }
         }
       }
     },
-    "Long Sword": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Langschwert"
+    "Male" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Männlich"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espada larga"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hombre"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Épée longue"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homme"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spada lunga"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maschio"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "太刀"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男性"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "태도"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남성"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "太刀"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男性"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "太刀"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男性"
           }
         }
       }
+    },
+    "Master" : {
+
     },
-    "Materials": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Materialien"
+    "Materials" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materialien"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Materiales"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materiales"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Matériaux"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matériaux"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Materiali"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materiali"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "素材"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소재"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소재"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "素材"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "素材"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材"
           }
         }
       }
     },
-    "Melody %lld": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Melodie %lld"
+    "Melody %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melodie %lld"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Melody %lld"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melody %lld"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Melodía %lld"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melodía %lld"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mélodie %lld"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mélodie %lld"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Melodia %lld"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melodia %lld"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "旋律 %lld"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旋律 %lld"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "선율 %lld"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선율 %lld"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "旋律 %lld"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旋律 %lld"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "旋律 %lld"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旋律 %lld"
           }
         }
       }
     },
-    "Meowcenaries Rewards": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Miauzenar-Belohnungen"
+    "Meowcenaries Rewards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miauzenar-Belohnungen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recompensas Miaurcenarios"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recompensas Miaurcenarios"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Récompenses Miaourcenaires"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récompenses Miaourcenaires"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ricompense Miaorcenari"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricompense Miaorcenari"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オトモ隠密隊報酬"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オトモ隠密隊報酬"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동반자 은밀대 보상"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동반자 은밀대 보상"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "随从隐秘队报酬"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随从隐秘队报酬"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隨從隱密隊報酬"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨從隱密隊報酬"
           }
         }
       }
     },
-    "Method": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Methode"
+    "Method" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Methode"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Método"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Método"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Méthode"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méthode"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metodo"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metodo"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "入手方法"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入手方法"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "획득 방법"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "획득 방법"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "获取方式"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取方式"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "取得方式"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得方式"
           }
         }
       }
     },
-    "Monster Drops": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monster-Beute"
+    "Monster Drops" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monster-Beute"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Botín de monstruos"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botín de monstruos"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Butin de monstre"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butin de monstre"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bottino mostri"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottino mostri"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "モンスター報酬"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モンスター報酬"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "몬스터 보수"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "몬스터 보수"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "怪物报酬"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "怪物报酬"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "魔物報酬"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魔物報酬"
           }
         }
       }
     },
-    "Moving Reload": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nachladen in Bewegung"
+    "Moving Reload" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachladen in Bewegung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moving Reload"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recarga en movimiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechargement en mouvement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricarica in movimento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩きリロード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이동 재장전"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动装填"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動裝填"
+          }
+        }
+      }
+    },
+    "Moving Shot" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schuss in Bewegung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moving Shot"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disparo en movimiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tir en mouvement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiro in movimento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩き撃ち"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moving Reload"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이동 사격"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recarga en movimiento"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动射击"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rechargement en mouvement"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動射擊"
           }
+        }
+      }
+    },
+    "No Matching Armor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Rüstungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay armaduras coincidentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune armure correspondante"
+          }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ricarica in movimento"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna armatura corrispondente"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歩きリロード"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致する防具がありません"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이동 재장전"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일치하는 방어구 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移动装填"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无匹配的防具"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移動裝填"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無符合的防具"
           }
         }
       }
     },
-    "Moving Shot": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schuss in Bewegung"
+    "No Matching Items" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Objekte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay objetos coincidentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun objet correspondant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun oggetto corrispondente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致するアイテムがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일치하는 아이템 없음"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moving Shot"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无匹配的道具"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無符合的道具"
+          }
+        }
+      }
+    },
+    "No Matching Monsters" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Monster"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disparo en movimiento"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay monstruos coincidentes"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tir en mouvement"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun monstre correspondant"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiro in movimento"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun mostro corrispondente"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歩き撃ち"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致するモンスターがありません"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이동 사격"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일치하는 몬스터 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移动射击"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无匹配的怪物"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移動射擊"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無符合的魔物"
           }
         }
       }
     },
-    "No Matching Items": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine passenden Objekte"
+    "No Matching Weapons" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Waffen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay objetos coincidentes"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay armas coincidentes"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun objet correspondant"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune arme correspondante"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun oggetto corrispondente"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna arma corrispondente"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一致するアイテムがありません"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致する武器がありません"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "일치하는 아이템 없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일치하는 무기 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无匹配的道具"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无匹配的武器"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無符合的道具"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無符合的武器"
           }
         }
       }
     },
-    "No Matching Monsters": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine passenden Monster"
+    "No Selection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Auswahl"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay monstruos coincidentes"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin selección"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun monstre correspondant"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune sélection"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun mostro corrispondente"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna selezione"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一致するモンスターがありません"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択なし"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "일치하는 몬스터 없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택된 항목 없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无匹配的怪物"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未选择"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無符合的魔物"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未選取"
           }
         }
       }
     },
-    "No Matching Weapons": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine passenden Waffen"
+    "None" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay armas coincidentes"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune arme correspondante"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuna arma corrispondente"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一致する武器がありません"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "일치하는 무기 없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无匹配的武器"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無符合的武器"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無"
           }
         }
       }
     },
-    "No Selection": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Auswahl"
+    "Paralysis" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lähmung"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin selección"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parálisis"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune sélection"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paralysie"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuna selezione"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paralisi"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選択なし"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麻痺"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "선택된 항목 없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마비"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未选择"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麻痹"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未選取"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麻痺"
           }
         }
       }
     },
-    "None": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine"
+    "Poison" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gift"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veneno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poison"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veleno"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ninguno"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毒"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "독"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuno"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毒"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "なし"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毒"
           }
+        }
+      }
+    },
+    "Quest Rewards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quest-Belohnungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recompensas de misión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récompenses de quête"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricompense missione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クエスト報酬"
+          }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "없음"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퀘스트 보상"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务报酬"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務報酬"
           }
         }
       }
     },
-    "Paralysis": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lähmung"
+    "Rank" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rang"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parálisis"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rango"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paralysie"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rang"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paralisi"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grado"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "麻痺"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ランク"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "마비"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "랭크"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "麻痹"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位阶"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "麻痺"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "階級"
           }
         }
       }
     },
-    "Poison": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gift"
+    "Resistances" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resistenzen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Veneno"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resistencias"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Poison"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résistances"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Veleno"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resistenze"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "毒"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "耐性"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "독"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내성"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "毒"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "耐性"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "毒"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "耐性"
           }
         }
       }
     },
-    "Quest Rewards": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quest-Belohnungen"
+    "Same Set" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleiches Set"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recompensas de misión"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mismo set"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Récompenses de quête"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Même ensemble"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ricompense missione"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stesso set"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クエスト報酬"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同シリーズ防具"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "퀘스트 보상"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 세트 방어구"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "任务报酬"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同系列防具"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "任務報酬"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同系列防具"
           }
         }
       }
     },
-    "Rank": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rang"
+    "Scraps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rango"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restos"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rang"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Débris"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grado"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarti"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ランク"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端材"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "랭크"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자투리"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "位阶"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端材"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "階級"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端材"
           }
         }
       }
     },
-    "Scraps": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reste"
+    "Second Ammo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zweite Munition"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restos"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segunda munición"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Débris"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deuxième munition"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scarti"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seconda munizione"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "端材"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第2弾薬"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "자투리"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번째 탄환"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "端材"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二弹药"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "端材"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二彈藥"
           }
         }
       }
     },
-    "Second Ammo": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zweite Munition"
+    "Set Tools" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set-Werkzeuge"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segunda munición"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herramientas de set"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deuxième munition"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils d’ensemble"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seconda munizione"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strumenti set"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第2弾薬"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "装備ツール"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "두 번째 탄환"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트 도구"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第二弹药"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配装工具"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第二彈藥"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配裝工具"
           }
         }
       }
     },
-    "Set Tools": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set-Werkzeuge"
+    "Shot" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schuss"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Herramientas de set"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disparo"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outils d’ensemble"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projectile"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Strumenti set"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proiettile"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "装備ツール"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弾"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "세트 도구"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탄"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "配装工具"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弹"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "配裝工具"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "彈"
           }
         }
       }
     },
-    "Shot": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schuss"
+    "Single-Shot Auto-Reload" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelschuss-Autoladung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Single-Shot Auto-Reload"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disparo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recarga automática"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Projectile"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechargement auto"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Proiettile"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricarica automatica"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "弾"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単発自動装填"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "탄"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단발 자동 장전"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "弹"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单发自动装填"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "彈"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "單發自動裝填"
           }
         }
       }
     },
-    "Single-Shot Auto-Reload": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einzelschuss-Autoladung"
+    "Sleep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Single-Shot Auto-Reload"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수면"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠"
+          }
+        }
+      }
+    },
+    "Stun" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betäubung"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recarga automática"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aturdimiento"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rechargement auto"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étourdissement"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ricarica automatica"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stordimento"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "単発自動装填"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気絶"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "단발 자동 장전"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기절"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "单发自动装填"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "眩晕"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "單發自動裝填"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暈厥"
           }
         }
       }
     },
-    "Sleep": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schlaf"
+    "Switch Axe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morph-Axt"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sueño"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacha espada"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sommeil"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morpho-hache"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sonno"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascia cangiante"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "睡眠"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スラッシュアックス"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "수면"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "슬래시액스"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "睡眠"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斩击斧"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "睡眠"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斬擊斧"
           }
         }
       }
     },
-    "Stun": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Betäubung"
+    "Sword & Shield" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwert & Schild"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aturdimiento"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espada y escudo"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Étourdissement"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épée et bouclier"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stordimento"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spada e scudo"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "気絶"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片手剣"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기절"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한손검"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "眩晕"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单手剑"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暈厥"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "單手劍"
           }
         }
       }
     },
-    "Switch Axe": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morph-Axt"
+    "The original Dex is licensed under " : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ursprüngliche Dex steht unter der Lizenz "
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hacha espada"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Dex original está bajo la licencia "
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morpho-hache"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Dex original est sous licence "
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ascia cangiante"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Dex originale è distribuito con licenza "
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スラッシュアックス"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オリジナルの Dex のライセンス："
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "슬래시액스"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원본 Dex 라이선스: "
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "斩击斧"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原版 Dex 采用的许可协议："
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "斬擊斧"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原版 Dex 採用的授權條款："
           }
         }
       }
     },
-    "Sword & Shield": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schwert & Schild"
+    "Thunder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donner"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espada y escudo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rayo"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Épée et bouclier"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foudre"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spada e scudo"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuono"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "片手剣"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雷"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "한손검"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "번개"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "单手剑"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雷"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "單手劍"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雷"
           }
         }
       }
     },
-    "The original Dex is licensed under ": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die ursprüngliche Dex steht unter der Lizenz "
+    "Total: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt: %@"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La Dex original está bajo la licencia "
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total: %@"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le Dex original est sous licence "
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total : %@"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il Dex originale è distribuito con licenza "
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totale: %@"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オリジナルの Dex のライセンス："
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合計：%@"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "원본 Dex 라이선스: "
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "합계: %@"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "原版 Dex 采用的许可协议："
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总计：%@"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "原版 Dex 採用的授權條款："
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "總計：%@"
           }
         }
       }
     },
-    "Thunder": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Donner"
+    "Upgrades From" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbessert aus"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rayo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejora de"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foudre"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amélioration de"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tuono"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potenziamento da"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "雷"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強化元"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "번개"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "강화 전"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "雷"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强化来源"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "雷"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強化來源"
           }
         }
       }
     },
-    "Upgrades From": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbessert aus"
+    "Upgrades To" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbessert zu"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mejora de"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejora a"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amélioration de"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’améliore en"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Potenziamento da"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si potenzia in"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "強化元"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強化先"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "강화 전"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "강화 후"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "强化来源"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强化派生"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "強化來源"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強化派生"
           }
         }
       }
     },
-    "Upgrades To": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbessert zu"
+    "Used for Armor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Rüstungen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mejora a"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado en armaduras"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "S’améliore en"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour armures"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si potenzia in"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato per armature"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "強化先"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "防具の生産素材"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "강화 후"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방어구 제작 소재"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "强化派生"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于防具"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "強化派生"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於防具"
           }
         }
       }
     },
-    "Used for Armor": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Rüstungen"
+    "Used for Buddy Armor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Begleiter-Rüstungen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usado en armaduras"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado en armaduras de camarada"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour armures"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour armures Pilpoils"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usato per armature"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato per armature Compagni"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "防具の生産素材"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オトモ防具の生産素材"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "방어구 제작 소재"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동반자 방어구 제작 소재"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用于防具"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于随从防具"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用於防具"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於隨從防具"
           }
         }
       }
     },
-    "Used for Buddy Armor": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Begleiter-Rüstungen"
+    "Used for Buddy Weapons" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Begleiter-Waffen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usado en armaduras de camarada"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado en armas de camarada"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour armures Pilpoils"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour armes Pilpoils"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usato per armature Compagni"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato per armi Compagni"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オトモ防具の生産素材"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オトモ武器の生産素材"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동반자 방어구 제작 소재"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동반자 무기 제작 소재"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用于随从防具"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于随从武器"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用於隨從防具"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於隨從武器"
           }
         }
       }
     },
-    "Used for Buddy Weapons": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Begleiter-Waffen"
+    "Used for Decorations" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Dekorationen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usado en armas de camarada"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado en adornos"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour armes Pilpoils"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour décorations"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usato per armi Compagni"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato per decorazioni"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オトモ武器の生産素材"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "装飾品の生産素材"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동반자 무기 제작 소재"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장식품 제작 소재"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用于随从武器"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于装饰品"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用於隨從武器"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於裝飾品"
           }
         }
       }
     },
-    "Used for Decorations": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Dekorationen"
+    "Used for Rampage Decorations" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Randale-Dekorationen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usado en adornos"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado en adornos Frenesí"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour décorations"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour décorations Calamité"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usato per decorazioni"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato per decorazioni Furia"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "装飾品の生産素材"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "百竜装飾品の生産素材"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "장식품 제작 소재"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백룡 장식품 제작 소재"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用于装饰品"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于百龙装饰品"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用於裝飾品"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於百龍裝飾品"
           }
         }
       }
     },
-    "Used for Rampage Decorations": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Randale-Dekorationen"
+    "Used for Rampage Skills" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Randale-Fähigkeiten"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usado en adornos Frenesí"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado en habilidades Frenesí"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour décorations Calamité"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour talents Calamité"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usato per decorazioni Furia"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato per abilità Furia"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "百竜装飾品の生産素材"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "百竜スキルの素材"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "백룡 장식품 제작 소재"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백룡 스킬 소재"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用于百龙装饰品"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于百龙技能"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用於百龍裝飾品"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於百龍技能"
           }
         }
       }
     },
-    "Used for Rampage Skills": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Randale-Fähigkeiten"
+    "Used for Weapons" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Waffen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usado en habilidades Frenesí"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado en armas"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour talents Calamité"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour armes"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usato per abilità Furia"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato per armi"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "百竜スキルの素材"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "武器の生産・強化素材"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "백룡 스킬 소재"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무기 제작·강화 소재"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用于百龙技能"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于武器"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用於百龍技能"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於武器"
           }
         }
       }
     },
-    "Used for Weapons": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Waffen"
+    "Used in Combinations" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Kombinationen"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usado en armas"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado en combinaciones"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour armes"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour combinaisons"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usato per armi"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato in combinazioni"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "武器の生産・強化素材"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調合に使用"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "무기 제작·강화 소재"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조합에 사용"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用于武器"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于调和"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用於武器"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於調合"
           }
         }
       }
     },
-    "Used in Combinations": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Kombinationen"
+    "Waist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hüfte"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usado en combinaciones"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cintura"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour combinaisons"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usato in combinazioni"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vita"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "調合に使用"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腰"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "조합에 사용"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허리"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用于调和"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腰部"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用於調合"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腰部"
           }
         }
       }
     },
-    "Water": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wasser"
+    "Water" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasser"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agua"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eau"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acqua"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acqua"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "水"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "물"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "물"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "水"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "水"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水"
           }
         }
       }
     },
-    "Weapon Class": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waffenklasse"
+    "Weapon Class" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waffenklasse"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clase de arma"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clase de arma"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Type d’arme"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type d’arme"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classe arma"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classe arma"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "武器種"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "武器種"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "무기 종류"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무기 종류"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "武器种类"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "武器种类"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "武器種類"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "武器種類"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
