@@ -61,6 +61,8 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
         switch Module(moduleID: moduleID) {
+        case .monster:
+            return MonsterModuleController(context: context)
         case .item:
             return ItemModuleController(context: context)
         default:

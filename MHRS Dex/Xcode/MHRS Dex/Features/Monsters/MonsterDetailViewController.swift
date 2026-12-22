@@ -1,0 +1,236 @@
+//
+//  MonsterDetailViewController.swift
+//  MHRS Dex
+//
+//  Created by Leon Li on 2026/12/22.
+//
+
+import AppKit
+import DexAppKit
+
+/// The selected monster: a header with its icon and name, ranked drops, hitzones, and quests.
+final class MonsterDetailViewController: NSViewController {
+    private let navigator: Navigator
+    private let database: Result<Database, DatabaseError>
+    private let settings: AppSettings
+
+    private let stackView = DetailStackView()
+    private let emptyState = EmptyStateView(title: String(localized: "No Selection"))
+    private let iconView = PixelImageView()
+    private let nameField = NSTextField(labelWithString: "")
+    private var sections: [(section: MonsterDetailSection, view: DetailSectionView, table: DetailTable)] = []
+    private let selectionGroup = DetailSelectionGroup()
+
+    private let rankControl = NSSegmentedControl()
+    private var dropSection: DetailSectionView!
+    private var dropTable: DetailTable!
+    private var dropRanks: [MonsterDropRank] = []
+    private var chosenRankID: Int?
+
+    private var observationTasks: [Task<Void, Never>] = []
+    private var loadTask: Task<Void, Never>?
+    private var shownRequest: MonsterDetailRequest?
+
+    init(context: DexWindowContext) {
+        self.navigator = context.navigator
+        self.database = context.database
+        self.settings = context.settings
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func loadView() {
+        let view = NSView()
+        for subview in [stackView, emptyState] {
+            subview.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(subview)
+            NSLayoutConstraint.activate([
+                subview.topAnchor.constraint(equalTo: view.topAnchor),
+                subview.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                subview.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                subview.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            ])
+        }
+        stackView.isHidden = true
+        self.view = view
+
+        stackView.addArrangedSubview(makeHeader())
+        stackView.addArrangedSubview(makeDropSection())
+        for section in MonsterDetailSection.allCases {
+            let table = DetailTable(
+                title: section.title,
+                autosaveName: section.autosaveName,
+                columns: section.columns,
+                navigator: navigator,
+                selectionGroup: selectionGroup,
+                columnSpacing: section.columnSpacing
+            )
+            let sectionView = DetailSectionView(title: section.title, content: table.view)
+            stackView.addArrangedSubview(sectionView)
+            sections.append((section, sectionView, table))
+        }
+    }
+
+    private func makeHeader() -> NSView {
+        nameField.font = .preferredFont(forTextStyle: .title2)
+        nameField.isSelectable = true
+        nameField.lineBreakMode = .byTruncatingTail
+        nameField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        let header = NSStackView(views: [iconView, nameField])
+        header.orientation = .horizontal
+        header.alignment = .centerY
+        header.spacing = 12
+        NSLayoutConstraint.activate([
+            iconView.widthAnchor.constraint(equalToConstant: 72),
+            iconView.heightAnchor.constraint(equalToConstant: 72),
+        ])
+        return header
+    }
+
+    private func makeDropSection() -> NSView {
+        let title = String(localized: "MonsterReward", table: "Dex")
+        dropTable = DetailTable(
+            title: title,
+            autosaveName: "MonsterDetail.drops",
+            columns: MonsterDropQuery.columns,
+            navigator: navigator,
+            selectionGroup: selectionGroup
+        )
+        rankControl.trackingMode = .selectOne
+        rankControl.target = self
+        rankControl.action = #selector(rankChanged(_:))
+        rankControl.setAccessibilityLabel(String(localized: "Rank"))
+
+        let stack = NSStackView(views: [rankControl, dropTable.view])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 10
+        dropTable.view.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        dropSection = DetailSectionView(title: title, content: stack)
+        return dropSection
+    }
+
+    @objc private func rankChanged(_ sender: NSSegmentedControl) {
+        guard dropRanks.indices.contains(sender.selectedSegment) else { return }
+        chosenRankID = dropRanks[sender.selectedSegment].id
+        dropTable.setRows(dropRanks[sender.selectedSegment].rows)
+    }
+
+    private func showDropRanks(_ ranks: [MonsterDropRank], keepsSelection: Bool) {
+        dropRanks = ranks
+        rankControl.segmentCount = ranks.count
+        for (index, rank) in ranks.enumerated() {
+            rankControl.setLabel(rank.name, forSegment: index)
+            rankControl.setWidth(0, forSegment: index)
+        }
+        let index = ranks.firstIndex { $0.id == chosenRankID } ?? 0
+        if ranks.indices.contains(index) {
+            rankControl.selectedSegment = index
+        }
+        dropTable.setRows(ranks.indices.contains(index) ? ranks[index].rows : [], keepsSelection: keepsSelection)
+    }
+
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        observationTasks = [
+            observeChanges({ [navigator, settings] in
+                MonsterDetailRequest(destination: navigator.destination, language: settings.gameLanguage)
+            }) { [weak self] request in
+                guard request.destination.module == .monster else { return }
+                self?.load(request)
+            },
+        ]
+    }
+
+    override func viewDidDisappear() {
+        super.viewDidDisappear()
+        observationTasks.forEach { $0.cancel() }
+        observationTasks = []
+    }
+
+    override func viewWillLayout() {
+        super.viewWillLayout()
+        let hidesEmptySections = settings.hidesEmptySections
+        for (_, view, table) in sections {
+            view.isHidden = hidesEmptySections && table.isEmpty
+        }
+        dropSection.isHidden = hidesEmptySections && dropRanks.isEmpty
+    }
+
+    // MARK: - Loading
+
+    private func load(_ request: MonsterDetailRequest) {
+        guard request != shownRequest else { return }
+        loadTask?.cancel()
+        guard let monsterID = request.destination.entryID else {
+            shownRequest = request
+            show(nil)
+            return
+        }
+        let sections = sections.map(\.section)
+        let databaseResult = database
+        loadTask = Task { [weak self] in
+            do {
+                let database = try databaseResult.get()
+                let monster = try await MonsterQuery.find(monsterID, in: database, language: request.language)
+                var content: MonsterDetailContent?
+                if let monster {
+                    var rows: [MonsterDetailSection : [DetailRow]] = [:]
+                    for section in sections {
+                        rows[section] = try await section.rows(monsterID: monsterID, in: database, language: request.language)
+                    }
+                    let dropRanks = try await MonsterDropQuery.all(monsterID: monsterID, in: database, language: request.language)
+                    content = MonsterDetailContent(monster: monster, rows: rows, dropRanks: dropRanks)
+                }
+                guard let self, !Task.isCancelled else { return }
+                let isSameMonster = shownRequest?.destination.entryID == monsterID
+                shownRequest = request
+                show(content, keepsScrollPosition: isSameMonster)
+            } catch {
+                guard let self, !Task.isCancelled else { return }
+                shownRequest = request
+                show(nil, error: error)
+            }
+        }
+    }
+
+    private func show(_ content: MonsterDetailContent?, keepsScrollPosition: Bool = false, error: (any Error)? = nil) {
+        guard let content else {
+            stackView.isHidden = true
+            emptyState.isHidden = false
+            emptyState.title = error == nil ? String(localized: "No Selection") : String(localized: "Can’t Load Monster")
+            emptyState.message = error?.localizedDescription ?? ""
+            return
+        }
+        let monster = content.monster
+        iconView.image = NSImage(named: monster.largeIconName)
+        nameField.stringValue = monster.name
+        showDropRanks(content.dropRanks, keepsSelection: keepsScrollPosition)
+        for (section, _, table) in sections {
+            table.setRows(content.rows[section] ?? [], keepsSelection: keepsScrollPosition)
+        }
+        view.needsLayout = true
+
+        stackView.isHidden = false
+        emptyState.isHidden = true
+        if !keepsScrollPosition {
+            stackView.scrollToTop()
+        }
+    }
+}
+
+private struct MonsterDetailContent: Sendable {
+    let monster: Monster
+    let rows: [MonsterDetailSection : [DetailRow]]
+    let dropRanks: [MonsterDropRank]
+}
+
+private struct MonsterDetailRequest: Equatable, Sendable {
+    let destination: Destination
+    let language: GameLanguage
+}

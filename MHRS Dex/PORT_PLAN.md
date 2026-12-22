@@ -61,8 +61,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 - **Phase 2: Items (list & detail) [1–2 d]** ✅ done 2026-12-22
   - `Features/Items/Item.swift`, `ItemDetail.swift`, `ItemModuleController.swift` (reusing `EntryListViewController` + `EntryDetailViewController` directly).
   - Lists 1,589 valid items (`DB_Itm.Valid = 1`, 0 missing `Itm_%03d_%02d` icons), Type (1–6) & Rarity (1–10) filters, and all 13 cross-link detail sections (combinations, gathering, monster drops, quest rewards, Meowcenaries, used in combinations, weapons, armor, decorations, Rampage skills, Rampage decorations, buddy weapons, buddy armor) — 100% row coverage verified against `mhrs.sqlite`.
-- **Phase 3: Monsters (hitzones & drops) [1–2 d]**
-  - `ID_Mon_Name` (113 monsters), `DB_Mon_Weak` hitzones (reusing element shading), and ranked `DB_ItmtoMon` drops.
+- **Phase 3: Monsters (hitzones & drops) [1–2 d]** ✅ done 2026-12-22
+  - `Features/Monsters/Monster.swift`, `MonsterDetail.swift`, `MonsterDetailViewController.swift`, `MonsterModuleController.swift`.
+  - Lists 112 monsters (`ID_Mon_Name.Mon_ID >= 1`, 0 missing `Mon_S_%03d`/`Mon_B_%03d` icons), ranked `DB_ItmtoMon` drops (5,335 rows across Low/High/Master with `NSSegmentedControl`), `DB_Mon_Weak` hitzones (885 rows with element shading & ≥ 45 physical bold), and `DB_Qst` quest appearances (3,146 links across `Mon1..11_ID`).
 - **Phase 4: Weapons (tree, list, filters, detail) [2 d]**
   - 14 weapon classes (3,925 weapons), `WeaponTree.json` outline, class filters, `SharpnessView`, tiered + Rampage slots, ammo/melody/phial/shell details, Rampage skills, and `WpnImg` pictures.
 - **Phase 5: Armor (list, filters, detail) [1–2 d]**
@@ -101,7 +102,7 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 |---|---|---|
 | M0 Groundwork | G1 | ✅ Done 2026-12-22 |
 | M1 Foundation | 1 | ✅ Done 2026-12-22 |
-| M2 Core | 2–7 | In progress (Phase 2 done) |
+| M2 Core | 2–7 | In progress (Phases 2–3 done) |
 | M3 Secondary | 8–10 | Not started |
 | M4 Set tools | 11–12 | Not started |
 | M5 Polish | 13 | Not started |
