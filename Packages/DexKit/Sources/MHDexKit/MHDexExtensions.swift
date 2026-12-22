@@ -28,6 +28,15 @@ public extension TableCell {
             return cell
         }
     }
+
+    /// Tiered decoration slots (levels 1–4) with an optional Rampage slot (levels 1–3).
+    static func slotLevels(_ slotLevels: SlotLevels) -> TableCell {
+        .custom(text: slotLevels.text, fillsRow: true) { tableView in
+            let cell = tableView.makeView(withIdentifier: SlotLevelsCellView.identifier, owner: nil) as? SlotLevelsCellView ?? SlotLevelsCellView()
+            cell.slotLevelsView.slotLevels = slotLevels
+            return cell
+        }
+    }
 }
 
 public extension DetailStatView {
@@ -38,6 +47,13 @@ public extension DetailStatView {
             view.maximumLength = maximumLength
             view.sharpness = sharpness
             return view
+        }
+    }
+
+    /// Tiered decoration slots (levels 1–4) with an optional Rampage slot (levels 1–3).
+    static func slotLevels(_ slotLevels: SlotLevels) -> DetailStatView {
+        .custom { _ in
+            SlotLevelsView(slotLevels: slotLevels)
         }
     }
 

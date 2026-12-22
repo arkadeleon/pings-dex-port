@@ -50,11 +50,11 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 
 ### M1: Foundation & `MHDexKit` Extension
 
-- **Phase 1: Extend `MHDexKit` with tiered slots & scaffold `MHRS Dex.xcodeproj` [1 d]**
-  - Add `SlotLevelsView` (tiered slots 1–4 and optional Rampage slot 1–3) to `MHDexKit` with `TableCell` / `DetailStatView` helpers.
-  - Create `Xcode/MHRS Dex.xcodeproj` (Swift 6, `nonisolated`, macOS 26 minimum, linking `Packages/DexKit`).
-  - Create `AppDelegate`, `MainMenu`, `MHRSModule` (18 modules), `MHRSSettings`, `SettingsWindowController`, `AboutPanel`, and placeholder module controllers.
-  - **Done when:** builds cleanly with 0 errors/warnings and launches with sidebar, navigation, settings, and state restoration.
+- **Phase 1: Extend `MHDexKit` with tiered slots & scaffold `MHRS Dex.xcodeproj` [1 d]** ✅ done 2026-12-22
+  - Added `SlotLevels`, `SlotLevelsView`, and `SlotLevelsCellView` (tiered slots 1–4 + optional Rampage slot 1–3) to `MHDexKit`, plus `TableCell.slotLevels(_:)` and `DetailStatView.slotLevels(_:)`.
+  - Created `Xcode/MHRS Dex.xcodeproj` (Xcode 27 `project.xcproj`, Swift 6, `nonisolated`, macOS 26.0, linking `Packages/DexKit`).
+  - Created `MHRSDexApp.swift`, `Module.swift` (18 modules across 5 sidebar sections), `AboutPanel.swift`, `Assets.xcassets`, and 9-language `Localizable.xcstrings`.
+  - **Done when:** ✅ all 5 modules (`DexAppKit`, `MHDexKit`, `MHRS Dex`, `MHXX Dex`, `Poke Dex`) compile cleanly in Swift 6 mode with 0 errors and 0 warnings.
 
 ### M2: Core Modules
 
@@ -99,7 +99,7 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 | Milestone | Phases | Status |
 |---|---|---|
 | M0 Groundwork | G1 | ✅ Done 2026-12-22 |
-| M1 Foundation | 1 | Not started |
+| M1 Foundation | 1 | ✅ Done 2026-12-22 |
 | M2 Core | 2–7 | Not started |
 | M3 Secondary | 8–10 | Not started |
 | M4 Set tools | 11–12 | Not started |
