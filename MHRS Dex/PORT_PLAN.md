@@ -73,8 +73,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 - **Phase 6: Skills, Decorations & Rampage [1–2 d]** ✅ done 2026-12-22
   - `Features/Skills/Skill.swift`, `SkillModuleController.swift`; `Features/Decorations/Decoration.swift`, `DecorationModuleController.swift`; `Features/Rampage/RampageSkill.swift`, `RampageSkillModuleController.swift`, `RampageDecoration.swift`, `RampageDecorationModuleController.swift` (all reusing `EntryListViewController` + `EntryDetailViewController`).
   - Covers 147 level-based skills (458 levels + decorations & armor cross-links), 244 valid decorations (Lv1–4 slot filter + skills & 804 material rows), 280 valid Rampage skills (materials, Rampage decorations, & weapons), and 34 valid Rampage decorations (Lv1–3 slot filter + skill & 39 material rows), 0 missing icons.
-- **Phase 7: Quests (list, filters, detail) [1–2 d]**
-  - `DB_Qst` (656 quests), class/rank/type/location/monster filters, monster slots (`Mon1..11_ID`), and rewards.
+- **Phase 7: Quests (list, filters, detail) [1–2 d]** ✅ done 2026-12-22
+  - `Features/Quests/Quest.swift`, `QuestFilters.swift`, `QuestDetail.swift`, `QuestModuleController.swift` (reusing `EntryListViewController` + `EntryDetailViewController`).
+  - Lists all 656 quests (`DB_Qst`), Category (`V`/`H`/`H M`/`A`/`FC`/`DLC` checkboxes), Key/Urgent toggle, Star Level (`1…48`), Type (`QstType_1…7`), Location (13), and Monster (`Deliver` / `Minions` / 78 large monsters) filters, 4 target + 6 intruder icon columns (`Mon_S_%03d`), and detail panels for monsters and 6,280 reward rows (`DB_ItmtoQst`).
 
 ### M3: Secondary Modules
 
@@ -105,7 +106,7 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 |---|---|---|
 | M0 Groundwork | G1 | ✅ Done 2026-12-22 |
 | M1 Foundation | 1 | ✅ Done 2026-12-22 |
-| M2 Core | 2–7 | In progress (Phases 2–6 done) |
+| M2 Core | 2–7 | ✅ Done 2026-12-22 |
 | M3 Secondary | 8–10 | Not started |
 | M4 Set tools | 11–12 | Not started |
 | M5 Polish | 13 | Not started |
