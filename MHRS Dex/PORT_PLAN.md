@@ -91,8 +91,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 
 ### M4: Set Tools
 
-- **Phase 11: Armor Set Builder (`Asb`) [2 d]**
-  - Pure-Swift level-based skill calculator, weapon/armor/talisman/decoration slots (including Rampage decoration), materials & resistance totals, `.mhrsset` `NSDocument` with undo/autosave.
+- **Phase 11: Armor Set Builder (`Asb`) [2 d]** ✅ done 2026-12-22
+  - `SetTools/{Talisman,TalismanStore,TalismanEditorViewController,TalismanWindowController,ArmorSet,SkillCalculator,ArmorSetSummary,ArmorSetDocument,ArmorSetPickerViewController,ArmorSetViewController,ArmorSetWindowController,ArmorSetBuilderModuleController}.swift` + `Info.plist` (`.mhrsset` `NSDocument` with autosave, Versions, and undo).
+  - Pure-Swift level-based skill calculator (active/max/overcap levels), tiered decoration slots (`Lv1–4`) + weapon Rampage slot (`R1–3`), My Talisman manager with CSV import/export, 38-number Set Code import/export, defense/resistance totals, and merged crafting materials.
 - **Phase 12: Armor Set Finder (`Asf`) [2 d]**
   - Pure-Swift branch-and-bound solver for Rise/Sunbreak tiered slots (1–4) and level-based skills, talisman & exclusion stores, state restoration hook wired from day one.
 
