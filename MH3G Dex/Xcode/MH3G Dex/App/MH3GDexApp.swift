@@ -113,6 +113,8 @@ final class MH3GDexConfiguration: NSObject, DexAppConfiguration {
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
         switch Module(moduleID: moduleID) {
+        case .monster:
+            return MonsterModuleController(context: context)
         case .armorSetBuilder:
             return ArmorSetBuilderModuleController()
         case .armorSetFinder:

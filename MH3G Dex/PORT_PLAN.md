@@ -43,7 +43,7 @@ Native macOS (AppKit, Swift 6, macOS 26.0+) port of Ping’s MH3G Dex v1.0 Build
 
 - [x] **M0 — Data Extraction & Analysis**: `Tools/` scripts, `mh3g.sqlite`, `schema.md`, `Dex.xcstrings`, `GameImages.xcassets`, `EquipmentImages.xcassets`.
 - [x] **Phase 1 — App Shell & MHDexKit SetTools**: Xcode project, `MH3GDexApp`, `Module`, `Info.plist` (`.mh3gset`), live `ArmorSetBuilder` + `ArmorSetFinder` + `MyTalisman` via `MHDexKit`.
-- [ ] **Phase 2 — Monster (`Mon`)**: List, hitzones (`DB_Mon_Weak`), ailments (`DB_Mon_Ail`), traps (`DB_Mon_Trap`), rewards (`DB_ItmtoMon`), quests, arena quests.
+- [x] **Phase 2 — Monster (`Mon`)**: List, hitzones (`DB_Mon_Weak`), ailments (`DB_Mon_Ail`), traps (`DB_Mon_Trap`), rewards (`DB_ItmtoMon`), quests, arena quests.
 - [ ] **Phase 3 — Quest (`Qst`) & Location (`Loc`)**: Quest list/filters/detail (monsters, rewards by region/type) and Location list/detail (gathering by rank/area/method, quests, Veggie Elder).
 - [ ] **Phase 4 — Skill (`Skl`) & Decoration (`Jew`)**: Skill tree list/detail (tiers, compound skills `DB_CompSkl`, armor, decorations) and Decoration list/filters/detail.
 - [ ] **Phase 5 — Armor (`Amr`)**: Armor list + gallery, wearer/part/rarity/slots/skill filters, detail (stats, skills, materials, equipment image).
