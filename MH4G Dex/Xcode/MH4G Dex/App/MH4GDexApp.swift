@@ -85,6 +85,14 @@ final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
             return GuildQuestModuleController(context: context)
         case .arenaQuest:
             return ArenaQuestModuleController(context: context)
+        case .hornMelody:
+            return HornMelodyModuleController(context: context)
+        case .palicoWeapon:
+            return PalicoWeaponModuleController(context: context)
+        case .palicoArmor:
+            return PalicoArmorModuleController(context: context)
+        case .meownsterHunters:
+            return MeownsterModuleController(context: context)
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)

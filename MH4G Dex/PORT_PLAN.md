@@ -83,10 +83,11 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
   - Guild Quests (`DB_ItmtoGid` 4,542 rows across 24 monsters, level tier picker `Lv. 1–15`…`136–140`, `⌥⌘F` item filter, Base/Monster/Line 2 reward tables + Monsters link).
   - Arena Quests (`DB_Ara` 40 quests, `DB_Ara_Wpn` 200, `DB_Ara_Amr` 1,000, `DB_Ara_ItmBox` 2,454, `DB_Ara_Itm` 248, adaptive A–E gear sets view).
   - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all location/guild-quest/arena JOIN queries match base tables with 0 mismatches.
-- **Phase 9: Horn Melodies, Palico Gear & Meownster Hunters [1–2 d]**
-  - Hunting Horn Melodies (`DB_HHSong` 75 melodies, `HHNote_*` icons, `DB_HHSongtoWpn` links).
-  - Palico Weapons (`DB_FelyWpn` 184) & Palico Armor (`DB_FelyAmr` 349) with `FelyWpnImg`/`FelyAmrImg` pictures.
-  - Meownster Hunters (`DB_FelyTeam` 67 routes, `DB_ItmtoFelyTeam` 193 rewards).
+- **Phase 9: Horn Melodies, Palico Gear & Meownster Hunters [1–2 d]** ✅ done 2026-12-22
+  - Hunting Horn Melodies (`DB_HHSong` 75 melodies, `HHNote_1`…`8` icons, Note & Category filters, sheet-music/rank sort, `DB_HHSongtoWpn` 836 weapon links).
+  - Palico Weapons (`DB_FelyWpn` 184, `DB_ItmtoFelyWpn` 384, Cutting/Blunt filter, melee/ranged/affinity/element/defense, `FelyWpnImg_001`…`184`) & Palico Armor (`DB_FelyAmr` 349, `DB_ItmtoFelyAmr` 708, Head/Body filter, resistances with `ResistanceShade`, `Target_ID`, `HP`, `FelyAmrImg_001`…`180`).
+  - Meownster Hunters (`DB_FelyTeam` 67 routes, `DB_ItmtoFelyTeam` 193 rewards, Rank/Distance/Location filters, reward-name search, Monster & Item links).
+  - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all melody/Palico/Meownster JOIN queries match base tables with 0 mismatches.
 - **Phase 10: Hunters for Hire, Wyporium Trade, Veggie Elder, Combinations & Awards [1–2 d]**
   - Hunters for Hire (`DB_Hfh` 130 quests, `DB_ItmtoHfh` 2,473 rewards).
   - Wyporium Trade (`DB_ItmtoWwt` 128 trades, `DB_ItmtoWwtU` 256 materials).

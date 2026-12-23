@@ -11,6 +11,9 @@
         }
       }
     },
+    "%lld min" : {
+
+    },
     "A Mac port of Ping’s Dex for MH4G" : {
       "localizations" : {
         "de" : {
@@ -69,6 +72,9 @@
         }
       }
     },
+    "All" : {
+
+    },
     "Ammo" : {
 
     },
@@ -87,10 +93,46 @@
     "Blast" : {
 
     },
+    "Blunt" : {
+
+    },
+    "Body" : {
+
+    },
+    "Bonus Duration" : {
+
+    },
+    "Bonus Maestro" : {
+
+    },
     "Bow" : {
 
     },
+    "Can’t Load Arena Quest" : {
+
+    },
+    "Can’t Load Arena Quests" : {
+
+    },
     "Can’t Load Armor" : {
+
+    },
+    "Can’t Load Decoration" : {
+
+    },
+    "Can’t Load Decorations" : {
+
+    },
+    "Can’t Load Guild Quest" : {
+
+    },
+    "Can’t Load Guild Quests" : {
+
+    },
+    "Can’t Load Horn Melodies" : {
+
+    },
+    "Can’t Load Horn Melody" : {
 
     },
     "Can’t Load Item" : {
@@ -99,10 +141,46 @@
     "Can’t Load Items" : {
 
     },
+    "Can’t Load Location" : {
+
+    },
+    "Can’t Load Locations" : {
+
+    },
+    "Can’t Load Meownster Hunters" : {
+
+    },
     "Can’t Load Monster" : {
 
     },
     "Can’t Load Monsters" : {
+
+    },
+    "Can’t Load Palico Armor" : {
+
+    },
+    "Can’t Load Palico Armor Piece" : {
+
+    },
+    "Can’t Load Palico Weapon" : {
+
+    },
+    "Can’t Load Palico Weapons" : {
+
+    },
+    "Can’t Load Quest" : {
+
+    },
+    "Can’t Load Quests" : {
+
+    },
+    "Can’t Load Route" : {
+
+    },
+    "Can’t Load Skill Tree" : {
+
+    },
+    "Can’t Load Skills" : {
 
     },
     "Can’t Load Weapon" : {
@@ -127,6 +205,9 @@
 
     },
     "Cut" : {
+
+    },
+    "Cutting" : {
 
     },
     "Dragon" : {
@@ -202,10 +283,25 @@
     "Female" : {
 
     },
+    "Filter gathering items in this location (⌥⌘F)" : {
+
+    },
+    "Filter Guild Quest rewards (⌥⌘F)" : {
+
+    },
+    "Filter Items" : {
+
+    },
+    "Filter Items…" : {
+
+    },
     "Fire" : {
 
     },
     "Gathering" : {
+
+    },
+    "Gear Set" : {
 
     },
     "Great Sword" : {
@@ -230,6 +326,9 @@
 
     },
     "Heavy Bowgun" : {
+
+    },
+    "HP" : {
 
     },
     "Hunters for Hire Rewards" : {
@@ -302,7 +401,22 @@
     "Impact" : {
 
     },
+    "Included In" : {
+
+    },
+    "Included Skill" : {
+
+    },
+    "Included Skills" : {
+
+    },
     "Insect Glaive" : {
+
+    },
+    "Intruder %lld" : {
+
+    },
+    "Item Box" : {
 
     },
     "Items" : {
@@ -375,7 +489,13 @@
     "Long Sword" : {
 
     },
+    "Main Quest" : {
+
+    },
     "Male" : {
+
+    },
+    "Map" : {
 
     },
     "Meownster Hunters Rewards" : {
@@ -384,19 +504,52 @@
     "Method" : {
 
     },
+    "Monster %lld" : {
+
+    },
     "Monster Drops" : {
 
     },
     "Mount" : {
 
     },
+    "No Matching Arena Quests" : {
+
+    },
     "No Matching Armor" : {
+
+    },
+    "No Matching Decorations" : {
+
+    },
+    "No Matching Guild Quests" : {
 
     },
     "No Matching Items" : {
 
     },
+    "No Matching Locations" : {
+
+    },
+    "No Matching Melodies" : {
+
+    },
     "No Matching Monsters" : {
+
+    },
+    "No Matching Palico Armor" : {
+
+    },
+    "No Matching Palico Weapons" : {
+
+    },
+    "No Matching Quests" : {
+
+    },
+    "No Matching Routes" : {
+
+    },
+    "No Matching Skills" : {
 
     },
     "No Matching Weapons" : {
@@ -475,6 +628,9 @@
     "Part Map" : {
 
     },
+    "Players" : {
+
+    },
     "Poison" : {
 
     },
@@ -484,7 +640,13 @@
     "Rank" : {
 
     },
+    "Recipe %lld" : {
+
+    },
     "Resistances" : {
+
+    },
+    "Role" : {
 
     },
     "Same Set" : {
@@ -566,6 +728,12 @@
     "Stun" : {
 
     },
+    "Subquest" : {
+
+    },
+    "Subquest HRP" : {
+
+    },
     "Switch Axe" : {
 
     },
@@ -606,6 +774,9 @@
 
     },
     "Veggie Elder Trades This For" : {
+
+    },
+    "View Monster" : {
 
     },
     "Waist" : {
