@@ -129,6 +129,8 @@ final class MH3GDexConfiguration: NSObject, DexAppConfiguration {
             return DecorationModuleController(context: context)
         case .hornMelody:
             return HornMelodyModuleController(context: context)
+        case .item:
+            return ItemModuleController(context: context)
         case .armorSetBuilder:
             return ArmorSetBuilderModuleController()
         case .armorSetFinder:
