@@ -1,0 +1,112 @@
+# MH4G Dex Port Plan
+
+Port of the Windows app `MH4G Dex.exe` (v1.0 Build 7, 2016-10-07) to a native **macOS** app in the Xcode project at `Xcode/`. Paths in this plan are relative to this folder (`MH4G Dex/` in the repo).
+
+- **Source:** `Windows/MH4G Dex.exe`, a 32-bit WinForms app obfuscated with Dotfuscator, reading SQLite through System.Data.SQLite.
+- **Target:** `Xcode/MH4G Dex.xcodeproj`, macOS only, minimum **macOS 26 Tahoe**. Swift 6 language mode with `nonisolated` default isolation and upcoming features (`NonisolatedNonsendingByDefault`, `InferIsolatedConformances`, `MemberImportVisibility`), matching `Packages/DexKit` and `MHXX Dex` / `MHRS Dex` / `Poke Dex`.
+- **Shared packages:** `Packages/DexKit` (`DexAppKit` + `MHDexKit`).
+- **UI:** AppKit built in code, reusing `DexAppKit` (`DexMainWindowController`, `DexNavigator`, `DexWindowContext`, `DexAppContext`, `DexAboutInfo`, `EntryListViewController`, `EntryDetailViewController`, `EntryTreeListViewController`, `FilterViewController`, `DexSettingsRow`, state restoration hooks).
+
+---
+
+## 1. Evidence summary (static analysis of `Windows/`)
+
+| Fact | Evidence |
+|---|---|
+| Database is disguised & RC4-encrypted | `System.Data.SQLite.Linq.dll` (5.25 MB, 5,127 pages × 1,024 bytes). Password stored across int32 FieldRVA arrays starting at `0xd27a00`: `cURSE!uR!fAMILY!iF!u!hACKED!tHIS!!`. System.Data.SQLite legacy RC4 codec. |
+| Schema | **80 tables**, 9 language columns (`_0`…`_8`: en, zh-CN, zh-TW, ja, ko, de, fr, it, es), **0 empty language columns**. |
+| UI strings | `Windows/Language/Language.*.resources`: **232 keys × 9 languages**. |
+| Game icons | `MH4G_Dex.Resource Image.resources` + launcher `w.resources`: **2,734 images** (21 `Module_*` icons). |
+| Equipment pictures | `System.Data.SQLite.EF6.dll` (57.1 MB, assembly `Image_MH4G_ImgFile`): **2,593 pictures (56.2 MB)** across `WpnImg` (997), `AmrImgM` (615), `AmrImgF` (617), `FelyWpnImg` (184), `FelyAmrImg` (180). |
+| Weapon upgrade tree | Hard-coded in MethodDef `0x06000108` (83,615 bytes) filling `TreeNode[]` indexed by `Wpn_ID`, starting at `IL_0024` after a Dotfuscator switch prologue. |
+| 21 modules | `Mon`, `Wpn`, `Amr`, `Skl`, `Jew`, `Itm`, `Qst`, `Loc`, `Gid`, `Ara`, `HHSong`, `FelyWpn`, `FelyAmr`, `FelyTeam`, `Hfh`, `Wwt`, `Vet`, `Cbo`, `Awd`, `Asb`, `Asf`. |
+
+### 1.1 `DexKit` / `MHDexKit` reuse assessment
+
+| Component | Status | Notes |
+|---|---|---|
+| `DexAppKit` (entire layer) | **100% reused** | Window chrome, sidebar, history, `DexWindowContext`, `DexAppContext`, `DexAboutInfo`, `EntryListViewController`, `EntryDetailViewController`, `EntryTreeListViewController`, `FilterViewController`, `DexSettingsRow`, state restoration, 9-language localizations. |
+| `SlotsView` | **Reused as-is** | MH4G uses old-gen slot counts `0…3` (`◯◯–`), matching `MHXX Dex`. |
+| `Sharpness` / `SharpnessView` | **Reused as-is** | 14-digit 7-color sharpness encoding + Sharpness +1 flag (`SharpP1`). |
+| `ResistanceShade` / `ResistanceRow` | **Reused as-is** | Same `Stat_01`…`Stat_05` icons and shading ramp. |
+| `EquipmentPicturesView` / `BadgeView.rarity(_:)` | **Reused as-is** | Same display strip and localized rarity badge. |
+
+---
+
+## 2. Phases
+
+Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+ (or `swiftc -swift-version 6 -warnings-as-errors`) and verify queries against `mh4g.sqlite` via throwaway scripts.
+
+### M0: Groundwork
+
+- **G1: Data, strings, images, and weapon tree [1 d]** ✅ done 2026-12-22
+  - `Tools/decrypt_db.py` → `Xcode/MH4G Dex/Resources/mh4g.sqlite` (5,127 pages).
+  - `Tools/dump_schema.py` → `Tools/schema.md` (80 tables, 0 empty language columns).
+  - `Tools/extract_strings.py` → `Xcode/MH4G Dex/Resources/Dex.xcstrings` (232 keys × 9 languages).
+  - `Tools/extract_images.py` → `GameImages.xcassets` (2,734 icons) and `EquipmentImages.xcassets` (2,593 pictures, 56.2 MB).
+  - `Tools/extract_weapon_tree.py` → `Xcode/MH4G Dex/Resources/WeaponTree.json` (1,712 weapons with upgrades, 1,930 upgrade links).
+  - **Verification:** `DB_Wpn.Child` count mismatches: **0** across all 2,331 weapons.
+  - **Done when:** ✅ all resources extracted and `WeaponTree.json` matches `DB_Wpn.Child` with 0 mismatches.
+
+### M1: Foundation
+
+- **Phase 1: Scaffold `MH4G Dex.xcodeproj` & App shell [1 d]**
+  - Create `Xcode/MH4G Dex.xcodeproj` (Xcode 27 `project.xcproj`, Swift 6, `nonisolated`, macOS 26.0, linking `Packages/DexKit`).
+  - Create `MH4GDexApp.swift` (`MH4GDexConfiguration` using `DexAboutInfo`), `Module.swift` (21 modules across sidebar sections), `Assets.xcassets`, `Localizable.xcstrings`, and shared scheme.
+  - **Done when:** `MH4G Dex` compiles cleanly in Swift 6 mode (`-warnings-as-errors`) and opens with the 21-module sidebar.
+
+### M2: Core Modules
+
+- **Phase 2: Items (list & detail) [1–2 d]**
+  - `DB_Itm` (1,913 items), filters, and cross-link detail sections (combinations, Wyporium trades, Veggie Elder, gathering, monster drops, quest rewards, Guild Quests, Hunters for Hire, Meownster Hunters, weapons, armor, decorations, Palico gear).
+- **Phase 3: Monsters (hitzones, ailments, traps & drops) [1–2 d]**
+  - `ID_Mon_Name` (110 monsters), `DB_Mon_Weak` (847 hitzones), `DB_Mon_Ail` (742 ailment tolerances), `DB_Mon_Trap` (530 trap/item effectiveness rows), ranked `DB_ItmtoMon` (4,336 drops), and quest appearances.
+- **Phase 4: Weapons (tree, list, filters, detail) [2 d]**
+  - All 14 weapon classes (`DB_Wpn`, 2,331 weapons + `DB_Wpn_Gun`, 12,116 bowgun ammo rows + `DB_HHSongtoWpn`, 836 melody links), `WeaponTree.json`, Sharpness + Handicraft `+0/+1`, Bowgun ammo & Rapid Fire, Bow coatings, Charge Blade / Switch Axe phials, Insect Glaive kinsect type, `WpnImg` pictures, and state restoration.
+- **Phase 5: Armor (list, filters, detail) [1–2 d]**
+  - `DB_Amr` (3,119 pieces), Part/Class (Blademaster/Gunner)/Gender/Rarity/Slots/Skill filters, `ResistanceShade`, `SlotsView`, skills (`DB_SklTreetoAmr`, 11,770 rows), materials (`DB_ItmtoAmr`, 11,656 rows), `AmrImgM`/`AmrImgF` pictures, and series sets.
+- **Phase 6: Skills & Decorations [1 d]**
+  - `DB_Skl` (278 skills across 144 skill trees), `DB_CompSkl` (55 compound skill definitions, e.g., Honed Blade = Sharpness +1 + Attack Up L), and `DB_Jew` (325 decorations, `DB_SklTreetoJew`, `DB_ItmtoJew`).
+- **Phase 7: Quests (list, filters, detail) [1–2 d]**
+  - `DB_Qst` (572 quests) with Category/Rank/Key/Type/Location/Monster filters, target & intruder icons, and 13,012 reward rows (`DB_ItmtoQst`).
+
+### M3: Secondary Modules
+
+- **Phase 8: Locations, Guild Quests & Arena Quests [1–2 d]**
+  - Locations (`ID_Loc_Name`, `DB_ItmtoLoc`, 4,422 rows + maps + location quests).
+  - Guild Quests (`DB_ItmtoGid`, 4,542 rows, `GidType_*` icons, monster/level/excavated reward filters).
+  - Arena Quests (`DB_Ara` 40 quests, `DB_Ara_Wpn`, `DB_Ara_Amr`, `DB_Ara_Itm`, `DB_Ara_ItmBox`).
+- **Phase 9: Horn Melodies, Palico Gear & Meownster Hunters [1–2 d]**
+  - Hunting Horn Melodies (`DB_HHSong` 75 melodies, `HHNote_*` icons, `DB_HHSongtoWpn` links).
+  - Palico Weapons (`DB_FelyWpn` 184) & Palico Armor (`DB_FelyAmr` 349) with `FelyWpnImg`/`FelyAmrImg` pictures.
+  - Meownster Hunters (`DB_FelyTeam` 67 routes, `DB_ItmtoFelyTeam` 193 rewards).
+- **Phase 10: Hunters for Hire, Wyporium Trade, Veggie Elder, Combinations & Awards [1–2 d]**
+  - Hunters for Hire (`DB_Hfh` 130 quests, `DB_ItmtoHfh` 2,473 rewards).
+  - Wyporium Trade (`DB_ItmtoWwt` 128 trades, `DB_ItmtoWwtU` 256 materials).
+  - Veggie Elder (`DB_ItmtoVet` 362 trades).
+  - Combinations (`DB_ItmtoCbo` 168 recipes, `.singlePane`) & Awards (`ID_Awd_Name`/`ID_Awd_Des` 180 awards, `.singlePane`).
+
+### M4: Set Tools
+
+- **Phase 11: Armor Set Builder (`Asb`) & My Talisman [2 d]**
+  - `.mh4gset` `NSDocument` with autosave, Versions, undo, `DexAppContext`, points-based skill calculator (including Torso Up & compound skills), My Talisman manager with CSV import/export, Set Code import/export, stats, and materials.
+- **Phase 12: Armor Set Finder (`Asf`) [2 d]**
+  - Branch-and-bound solver for MH4G points-based skills, Blademaster/Gunner & Gender filters, talisman pool, armor/decoration blacklist (`ExclusionStore`), live preview, and Open in Set Builder.
+
+### M5: Polish
+
+- **Phase 13: 9-language localization, accessibility & App Icon [1 d]**
+  - Complete 9-language `Localizable.xcstrings`, VoiceOver labels/tooltips, 10-size macOS `AppIcon.appiconset`, and full Swift 6 `-warnings-as-errors` audit.
+
+---
+
+## 3. Milestones
+
+| Milestone | Phases | Status |
+|---|---|---|
+| M0 Groundwork | G1 | ✅ Done 2026-12-22 |
+| M1 Foundation | 1 | ⬜ Pending |
+| M2 Core | 2–7 | ⬜ Pending |
+| M3 Secondary | 8–10 | ⬜ Pending |
+| M4 Set tools | 11–12 | ⬜ Pending |
+| M5 Polish | 13 | ⬜ Pending |
