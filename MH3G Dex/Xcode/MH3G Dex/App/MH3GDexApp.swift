@@ -115,6 +115,10 @@ final class MH3GDexConfiguration: NSObject, DexAppConfiguration {
         switch Module(moduleID: moduleID) {
         case .monster:
             return MonsterModuleController(context: context)
+        case .quest:
+            return QuestModuleController(context: context)
+        case .location:
+            return LocationModuleController(context: context)
         case .armorSetBuilder:
             return ArmorSetBuilderModuleController()
         case .armorSetFinder:
