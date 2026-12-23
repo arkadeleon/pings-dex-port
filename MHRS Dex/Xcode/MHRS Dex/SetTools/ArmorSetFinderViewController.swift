@@ -162,16 +162,20 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         maxRankControl.controlSize = .small
         maxRankControl.target = self
         maxRankControl.action = #selector(criteriaChanged(_:))
+        maxRankControl.setAccessibilityLabel(String(localized: "Rank"))
 
         genderControl.selectedSegment = 0
         genderControl.controlSize = .small
         genderControl.target = self
         genderControl.action = #selector(criteriaChanged(_:))
+        genderControl.setAccessibilityLabel(String(localized: "Gender", table: "Dex"))
 
-        for popup in weaponSlotPopUps {
+        for (index, popup) in weaponSlotPopUps.enumerated() {
             popup.controlSize = .small
             popup.target = self
             popup.action = #selector(criteriaChanged(_:))
+            popup.setAccessibilityLabel("\(String(localized: "Weapon Slots")) \(index + 1)")
+            popup.toolTip = "\(String(localized: "Weapon Slots")) \(index + 1)"
             for lv in 0...4 {
                 let item = NSMenuItem(title: lv == 0 ? "–" : "\(lv)", action: nil, keyEquivalent: "")
                 item.tag = lv
@@ -738,8 +742,11 @@ private final class FinderTargetSkillCellView: NSTableCellView {
         levelPopUp.controlSize = .mini
         levelPopUp.target = target
         levelPopUp.action = levelAction
+        levelPopUp.setAccessibilityLabel(String(localized: "Level"))
 
-        removeButton.image = NSImage(systemSymbolName: "minus.circle.fill", accessibilityDescription: nil)
+        let removeTitle = String(localized: "Remove")
+        removeButton.image = NSImage(systemSymbolName: "minus.circle.fill", accessibilityDescription: removeTitle)
+        removeButton.toolTip = removeTitle
         removeButton.isBordered = false
         removeButton.controlSize = .small
         removeButton.contentTintColor = .secondaryLabelColor
@@ -801,7 +808,9 @@ private final class FinderAvailableSkillCellView: NSTableCellView {
         subtitleLabel.lineBreakMode = .byTruncatingTail
         subtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        actionButton.image = NSImage(systemSymbolName: "plus.circle.fill", accessibilityDescription: nil)
+        let addTitle = String(localized: "Add")
+        actionButton.image = NSImage(systemSymbolName: "plus.circle.fill", accessibilityDescription: addTitle)
+        actionButton.toolTip = addTitle
         actionButton.isBordered = false
         actionButton.controlSize = .small
         actionButton.contentTintColor = .secondaryLabelColor

@@ -100,8 +100,11 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 
 ### M5: Polish
 
-- **Phase 13: Accessibility, 9-language localization & App Icon [1 d]**
-  - Translate `Localizable.xcstrings`, verify VoiceOver labels and tooltips, add macOS App Icon, full Swift 6 audit.
+- **Phase 13: Accessibility, 9-language localization & App Icon [1 d]** ✅ done 2026-12-22
+  - Translated all 264 keys in `Localizable.xcstrings` across all 9 languages (reused 92 from `MHXX Dex`, translated 27 MHRS-specific keys, removed 2 stale keys; 0 untranslated).
+  - Added VoiceOver accessibility labels and tooltips for icon-only buttons and Set Finder controls (and verified `SlotLevelsView` accessibility).
+  - Generated 10-size macOS `AppIcon.appiconset` (16×16 through 512×512@2x) featuring Malzeno (`Mon_B_091`) on a Sunbreak crimson-obsidian squircle.
+  - Full Swift 6 (`-warnings-as-errors`) audit across `DexAppKit`, `MHDexKit`, `MHRS Dex`, `MHXX Dex`, and `Poke Dex`.
 
 ---
 
@@ -114,4 +117,4 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 | M2 Core | 2–7 | ✅ Done 2026-12-22 |
 | M3 Secondary | 8–10 | ✅ Done 2026-12-22 |
 | M4 Set tools | 11–12 | ✅ Done 2026-12-22 |
-| M5 Polish | 13 | Not started |
+| M5 Polish | 13 | ✅ Done 2026-12-22 |
