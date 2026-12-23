@@ -64,7 +64,12 @@ final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
     }
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
-        let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
-        return PlaceholderModuleController(title: title)
+        switch Module(moduleID: moduleID) {
+        case .item:
+            return ItemModuleController(context: context)
+        default:
+            let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
+            return PlaceholderModuleController(title: title)
+        }
     }
 }

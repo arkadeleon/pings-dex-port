@@ -57,8 +57,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 
 ### M2: Core Modules
 
-- **Phase 2: Items (list & detail) [1–2 d]**
-  - `DB_Itm` (1,913 items), filters, and cross-link detail sections (combinations, Wyporium trades, Veggie Elder, gathering, monster drops, quest rewards, Guild Quests, Hunters for Hire, Meownster Hunters, weapons, armor, decorations, Palico gear).
+- **Phase 2: Items (list & detail) [1–2 d]** ✅ done 2026-12-22
+  - `DB_Itm` (1,913 items), rarity filter, and 18 cross-link detail sections (combinations, Wyporium trades, Veggie Elder, gathering, monster drops, quest rewards, Guild Quests, Arena Quests, Hunters for Hire, Meownster Hunters, weapons, armor, decorations, Palico gear).
+  - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all 18 detail JOIN queries match base table row counts with 0 mismatches.
 - **Phase 3: Monsters (hitzones, ailments, traps & drops) [1–2 d]**
   - `ID_Mon_Name` (110 monsters), `DB_Mon_Weak` (847 hitzones), `DB_Mon_Ail` (742 ailment tolerances), `DB_Mon_Trap` (530 trap/item effectiveness rows), ranked `DB_ItmtoMon` (4,336 drops), and quest appearances.
 - **Phase 4: Weapons (tree, list, filters, detail) [2 d]**
