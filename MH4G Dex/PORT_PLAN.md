@@ -69,8 +69,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 - **Phase 5: Armor (list, filters, detail) [1–2 d]** ✅ done 2026-12-22
   - `DB_Amr` (3,119 pieces), Part/Class (Blademaster/Gunner)/Gender/Rarity (`1–10`)/Slots (`0–3`)/Skill Tree A & B filters, `ResistanceShade`, `EquipmentPicturesView` (`AmrImgM`/`AmrImgF`), skills (`DB_SklTreetoAmr`, 11,770 rows), materials (`DB_ItmtoAmr`, 11,656 rows), and same-set pieces with totaled defense & resistances.
   - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all armor/skill/material JOIN queries and assets match base tables with 0 mismatches.
-- **Phase 6: Skills & Decorations [1 d]**
-  - `DB_Skl` (278 skills across 144 skill trees), `DB_CompSkl` (55 compound skill definitions, e.g., Honed Blade = Sharpness +1 + Attack Up L), and `DB_Jew` (325 decorations, `DB_SklTreetoJew`, `DB_ItmtoJew`).
+- **Phase 6: Skills & Decorations [1 d]** ✅ done 2026-12-22
+  - `DB_Skl` (278 skills across 144 skill trees), `DB_CompSkl` (55 compound skill relations across 24 compound skills / 52 component skills, bidirectional links in skill detail), and `DB_Jew` (325 decoration recipes across 289 items, numbering 36 dual-recipe decorations and formatting 87 relic-only `Price <= 0` entries as `–`, `DB_SklTreetoJew` 509 rows, `DB_ItmtoJew` 633 rows).
+  - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all skill/compound/decoration JOIN queries match base tables with 0 mismatches.
 - **Phase 7: Quests (list, filters, detail) [1–2 d]**
   - `DB_Qst` (572 quests) with Category/Rank/Key/Type/Location/Monster filters, target & intruder icons, and 13,012 reward rows (`DB_ItmtoQst`).
 
