@@ -135,6 +135,18 @@ final class MH3GDexConfiguration: NSObject, DexAppConfiguration {
             return ArenaQuestModuleController(context: context)
         case .huntersForHire:
             return HuntersForHireModuleController(context: context)
+        case .award:
+            return AwardModuleController(context: context)
+        case .combination:
+            return CombinationModuleController(context: context)
+        case .argosyCaptain:
+            return ArgosyCaptainModuleController(context: context)
+        case .huntingFleet:
+            return HuntingFleetModuleController(context: context)
+        case .villagerRequest:
+            return VillagerRequestModuleController(context: context)
+        case .veggieElder:
+            return VeggieElderModuleController(context: context)
         case .armorSetBuilder:
             return ArmorSetBuilderModuleController()
         case .armorSetFinder:
