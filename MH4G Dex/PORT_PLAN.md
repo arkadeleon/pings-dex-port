@@ -60,8 +60,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 - **Phase 2: Items (list & detail) [1–2 d]** ✅ done 2026-12-22
   - `DB_Itm` (1,913 items), rarity filter, and 18 cross-link detail sections (combinations, Wyporium trades, Veggie Elder, gathering, monster drops, quest rewards, Guild Quests, Arena Quests, Hunters for Hire, Meownster Hunters, weapons, armor, decorations, Palico gear).
   - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all 18 detail JOIN queries match base table row counts with 0 mismatches.
-- **Phase 3: Monsters (hitzones, ailments, traps & drops) [1–2 d]**
-  - `ID_Mon_Name` (110 monsters), `DB_Mon_Weak` (847 hitzones), `DB_Mon_Ail` (742 ailment tolerances), `DB_Mon_Trap` (530 trap/item effectiveness rows), ranked `DB_ItmtoMon` (4,336 drops), and quest appearances.
+- **Phase 3: Monsters (hitzones, ailments, traps & drops) [1–2 d]** ✅ done 2026-12-22
+  - `ID_Mon_Name` (106 monsters, IDs 1–106), `DB_Mon_Weak` (847 hitzones with `MonPart_*` part maps and element shading), `DB_Mon_Ail` (742 ailment tolerances), `DB_Mon_Trap` (530 trap/item effectiveness rows), ranked `DB_ItmtoMon` (4,336 drops across Low/High/G), and quest appearances (`DB_Qst`).
+  - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all detail JOIN queries match base table counts with 0 mismatches.
 - **Phase 4: Weapons (tree, list, filters, detail) [2 d]**
   - All 14 weapon classes (`DB_Wpn`, 2,331 weapons + `DB_Wpn_Gun`, 12,116 bowgun ammo rows + `DB_HHSongtoWpn`, 836 melody links), `WeaponTree.json`, Sharpness + Handicraft `+0/+1`, Bowgun ammo & Rapid Fire, Bow coatings, Charge Blade / Switch Axe phials, Insect Glaive kinsect type, `WpnImg` pictures, and state restoration.
 - **Phase 5: Armor (list, filters, detail) [1–2 d]**
