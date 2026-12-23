@@ -50,10 +50,10 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 
 ### M1: Foundation
 
-- **Phase 1: Scaffold `MH4G Dex.xcodeproj` & App shell [1 d]**
+- **Phase 1: Scaffold `MH4G Dex.xcodeproj` & App shell [1 d]** ✅ done 2026-12-22
   - Create `Xcode/MH4G Dex.xcodeproj` (Xcode 27 `project.xcproj`, Swift 6, `nonisolated`, macOS 26.0, linking `Packages/DexKit`).
   - Create `MH4GDexApp.swift` (`MH4GDexConfiguration` using `DexAboutInfo`), `Module.swift` (21 modules across sidebar sections), `Assets.xcassets`, `Localizable.xcstrings`, and shared scheme.
-  - **Done when:** `MH4G Dex` compiles cleanly in Swift 6 mode (`-warnings-as-errors`) and opens with the 21-module sidebar.
+  - **Done when:** ✅ `MH4G Dex` compiles cleanly in Swift 6 mode (`-warnings-as-errors`) with all 21 module icons and localized titles verified.
 
 ### M2: Core Modules
 
@@ -105,7 +105,7 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 | Milestone | Phases | Status |
 |---|---|---|
 | M0 Groundwork | G1 | ✅ Done 2026-12-22 |
-| M1 Foundation | 1 | ⬜ Pending |
+| M1 Foundation | 1 | ✅ Done 2026-12-22 |
 | M2 Core | 2–7 | ⬜ Pending |
 | M3 Secondary | 8–10 | ⬜ Pending |
 | M4 Set tools | 11–12 | ⬜ Pending |

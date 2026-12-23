@@ -1,0 +1,70 @@
+//
+//  MH4GDexApp.swift
+//  MH4G Dex
+//
+//  Created by Leon Li on 2026/12/22.
+//
+
+import AppKit
+import DexAppKit
+import Observation
+
+@main
+enum MH4GDexApp {
+    @MainActor
+    static func main() {
+        DexAppDelegate.run(configuration: MH4GDexConfiguration())
+    }
+}
+
+/// MH4G-specific settings beyond `DexSettings`.
+@MainActor
+@Observable
+final class MH4GSettings {
+    static let shared = MH4GSettings()
+
+    /// Whether weapon sharpness is shown with Sharpness +1 enabled (0 or 1).
+    var weaponHandicraftLevel: Int {
+        didSet { defaults.set(weaponHandicraftLevel, forKey: Keys.weaponHandicraftLevel) }
+    }
+
+    @ObservationIgnored private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        weaponHandicraftLevel = min(max(defaults.integer(forKey: Keys.weaponHandicraftLevel), 0), 1)
+    }
+
+    private enum Keys {
+        static let weaponHandicraftLevel = "WeaponHandicraftLevel"
+    }
+}
+
+/// Declarative configuration connecting `MH4G Dex` to the shared `DexAppKit` shell.
+@MainActor
+final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
+    let databaseResourceName = "mh4g"
+    let defaultModuleID = Module.monster.moduleID
+
+    var sidebarSections: [DexSidebarSection] {
+        Module.Section.allCases.map { section in
+            DexSidebarSection(
+                title: section.title,
+                modules: section.modules.map(\.descriptor)
+            )
+        }
+    }
+
+    var aboutInfo: DexAboutInfo? {
+        DexAboutInfo(
+            headline: String(localized: "A Mac port of Ping’s Dex for MH4G"),
+            copyrightHeading: String(localized: "Copyright", table: "Dex"),
+            copyrightText: "Copyright © 2013-2015 CAPCOM CO., LTD.\nAll Rights Reserved."
+        )
+    }
+
+    func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
+        let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
+        return PlaceholderModuleController(title: title)
+    }
+}
