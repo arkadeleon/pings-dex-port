@@ -15,11 +15,10 @@ import UniformTypeIdentifiers
 final class TalismanWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate, NSToolbarItemValidation {
     private let listViewController: TalismanListViewController
 
-    init(store: TalismanStore? = nil) {
+    init(store: TalismanStore? = nil, appContext: DexAppContext = .current) {
         listViewController = TalismanListViewController(
             store: store ?? .shared,
-            database: DexAppDelegate.currentDatabase,
-            settings: DexAppDelegate.shared?.settings ?? .shared
+            appContext: appContext
         )
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 720, height: 440),
@@ -113,8 +112,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
     let talismanUndoManager = UndoManager()
 
     private let store: TalismanStore
-    private let database: Result<Database, DatabaseError>
-    private let settings: AppSettings
+    private let appContext: DexAppContext
     private let table: ListTable<TalismanRow>
     private let emptyState = EmptyStateView(
         title: String(localized: "No Talismans"),
@@ -122,16 +120,15 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
     )
 
     private var skillTrees: [TalismanSkillTreeOption] = []
-    private var skillTreeNames: [Int: String] = [:]
-    private var rowIDs: [UUID: Int] = [:]
+    private var skillTreeNames: [Int : String] = [:]
+    private var rowIDs: [UUID : Int] = [:]
     private var nextRowID = 1
     private var loadTask: Task<Void, Never>?
     private var observationTasks: [Task<Void, Never>] = []
 
-    init(store: TalismanStore, database: Result<Database, DatabaseError>, settings: AppSettings) {
+    init(store: TalismanStore, appContext: DexAppContext = .current) {
         self.store = store
-        self.database = database
-        self.settings = settings
+        self.appContext = appContext
         let columns: [TableColumnSpec<TalismanRow>] = [
             TableColumnSpec(
                 id: "Rare",
@@ -225,8 +222,9 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
 
     override func viewWillAppear() {
         super.viewWillAppear()
+        let settings = appContext.settings
         observationTasks = [
-            observeChanges({ [settings] in settings.gameLanguage }) { [weak self] language in
+            observeChanges({ settings.gameLanguage }) { [weak self] language in
                 self?.loadSkillTrees(language: language)
             },
             observeChanges({ [store] in store.talismans }) { [weak self] _ in
@@ -249,7 +247,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
         loadTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let database = try self.database.get()
+                let database = try self.appContext.database.get()
                 let trees = try await TalismanSkillTreeOption.all(in: database, language: language)
                 guard !Task.isCancelled else { return }
                 self.skillTrees = trees
@@ -332,7 +330,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
         let editor = TalismanEditorViewController(
             talisman: talisman,
             skillTrees: skillTrees,
-            sortByName: settings.sortsFilterOptionsByName
+            sortByName: appContext.settings.sortsFilterOptionsByName
         ) { [weak self] saved in
             guard let self else { return }
             if talisman == nil {
@@ -346,7 +344,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
     }
 
     private func openSkillTree(_ id: Int) {
-        DexAppDelegate.shared?.show(destination: Destination(module: .skill, entryID: id))
+        appContext.show(destination: Destination(module: .skill, entryID: id))
     }
 
     // MARK: CSV Import & Export

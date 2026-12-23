@@ -84,12 +84,43 @@ final class MHXXDexConfiguration: NSObject, DexAppConfiguration {
         )
     }
 
-    func setupBeforeLaunch() {
-        _ = ArmorSetDocumentController()
+    var aboutInfo: DexAboutInfo? {
+        DexAboutInfo(
+            headline: String(localized: "A Mac port of Ping’s Dex for MHXX"),
+            sections: [
+                DexAboutInfo.CreditSection(
+                    title: String(localized: "Localization", table: "Dex"),
+                    entries: [
+                        .init(name: "MHVuze", url: "https://youtube.com/mhvuze"),
+                        .init(name: "flashkiller", url: "http://blog.naver.com/flashkiller"),
+                        .init(name: "GiulioSKNVitali", url: "http://sknotes.com"),
+                        .init(name: "Ka_Kui", url: "https://youtube.com/monhanchile/"),
+                        .init(name: "Bllob", url: "http://fr.mogapedia.wikia.com/wiki/Utilisateur:Bllob"),
+                    ]
+                ),
+                DexAboutInfo.CreditSection(
+                    title: String(localized: "SpThanks", table: "Dex"),
+                    entries: [
+                        .init(name: "MHVuze", role: "In-game data support, Armor screenshots", url: "https://youtube.com/mhvuze"),
+                        .init(name: "breakds", role: "Armor Set Finder, Tech support", url: "https://github.com/breakds"),
+                        .init(name: "掌机迷", role: "Sharpness, Screenshot support", url: "http://weibo.com/npgm"),
+                        .init(name: "People helping other Dex(s)", role: "Thank you for helping the Dex series"),
+                        .init(name: "dasding and team", role: "Unofficial English translation"),
+                        .init(name: "ACG汉化组", role: "Unofficial Chinese translation", url: "http://weibo.com/acghh"),
+                        .init(name: "Shan", role: "Web version developer"),
+                        .init(name: "svanheulen", role: "DLC data decryption", url: "https://github.com/svanheulen"),
+                        .init(name: "Zeff and team", role: "Unofficial Spanish translation"),
+                        .init(name: "팀 갈무리", role: "Unofficial Korean translation"),
+                    ]
+                ),
+            ],
+            copyrightHeading: String(localized: "Copyright", table: "Dex"),
+            copyrightText: "Copyright © 2015-2018 CAPCOM CO., LTD.\nAll Rights Reserved."
+        )
     }
 
-    func showAboutPanel() {
-        AboutPanel.show()
+    func setupBeforeLaunch() {
+        _ = ArmorSetDocumentController()
     }
 
     /// Window ▸ My Talisman.
@@ -130,10 +161,6 @@ final class MHXXDexConfiguration: NSObject, DexAppConfiguration {
 extension DexAppDelegate {
     var mhxxConfiguration: MHXXDexConfiguration? {
         configuration as? MHXXDexConfiguration
-    }
-
-    static var currentDatabase: Result<Database, DatabaseError> {
-        shared?.database ?? .failure(.notFound("mhxx.sqlite"))
     }
 
     func showTalismansWindow(_ sender: Any?) {

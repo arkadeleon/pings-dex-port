@@ -85,12 +85,16 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
         )
     }
 
-    func setupBeforeLaunch() {
-        _ = ArmorSetDocumentController()
+    var aboutInfo: DexAboutInfo? {
+        DexAboutInfo(
+            headline: String(localized: "A Mac port of Ping’s Dex for MHRS"),
+            copyrightHeading: String(localized: "Copyright", table: "Dex"),
+            copyrightText: "Copyright © 2021-2023 CAPCOM CO., LTD.\nAll Rights Reserved."
+        )
     }
 
-    func showAboutPanel() {
-        AboutPanel.show()
+    func setupBeforeLaunch() {
+        _ = ArmorSetDocumentController()
     }
 
     /// Window ▸ My Talisman.
@@ -146,10 +150,6 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
 extension DexAppDelegate {
     var mhrsConfiguration: MHRSDexConfiguration? {
         configuration as? MHRSDexConfiguration
-    }
-
-    static var currentDatabase: Result<Database, DatabaseError> {
-        shared?.database ?? .failure(.notFound("mhrs.sqlite"))
     }
 
     func showTalismansWindow(_ sender: Any?) {

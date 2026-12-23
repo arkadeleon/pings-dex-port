@@ -21,6 +21,17 @@ public final class DexAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemVa
     public let database: Result<Database, DatabaseError>
     public let settings: DexSettings
 
+    /// Shared app-level context for document windows, utility panels, and sheets outside `DexWindowContext`.
+    public var appContext: DexAppContext {
+        DexAppContext(
+            database: database,
+            settings: settings,
+            openDestination: { [weak self] destination in
+                self?.show(destination: destination)
+            }
+        )
+    }
+
     /// The open main windows. A window controller is released when its window closes.
     private var windowControllers: [DexMainWindowController] = []
 

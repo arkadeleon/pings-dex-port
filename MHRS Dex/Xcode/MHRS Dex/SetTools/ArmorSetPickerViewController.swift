@@ -21,8 +21,17 @@ enum ArmorSetPickerTarget: Equatable {
 /// Collapsible right-hand picker panel inside the Armor Set Builder document window.
 /// Switches between Armor, Decoration, Rampage Decoration, and Talisman selection modes.
 final class ArmorSetPickerViewController: NSViewController {
-    private let database = DexAppDelegate.currentDatabase
-    private let settings = DexAppDelegate.shared?.settings ?? .shared
+    private let appContext: DexAppContext
+
+    init(appContext: DexAppContext = .current) {
+        self.appContext = appContext
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     var onSelectArmor: ((ArmorPart, Armor?) -> Void)?
     var onSelectDecoration: ((EquipmentSlot, Int, Decoration?) -> Void)?
@@ -92,8 +101,9 @@ final class ArmorSetPickerViewController: NSViewController {
 
     override func viewWillAppear() {
         super.viewWillAppear()
+        let settings = appContext.settings
 
-        observeTask = observeChanges({ [settings] in
+        observeTask = observeChanges({
             PickerObservation(language: settings.gameLanguage, sortByName: settings.sortsFilterOptionsByName)
         }) { [weak self] _ in
             self?.reloadCatalogsIfNeeded(force: true)
@@ -419,13 +429,13 @@ final class ArmorSetPickerViewController: NSViewController {
     // MARK: - Catalog Loading
 
     private func reloadCatalogsIfNeeded(force: Bool) {
-        let language = settings.gameLanguage
+        let language = appContext.settings.gameLanguage
         if !force && loadedLanguage == language { return }
         loadedLanguage = language
         loadTask?.cancel()
         loadTask = Task { [weak self] in
             guard let self else { return }
-            guard case .success(let database) = self.database else { return }
+            guard case .success(let database) = self.appContext.database else { return }
             do {
                 async let armor = ArmorQuery.all(in: database, language: language)
                 async let decorations = DecorationQuery.all(in: database, language: language)
@@ -447,7 +457,7 @@ final class ArmorSetPickerViewController: NSViewController {
     }
 
     private func rebuildSkillPopUps() {
-        let sortedTrees = settings.sortsFilterOptionsByName
+        let sortedTrees = appContext.settings.sortsFilterOptionsByName
             ? skillTreeOptions.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             : skillTreeOptions
 

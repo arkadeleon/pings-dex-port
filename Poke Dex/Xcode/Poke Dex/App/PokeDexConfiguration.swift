@@ -35,8 +35,43 @@ final class PokeDexConfiguration: NSObject, DexAppConfiguration, NSMenuItemValid
         )
     }
 
-    func showAboutPanel() {
-        AboutPanel.show()
+    var aboutInfo: DexAboutInfo? {
+        DexAboutInfo(
+            headline: String(localized: "A Mac port of Ping’s PokéDex"),
+            homepageURL: "https://sites.google.com/site/pingsdex/pingspokedex/",
+            sections: [
+                DexAboutInfo.CreditSection(
+                    title: String(localized: "Localization"),
+                    entries: [
+                        .init(name: "Racing", role: "日本語翻訳", url: "http://weibo.com/racing1129"),
+                        .init(name: "xunyi", role: "Deutschübersetzer"),
+                        .init(name: "Simon ZHANG", role: "traduction française", url: "https://www.facebook.com/qi.zhang.10"),
+                        .init(name: "Kefreddo", role: "Traduzione in italiano"),
+                        .init(name: "alukachu", role: "Traduzione in italiano"),
+                        .init(name: "Carlos", role: "traductor español"),
+                    ]
+                ),
+                DexAboutInfo.CreditSection(
+                    title: String(localized: "SpThanks", table: "Dex"),
+                    entries: [
+                        .init(name: "JohniX", role: "Dex advisor"),
+                        .init(name: "Freedom12", role: "Data entry"),
+                        .init(name: "CROD / longbb", role: "Artist"),
+                        .init(name: "vincent.lion / jaggy / pm_kb / Hippopo / Firedom", role: "Beta test"),
+                    ]
+                ),
+                DexAboutInfo.CreditSection(
+                    title: String(localized: "Reference", table: "Dex"),
+                    entries: [
+                        .init(name: "ポケモンずかん｜ポケモンだいすきクラブ", url: "http://www.pokemon.jp/zukan/"),
+                        .init(name: "Pokédex | Pokemon.com", url: "http://www.pokemon.com/us/pokedex/"),
+                        .init(name: "Project Pokemon", url: "http://projectpokemon.org/"),
+                    ]
+                ),
+            ],
+            copyrightHeading: String(localized: "Copyright", table: "Dex"),
+            copyrightText: "Copyright © 1995-2016 Nintendo, Creatures, Gamefreak and Pokémon Inc."
+        )
     }
 
     func makeWindowToolbarAccessory(context: DexWindowContext) -> WindowToolbarAccessory? {

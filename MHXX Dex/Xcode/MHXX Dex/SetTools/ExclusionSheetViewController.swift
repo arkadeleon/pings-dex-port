@@ -13,8 +13,17 @@ import Observation
 /// (matching form `p`, `Form_Dex_Asf_Excl`).
 final class ExclusionSheetViewController: NSViewController {
     private let store = ExclusionStore.shared
-    private let database = DexAppDelegate.currentDatabase
-    private let settings = DexAppDelegate.shared?.settings ?? .shared
+    private let appContext: DexAppContext
+
+    init(appContext: DexAppContext = .current) {
+        self.appContext = appContext
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     private enum Mode: Int {
         case armor = 0
@@ -180,11 +189,11 @@ final class ExclusionSheetViewController: NSViewController {
     }
 
     private func loadCatalogs() {
-        let language = settings.gameLanguage
+        let language = appContext.settings.gameLanguage
         loadTask?.cancel()
         loadTask = Task { [weak self] in
             guard let self else { return }
-            guard case .success(let database) = self.database else { return }
+            guard case .success(let database) = self.appContext.database else { return }
             do {
                 async let armor = Armor.all(in: database, language: language)
                 async let jewels = Decoration.all(in: database, language: language)

@@ -22,10 +22,10 @@ final class ArmorSetSplitViewController: NSSplitViewController {
         pickerItem.isCollapsed
     }
 
-    init(document: ArmorSetDocument) {
+    init(document: ArmorSetDocument, appContext: DexAppContext = .current) {
         self.document = document
-        self.mainViewController = ArmorSetMainViewController(document: document)
-        self.pickerViewController = ArmorSetPickerViewController()
+        self.mainViewController = ArmorSetMainViewController(document: document, appContext: appContext)
+        self.pickerViewController = ArmorSetPickerViewController(appContext: appContext)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -137,8 +137,7 @@ final class ArmorSetSplitViewController: NSSplitViewController {
 
 final class ArmorSetMainViewController: NSViewController {
     private let document: ArmorSetDocument
-    private let database = DexAppDelegate.currentDatabase
-    private let settings = DexAppDelegate.shared?.settings ?? .shared
+    private let appContext: DexAppContext
 
     var onRequestPicker: ((ArmorSetPickerTarget) -> Void)?
     private(set) var summary: ArmorSetSummary = .empty
@@ -164,8 +163,9 @@ final class ArmorSetMainViewController: NSViewController {
     private var observeTask: Task<Void, Never>?
     private var loadTask: Task<Void, Never>?
 
-    init(document: ArmorSetDocument) {
+    init(document: ArmorSetDocument, appContext: DexAppContext = .current) {
         self.document = document
+        self.appContext = appContext
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -185,8 +185,9 @@ final class ArmorSetMainViewController: NSViewController {
 
     override func viewWillAppear() {
         super.viewWillAppear()
+        let settings = appContext.settings
 
-        observeTask = observeChanges({ [document, settings] in
+        observeTask = observeChanges({ [document] in
             SetObservation(set: document.model.armorSet, language: settings.gameLanguage)
         }) { [weak self] _ in
             self?.reloadSummary()
@@ -331,15 +332,15 @@ final class ArmorSetMainViewController: NSViewController {
         })
 
         skillsTable = ListTable(autosaveName: "ArmorSetSkillsTable", columns: skillCols, id: \.id)
-        skillsTable.linkAction = { row, colID in
+        skillsTable.linkAction = { [appContext] row, colID in
             guard colID == "Tree" else { return nil }
             return {
-                DexAppDelegate.shared?.show(destination: Destination(module: .skill, entryID: row.id))
+                appContext.show(destination: Destination(module: .skill, entryID: row.id))
             }
         }
         skillsTable.tableView.onOpen = { [weak self] _ in
-            guard let row = self?.skillsTable.selectedRow else { return }
-            DexAppDelegate.shared?.show(destination: Destination(module: .skill, entryID: row.id))
+            guard let self, let row = self.skillsTable.selectedRow else { return }
+            self.appContext.show(destination: Destination(module: .skill, entryID: row.id))
         }
 
         // Stats table
@@ -380,15 +381,15 @@ final class ArmorSetMainViewController: NSViewController {
             statCols.append(resCol)
         }
         statsTable = ListTable(autosaveName: "ArmorSetStatsTable", columns: statCols, id: \.id)
-        statsTable.linkAction = { row, colID in
+        statsTable.linkAction = { [appContext] row, colID in
             guard colID == "Armor", let armorID = row.armorID else { return nil }
             return {
-                DexAppDelegate.shared?.show(destination: Destination(module: .armor, entryID: armorID))
+                appContext.show(destination: Destination(module: .armor, entryID: armorID))
             }
         }
         statsTable.tableView.onOpen = { [weak self] _ in
-            guard let row = self?.statsTable.selectedRow, let armorID = row.armorID else { return }
-            DexAppDelegate.shared?.show(destination: Destination(module: .armor, entryID: armorID))
+            guard let self, let row = self.statsTable.selectedRow, let armorID = row.armorID else { return }
+            self.appContext.show(destination: Destination(module: .armor, entryID: armorID))
         }
 
         // Materials table
@@ -399,15 +400,15 @@ final class ArmorSetMainViewController: NSViewController {
             .number("Qty", title: String(localized: "Quantity", table: "Dex"), width: 70) { $0.material.quantity },
         ]
         materialsTable = ListTable(autosaveName: "ArmorSetMaterialsTable", columns: materialCols, id: \.id)
-        materialsTable.linkAction = { row, colID in
+        materialsTable.linkAction = { [appContext] row, colID in
             guard colID == "Item" else { return nil }
             return {
-                DexAppDelegate.shared?.show(destination: Destination(module: .item, entryID: row.id))
+                appContext.show(destination: Destination(module: .item, entryID: row.id))
             }
         }
         materialsTable.tableView.onOpen = { [weak self] _ in
-            guard let row = self?.materialsTable.selectedRow else { return }
-            DexAppDelegate.shared?.show(destination: Destination(module: .item, entryID: row.id))
+            guard let self, let row = self.materialsTable.selectedRow else { return }
+            self.appContext.show(destination: Destination(module: .item, entryID: row.id))
         }
 
         for scroll in [skillsTable.scrollView, statsTable.scrollView, materialsTable.scrollView] {
@@ -426,11 +427,11 @@ final class ArmorSetMainViewController: NSViewController {
 
     private func reloadSummary() {
         let currentSet = document.model.armorSet
-        let language = settings.gameLanguage
+        let language = appContext.settings.gameLanguage
         loadTask?.cancel()
         loadTask = Task { [weak self] in
             guard let self else { return }
-            guard case .success(let database) = self.database else { return }
+            guard case .success(let database) = self.appContext.database else { return }
             do {
                 let loaded = try await ArmorSetSummaryQuery.load(for: currentSet, in: database, language: language)
                 guard !Task.isCancelled else { return }

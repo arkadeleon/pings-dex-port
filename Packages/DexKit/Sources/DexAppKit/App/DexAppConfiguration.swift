@@ -46,6 +46,8 @@ public protocol DexAppConfiguration: AnyObject {
     var showsDisplaySettings: Bool { get }
     /// Optional app-specific menu items added to the standard macOS menu bar.
     var menuExtensions: DexMenuExtensions { get }
+    /// Structured credits rendered in the standard About panel when `showAboutPanel()` is not overridden.
+    var aboutInfo: DexAboutInfo? { get }
 
     /// Called before `NSApplication.shared.run()`, for example to install a custom `NSDocumentController`.
     func setupBeforeLaunch()
@@ -65,11 +67,16 @@ public extension DexAppConfiguration {
     var databaseBundle: Bundle { .main }
     var showsDisplaySettings: Bool { true }
     var menuExtensions: DexMenuExtensions { DexMenuExtensions() }
+    var aboutInfo: DexAboutInfo? { nil }
 
     func setupBeforeLaunch() {}
     func makeWindowToolbarAccessory(context: DexWindowContext) -> WindowToolbarAccessory? { nil }
     func showAboutPanel() {
-        NSApp.orderFrontStandardAboutPanel(nil)
+        if let aboutInfo {
+            DexAboutPanel.show(aboutInfo)
+        } else {
+            NSApp.orderFrontStandardAboutPanel(nil)
+        }
     }
     func makeAdditionalGeneralSettingsRows() -> [DexSettingsRow] { [] }
     func makeAdditionalSettingsTabs() -> [NSTabViewItem] { [] }
