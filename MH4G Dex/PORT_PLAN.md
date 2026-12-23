@@ -106,8 +106,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 
 ### M5: Polish
 
-- **Phase 13: 9-language localization, accessibility & App Icon [1 d]**
-  - Complete 9-language `Localizable.xcstrings`, VoiceOver labels/tooltips, 10-size macOS `AppIcon.appiconset`, and full Swift 6 `-warnings-as-errors` audit.
+- **Phase 13: 9-language localization, accessibility & App Icon [1 d]** ✅ done 2026-12-23
+  - Complete 9-language `Localizable.xcstrings` (275 keys × 9 languages, 0 missing translations), VoiceOver labels/tooltips audit (`FinderSkillActionCellView`), 10-size macOS `AppIcon.appiconset` extracted from `MH4G Dex.exe` `RT_ICON` (256×256 PNG → `16×16`…`512×512@2x`), and full Swift 6 `-warnings-as-errors` audit.
+  - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`, 72 files, 0 warnings), 275 keys × 9 languages 100% translated, and 10/10 AppIcon PNGs verified.
 
 ---
 
@@ -120,4 +121,4 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 | M2 Core | 2–7 | ✅ Done 2026-12-22 |
 | M3 Secondary | 8–10 | ✅ Done 2026-12-23 |
 | M4 Set tools | 11–12 | ✅ Done 2026-12-23 |
-| M5 Polish | 13 | ⬜ Pending |
+| M5 Polish | 13 | ✅ Done 2026-12-23 |

@@ -667,7 +667,12 @@ extension ArmorSetFinderCriteriaViewController: NSTableViewDataSource, NSTableVi
             let skill = selectedSkills[row]
             let id = NSUserInterfaceItemIdentifier("TargetSkillCell")
             let cell = (tableView.makeView(withIdentifier: id, owner: nil) as? FinderSkillActionCellView) ?? {
-                let v = FinderSkillActionCellView(symbolName: "minus.circle.fill", target: self, action: #selector(removeTargetButtonPressed(_:)))
+                let v = FinderSkillActionCellView(
+                    symbolName: "minus.circle.fill",
+                    accessibilityTitle: String(localized: "Remove"),
+                    target: self,
+                    action: #selector(removeTargetButtonPressed(_:))
+                )
                 v.identifier = id
                 return v
             }()
@@ -681,7 +686,12 @@ extension ArmorSetFinderCriteriaViewController: NSTableViewDataSource, NSTableVi
             let skill = filteredSkills[row]
             let id = NSUserInterfaceItemIdentifier("AvailSkillCell")
             let cell = (tableView.makeView(withIdentifier: id, owner: nil) as? FinderSkillActionCellView) ?? {
-                let v = FinderSkillActionCellView(symbolName: "plus.circle.fill", target: self, action: #selector(addSkillButtonPressed(_:)))
+                let v = FinderSkillActionCellView(
+                    symbolName: "plus.circle.fill",
+                    accessibilityTitle: String(localized: "Add", table: "Dex"),
+                    target: self,
+                    action: #selector(addSkillButtonPressed(_:))
+                )
                 v.identifier = id
                 return v
             }()
@@ -700,7 +710,7 @@ private final class FinderSkillActionCellView: NSTableCellView {
     private let subtitleLabel = NSTextField(labelWithString: "")
     private let actionButton = NSButton()
 
-    init(symbolName: String, target: AnyObject, action: Selector) {
+    init(symbolName: String, accessibilityTitle: String, target: AnyObject, action: Selector) {
         super.init(frame: .zero)
         titleLabel.font = .systemFont(ofSize: 12, weight: .medium)
         titleLabel.lineBreakMode = .byTruncatingTail
@@ -709,7 +719,9 @@ private final class FinderSkillActionCellView: NSTableCellView {
         subtitleLabel.lineBreakMode = .byTruncatingTail
         subtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        actionButton.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)
+        actionButton.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: accessibilityTitle)
+        actionButton.toolTip = accessibilityTitle
+        actionButton.setAccessibilityLabel(accessibilityTitle)
         actionButton.isBordered = false
         actionButton.controlSize = .small
         actionButton.contentTintColor = .secondaryLabelColor
