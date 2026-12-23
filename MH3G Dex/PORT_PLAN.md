@@ -52,4 +52,4 @@ Native macOS (AppKit, Swift 6, macOS 26.0+) port of Ping’s MH3G Dex v1.0 Build
 - [x] **Phase 8 — Arena Quest (`Ara`) & Hunters for Hire (`Hfh`)**: Arena quests (target times, rewards, 5 preset loadouts with weapons/armor/item pouch) and Hunters for Hire (rank/location filters, rewards).
 - [x] **Phase 9 — Village & Trade (`Act`, `Flt`, `VlgRqst`, `Vet`, `Cbo`, `Awd`)**: Argosy Captain, Hunting Fleet, Villager Requests, Veggie Elder, Combination List, and Awards.
 - [x] **Phase 10 — Charm Tables (`Tls` & `RndTbl`)**: High-volume Talisman search (`DB_Tls`, 261k rows with SQL filtering & table filter) and Rnd Table / Charm Table lookup (`DB_Rnd`, 65k rows).
-- [ ] **Phase 11 — Localization, Accessibility & App Icon**: 9-language `Localizable.xcstrings`, VoiceOver labels, macOS AppIcon.
+- [x] **Phase 11 — Localization, Accessibility & App Icon**: 9-language `Localizable.xcstrings`, VoiceOver labels, macOS AppIcon.
