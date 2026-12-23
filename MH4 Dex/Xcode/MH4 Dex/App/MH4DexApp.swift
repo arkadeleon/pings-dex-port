@@ -115,6 +115,8 @@ final class MH4DexConfiguration: NSObject, DexAppConfiguration {
         switch Module(moduleID: moduleID) {
         case .monster:
             return MonsterModuleController(context: context)
+        case .weapon:
+            return WeaponModuleController(context: context)
         case .item:
             return ItemModuleController(context: context)
         case .armorSetBuilder:
