@@ -77,6 +77,8 @@ final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
             return DecorationModuleController(context: context)
         case .item:
             return ItemModuleController(context: context)
+        case .quest:
+            return QuestModuleController(context: context)
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)
