@@ -45,7 +45,7 @@ Native macOS (AppKit, Swift 6, macOS 26.0+) port of Ping’s MH3G Dex v1.0 Build
 - [x] **Phase 1 — App Shell & MHDexKit SetTools**: Xcode project, `MH3GDexApp`, `Module`, `Info.plist` (`.mh3gset`), live `ArmorSetBuilder` + `ArmorSetFinder` + `MyTalisman` via `MHDexKit`.
 - [x] **Phase 2 — Monster (`Mon`)**: List, hitzones (`DB_Mon_Weak`), ailments (`DB_Mon_Ail`), traps (`DB_Mon_Trap`), rewards (`DB_ItmtoMon`), quests, arena quests.
 - [x] **Phase 3 — Quest (`Qst`) & Location (`Loc`)**: Quest list/filters/detail (monsters, rewards by region/type) and Location list/detail (gathering by rank/area/method, quests, Veggie Elder).
-- [ ] **Phase 4 — Skill (`Skl`) & Decoration (`Jew`)**: Skill tree list/detail (tiers, compound skills `DB_CompSkl`, armor, decorations) and Decoration list/filters/detail.
+- [x] **Phase 4 — Skill (`Skl`) & Decoration (`Jew`)**: Skill tree list/detail (tiers, compound skills `DB_CompSkl`, armor, decorations) and Decoration list/filters/detail.
 - [ ] **Phase 5 — Armor (`Amr`)**: Armor list + gallery, wearer/part/rarity/slots/skill filters, detail (stats, skills, materials, equipment image).
 - [ ] **Phase 6 — Weapon (`Wpn`) & Horn Melody (`HHSong`)**: 12-type weapon tree (`DB_Wpn.Child`), gallery, search/filters, detail (sharpness +1 toggle, bowgun ammo `DB_Wpn_Gun`, bow shots, GL shelling, SA phial, HH melodies, upgrade path, materials) and Horn Melody module.
 - [ ] **Phase 7 — Item (`Itm`)**: Item list/filters/detail with full reverse lookups across monsters, quests, arena, locations, weapons, armor, decorations, combos, Argosy Captain, Hunting Fleet, Hunters for Hire, Villager Requests, and Veggie Elder.
