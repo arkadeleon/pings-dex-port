@@ -100,8 +100,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 - **Phase 11: Armor Set Builder (`Asb`) & My Talisman [2 d]** ✅ done 2026-12-23
   - `.mh4gset` `NSDocument` (`com.github.arkadeleon.mh4g-dex.armorset`) with autosave, Versions, undo, `DexAppContext`, MH4G points-based skill calculator (Torso Up `SklTree_ID = 1`), My Talisman manager (`TalismanStore` + `MyTalisman.csv` import/export), 31-integer Set Code import/export, live defense/resistances stats, and combined crafting materials.
   - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`, 67 files) and all Set Builder / Talisman SQL queries & `Info.plist` document types are verified.
-- **Phase 12: Armor Set Finder (`Asf`) [2 d]**
-  - Branch-and-bound solver for MH4G points-based skills, Blademaster/Gunner & Gender filters, talisman pool, armor/decoration blacklist (`ExclusionStore`), live preview, and Open in Set Builder.
+- **Phase 12: Armor Set Finder (`Asf`) [2 d]** ✅ done 2026-12-23
+  - Branch-and-bound solver (`ArmorSetFinder`) for MH4G points-based skills with Torso Up (`SklTree_ID = 1`), craftable-only decoration pool (`DB_Jew WHERE Price > 0`, 202 deduplicated jewels), Blademaster/Gunner & Gender filters, talisman pool (`TalismanStore`), armor/decoration blacklist (`ExclusionStore` + `ExclusionSheetViewController`), negative-skill avoidance (48 negative thresholds), cooperative cancellation, state restoration, live set preview, Set Code copy, and Open in Set Builder.
+  - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`, 72 files, all 21/21 modules registered) and all Set Finder SQL queries are verified.
 
 ### M5: Polish
 
@@ -118,5 +119,5 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 | M1 Foundation | 1 | ✅ Done 2026-12-22 |
 | M2 Core | 2–7 | ✅ Done 2026-12-22 |
 | M3 Secondary | 8–10 | ✅ Done 2026-12-23 |
-| M4 Set tools | 11–12 | ⬜ Pending |
+| M4 Set tools | 11–12 | ✅ Done 2026-12-23 |
 | M5 Polish | 13 | ⬜ Pending |
