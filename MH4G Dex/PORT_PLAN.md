@@ -97,8 +97,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 
 ### M4: Set Tools
 
-- **Phase 11: Armor Set Builder (`Asb`) & My Talisman [2 d]**
-  - `.mh4gset` `NSDocument` with autosave, Versions, undo, `DexAppContext`, points-based skill calculator (including Torso Up & compound skills), My Talisman manager with CSV import/export, Set Code import/export, stats, and materials.
+- **Phase 11: Armor Set Builder (`Asb`) & My Talisman [2 d]** ✅ done 2026-12-23
+  - `.mh4gset` `NSDocument` (`com.github.arkadeleon.mh4g-dex.armorset`) with autosave, Versions, undo, `DexAppContext`, MH4G points-based skill calculator (Torso Up `SklTree_ID = 1`), My Talisman manager (`TalismanStore` + `MyTalisman.csv` import/export), 31-integer Set Code import/export, live defense/resistances stats, and combined crafting materials.
+  - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`, 67 files) and all Set Builder / Talisman SQL queries & `Info.plist` document types are verified.
 - **Phase 12: Armor Set Finder (`Asf`) [2 d]**
   - Branch-and-bound solver for MH4G points-based skills, Blademaster/Gunner & Gender filters, talisman pool, armor/decoration blacklist (`ExclusionStore`), live preview, and Open in Set Builder.
 

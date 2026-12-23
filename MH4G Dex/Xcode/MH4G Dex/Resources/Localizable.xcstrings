@@ -14,6 +14,16 @@
     "%lld min" : {
 
     },
+    "%lld Slots · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld Slots · %2$@"
+          }
+        }
+      }
+    },
     "A Mac port of Ping’s Dex for MH4G" : {
       "localizations" : {
         "de" : {
@@ -72,10 +82,28 @@
         }
       }
     },
+    "Add Decoration (%lld slots free)" : {
+
+    },
     "All" : {
 
     },
+    "All Classes" : {
+
+    },
+    "All Genders" : {
+
+    },
+    "All Skills" : {
+
+    },
     "Ammo" : {
+
+    },
+    "Append" : {
+
+    },
+    "Apply Custom" : {
 
     },
     "Arena Quest Rewards" : {
@@ -108,6 +136,9 @@
     "Bow" : {
 
     },
+    "Build armor sets in dedicated document windows (.mh4gset) with autosave, Versions, and undo." : {
+
+    },
     "Can’t Load Arena Quest" : {
 
     },
@@ -115,6 +146,12 @@
 
     },
     "Can’t Load Armor" : {
+
+    },
+    "Can’t Load Awards" : {
+
+    },
+    "Can’t Load Combinations" : {
 
     },
     "Can’t Load Decoration" : {
@@ -133,6 +170,9 @@
 
     },
     "Can’t Load Horn Melody" : {
+
+    },
+    "Can’t Load Hunters for Hire" : {
 
     },
     "Can’t Load Item" : {
@@ -183,19 +223,58 @@
     "Can’t Load Skills" : {
 
     },
+    "Can’t Load Veggie Elder Trades" : {
+
+    },
     "Can’t Load Weapon" : {
 
     },
     "Can’t Load Weapons" : {
 
     },
+    "Can’t Load Wyporium Trades" : {
+
+    },
+    "Cancel" : {
+
+    },
     "Carry" : {
+
+    },
+    "Change Weapon Slots" : {
 
     },
     "Charge Blade" : {
 
     },
+    "Charm" : {
+
+    },
     "Chest" : {
+
+    },
+    "Choose a saved talisman or enter custom points." : {
+
+    },
+    "Choose whether to append these talismans to your current list or replace it." : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear %@" : {
+
+    },
+    "Clear Menu" : {
+
+    },
+    "Clear Slot" : {
+
+    },
+    "Click + to add a talisman, or import a MyTalisman.csv file." : {
+
+    },
+    "Close" : {
 
     },
     "Combination" : {
@@ -204,10 +283,38 @@
     "Condition" : {
 
     },
+    "Copy" : {
+
+    },
+    "Copy Ping’s Dex Set Code to Clipboard" : {
+
+    },
+    "Copy Set Code" : {
+
+    },
+    "Custom Talisman" : {
+
+    },
     "Cut" : {
 
     },
     "Cutting" : {
+
+    },
+    "Def %lld–%lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Def %1$lld–%2$lld · %3$@"
+          }
+        }
+      }
+    },
+    "Delete Talisman" : {
+
+    },
+    "Double-click an armor piece to equip it." : {
 
     },
     "Dragon" : {
@@ -216,7 +323,22 @@
     "Dual Blades" : {
 
     },
+    "Duplicate" : {
+
+    },
+    "Edit Talisman" : {
+
+    },
+    "Edit…" : {
+
+    },
     "Effective" : {
+
+    },
+    "Empty Talisman" : {
+
+    },
+    "Equip %@" : {
 
     },
     "Equipment" : {
@@ -280,6 +402,12 @@
     "Exhaust" : {
 
     },
+    "Export CSV…" : {
+
+    },
+    "Export MyTalisman.csv" : {
+
+    },
     "Female" : {
 
     },
@@ -296,6 +424,9 @@
 
     },
     "Fire" : {
+
+    },
+    "Fits up to %lld slots" : {
 
     },
     "Gathering" : {
@@ -401,6 +532,27 @@
     "Impact" : {
 
     },
+    "Import" : {
+
+    },
+    "Import %lld Talismans?" : {
+
+    },
+    "Import a Ping’s Dex Set Code" : {
+
+    },
+    "Import CSV…" : {
+
+    },
+    "Import MyTalisman.csv" : {
+
+    },
+    "Import Set Code" : {
+
+    },
+    "Import Talismans" : {
+
+    },
     "Included In" : {
 
     },
@@ -414,6 +566,9 @@
 
     },
     "Intruder %lld" : {
+
+    },
+    "Invalid Set Code" : {
 
     },
     "Item Box" : {
@@ -486,6 +641,22 @@
     "Light Bowgun" : {
 
     },
+    "Line %lld does not have 6 comma-separated integers." : {
+
+    },
+    "Line %lld has a rarity, slot count, or skill point value out of range." : {
+
+    },
+    "Line %lld references an unknown skill tree (%lld)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld references an unknown skill tree (%2$lld)."
+          }
+        }
+      }
+    },
     "Long Sword" : {
 
     },
@@ -496,6 +667,9 @@
 
     },
     "Map" : {
+
+    },
+    "Materials" : {
 
     },
     "Meownster Hunters Rewards" : {
@@ -513,10 +687,28 @@
     "Mount" : {
 
     },
+    "My Talisman…" : {
+
+    },
+    "My Talismans" : {
+
+    },
+    "New Armor Set" : {
+
+    },
+    "New Armor Set…" : {
+
+    },
     "No Matching Arena Quests" : {
 
     },
     "No Matching Armor" : {
+
+    },
+    "No Matching Awards" : {
+
+    },
+    "No Matching Combinations" : {
 
     },
     "No Matching Decorations" : {
@@ -552,16 +744,37 @@
     "No Matching Skills" : {
 
     },
+    "No Matching Trades" : {
+
+    },
     "No Matching Weapons" : {
 
     },
+    "No Recent Armor Sets" : {
+
+    },
     "No Selection" : {
+
+    },
+    "No Talismans" : {
+
+    },
+    "None" : {
 
     },
     "Note %lld" : {
 
     },
     "Notes" : {
+
+    },
+    "Open Armor Set…" : {
+
+    },
+    "Open Recent" : {
+
+    },
+    "Open…" : {
 
     },
     "Palico" : {
@@ -625,7 +838,13 @@
     "Paralysis" : {
 
     },
+    "Part" : {
+
+    },
     "Part Map" : {
+
+    },
+    "Paste a 31-number Ping’s MH4G Dex set code." : {
 
     },
     "Players" : {
@@ -640,10 +859,28 @@
     "Rank" : {
 
     },
+    "Recent Armor Sets" : {
+
+    },
     "Recipe %lld" : {
 
     },
+    "Remove" : {
+
+    },
+    "Remove Decoration" : {
+
+    },
+    "Remove Talisman" : {
+
+    },
+    "Replace" : {
+
+    },
     "Resistances" : {
+
+    },
+    "Revert to Saved" : {
 
     },
     "Role" : {
@@ -652,7 +889,28 @@
     "Same Set" : {
 
     },
+    "Save" : {
+
+    },
+    "Save…" : {
+
+    },
+    "Search" : {
+
+    },
     "Second Ammo" : {
+
+    },
+    "Select %@" : {
+
+    },
+    "Select Decoration" : {
+
+    },
+    "Select Talisman" : {
+
+    },
+    "Set Talisman" : {
 
     },
     "Set Tools" : {
@@ -716,7 +974,48 @@
     "Shot" : {
 
     },
+    "Show %@" : {
+
+    },
+    "Show or Hide the Equipment Picker" : {
+
+    },
+    "Skill points cannot be 0." : {
+
+    },
+    "Skill Tree #%lld" : {
+
+    },
+    "Skill Tree A and Skill Tree B must be different." : {
+
+    },
+    "Skills: %lld · Def: %lld–%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Skills: %1$lld · Def: %2$lld–%3$lld"
+          }
+        }
+      }
+    },
     "Sleep" : {
+
+    },
+    "Slots: %lld · Rare %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Slots: %1$lld · Rare %2$lld"
+          }
+        }
+      }
+    },
+    "Socket %@" : {
+
+    },
+    "Stats" : {
 
     },
     "Status" : {
@@ -740,7 +1039,19 @@
     "Sword & Shield" : {
 
     },
+    "Talisman (%lld Slots)" : {
+
+    },
+    "The code must contain 31 comma-separated integers." : {
+
+    },
     "Thunder" : {
+
+    },
+    "Toggle Picker" : {
+
+    },
+    "Total" : {
 
     },
     "Total: %@" : {
@@ -786,6 +1097,12 @@
 
     },
     "Weapon Class" : {
+
+    },
+    "Weapon Slots" : {
+
+    },
+    "Wpn" : {
 
     },
     "Wyporium Trade (Give)" : {

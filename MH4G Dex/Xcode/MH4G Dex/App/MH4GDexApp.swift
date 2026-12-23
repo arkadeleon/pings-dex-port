@@ -46,6 +46,8 @@ final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
     let databaseResourceName = "mh4g"
     let defaultModuleID = Module.monster.moduleID
 
+    private lazy var talismansWindowController = TalismanWindowController()
+
     var sidebarSections: [DexSidebarSection] {
         Module.Section.allCases.map { section in
             DexSidebarSection(
@@ -55,12 +57,49 @@ final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
         }
     }
 
+    var menuExtensions: DexMenuExtensions {
+        DexMenuExtensions(
+            fileMenuItems: {
+                let openRecent = NSMenu(title: String(localized: "Open Recent"))
+                openRecent.addItem(DexMainMenu.item(String(localized: "Clear Menu"), #selector(NSDocumentController.clearRecentDocuments(_:))))
+                let openRecentItem = NSMenuItem(title: openRecent.title, action: nil, keyEquivalent: "")
+                openRecentItem.submenu = openRecent
+
+                return [
+                    DexMainMenu.item(String(localized: "New Armor Set"), #selector(NSDocumentController.newDocument(_:)), "n", [.command, .shift]),
+                    .separator(),
+                    DexMainMenu.item(String(localized: "Open…"), #selector(NSDocumentController.openDocument(_:)), "o"),
+                    openRecentItem,
+                    .separator(),
+                    DexMainMenu.item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"),
+                    DexMainMenu.item(String(localized: "Save…"), #selector(NSDocument.save(_:)), "s"),
+                    DexMainMenu.item(String(localized: "Duplicate"), #selector(NSDocument.duplicate(_:)), "s", [.command, .shift]),
+                    DexMainMenu.item(String(localized: "Revert to Saved"), #selector(NSDocument.revertToSaved(_:))),
+                ]
+            },
+            windowMenuItems: { [weak self] in
+                let item = DexMainMenu.item(String(localized: "MyTalisman", table: "Dex"), #selector(MH4GDexConfiguration.showTalismansWindow(_:)))
+                item.target = self
+                return [item]
+            }
+        )
+    }
+
     var aboutInfo: DexAboutInfo? {
         DexAboutInfo(
             headline: String(localized: "A Mac port of Ping’s Dex for MH4G"),
             copyrightHeading: String(localized: "Copyright", table: "Dex"),
             copyrightText: "Copyright © 2013-2015 CAPCOM CO., LTD.\nAll Rights Reserved."
         )
+    }
+
+    func setupBeforeLaunch() {
+        _ = ArmorSetDocumentController()
+    }
+
+    /// Window ▸ My Talisman.
+    @objc func showTalismansWindow(_ sender: Any?) {
+        talismansWindowController.showWindow(sender)
     }
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
@@ -103,9 +142,21 @@ final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
             return CombinationModuleController(context: context)
         case .award:
             return AwardModuleController(context: context)
+        case .armorSetBuilder:
+            return ArmorSetBuilderModuleController()
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)
         }
+    }
+}
+
+extension DexAppDelegate {
+    var mh4gConfiguration: MH4GDexConfiguration? {
+        configuration as? MH4GDexConfiguration
+    }
+
+    func showTalismansWindow(_ sender: Any?) {
+        mh4gConfiguration?.showTalismansWindow(sender)
     }
 }
