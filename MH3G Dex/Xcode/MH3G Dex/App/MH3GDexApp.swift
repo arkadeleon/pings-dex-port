@@ -119,6 +119,8 @@ final class MH3GDexConfiguration: NSObject, DexAppConfiguration {
             return QuestModuleController(context: context)
         case .location:
             return LocationModuleController(context: context)
+        case .armor:
+            return ArmorModuleController(context: context)
         case .skill:
             return SkillModuleController(context: context)
         case .decoration:
