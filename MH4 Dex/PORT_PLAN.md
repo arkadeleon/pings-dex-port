@@ -40,7 +40,8 @@ Port of the Windows app `MH4 Dex.exe` (v1.0 Build 4, 2016-10-07) to a native **m
 
 ### M2: Core Modules
 
-- **Phase 2: Items (list & detail)** — `DB_Itm` (1,223 items), rarity `1–7`, 17 cross-link detail sections (same as MH4G minus Guild Quests).
+- **Phase 2: Items (list & detail)** ✅ done 2026-12-23
+  - `DB_Itm` (1,223 items), rarity `1–7`, 17 cross-link detail sections (same as MH4G minus Guild Quests; `Mon_S_%02d` two-digit icons).
 - **Phase 3: Monsters (hitzones, ailments, traps & drops)** — `ID_Mon_Name` (72 listed monsters `1…72`, plus `73 Unstable`, `74 Frenzy`), Low/High drops (`Rank_ID` 1–2), hitzones, ailments, traps, quest appearances.
 - **Phase 4: Weapons (tree, list, filters, detail)** — `DB_Wpn` (1,202 weapons), `DB_Wpn_Gun` (5,942 rows), `WeaponTree.json`, Sharpness + Handicraft `+0/+1`, `WpnImg` (617 pictures).
 - **Phase 5: Armor (list, filters, detail)** — `DB_Amr` (1,799 pieces), rarity `1–7`, `AmrImgM`/`AmrImgF`, skills, materials, same-set totals.
