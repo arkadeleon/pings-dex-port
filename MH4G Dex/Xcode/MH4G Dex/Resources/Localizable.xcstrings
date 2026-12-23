@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ (Recipe %lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (Recipe %2$lld)"
+          }
+        }
+      }
+    },
     "A Mac port of Ping’s Dex for MH4G" : {
       "localizations" : {
         "de" : {
@@ -58,6 +68,75 @@
           }
         }
       }
+    },
+    "Ammo" : {
+
+    },
+    "Arena Quest Rewards" : {
+
+    },
+    "Arms" : {
+
+    },
+    "Bait Meat" : {
+
+    },
+    "Blademaster" : {
+
+    },
+    "Blast" : {
+
+    },
+    "Bow" : {
+
+    },
+    "Can’t Load Armor" : {
+
+    },
+    "Can’t Load Item" : {
+
+    },
+    "Can’t Load Items" : {
+
+    },
+    "Can’t Load Monster" : {
+
+    },
+    "Can’t Load Monsters" : {
+
+    },
+    "Can’t Load Weapon" : {
+
+    },
+    "Can’t Load Weapons" : {
+
+    },
+    "Carry" : {
+
+    },
+    "Charge Blade" : {
+
+    },
+    "Chest" : {
+
+    },
+    "Combination" : {
+
+    },
+    "Condition" : {
+
+    },
+    "Cut" : {
+
+    },
+    "Dragon" : {
+
+    },
+    "Dual Blades" : {
+
+    },
+    "Effective" : {
+
     },
     "Equipment" : {
       "localizations" : {
@@ -117,6 +196,45 @@
         }
       }
     },
+    "Exhaust" : {
+
+    },
+    "Female" : {
+
+    },
+    "Fire" : {
+
+    },
+    "Gathering" : {
+
+    },
+    "Great Sword" : {
+
+    },
+    "Guild Quest Rewards" : {
+
+    },
+    "Gunlance" : {
+
+    },
+    "Gunner" : {
+
+    },
+    "Hammer" : {
+
+    },
+    "Handicraft" : {
+
+    },
+    "Head" : {
+
+    },
+    "Heavy Bowgun" : {
+
+    },
+    "Hunters for Hire Rewards" : {
+
+    },
     "Hunting" : {
       "localizations" : {
         "de" : {
@@ -174,6 +292,18 @@
           }
         }
       }
+    },
+    "Hunting Horn" : {
+
+    },
+    "Ice" : {
+
+    },
+    "Impact" : {
+
+    },
+    "Insect Glaive" : {
+
     },
     "Items" : {
       "localizations" : {
@@ -233,6 +363,54 @@
         }
       }
     },
+    "Lance" : {
+
+    },
+    "Legs" : {
+
+    },
+    "Light Bowgun" : {
+
+    },
+    "Long Sword" : {
+
+    },
+    "Male" : {
+
+    },
+    "Meownster Hunters Rewards" : {
+
+    },
+    "Method" : {
+
+    },
+    "Monster Drops" : {
+
+    },
+    "Mount" : {
+
+    },
+    "No Matching Armor" : {
+
+    },
+    "No Matching Items" : {
+
+    },
+    "No Matching Monsters" : {
+
+    },
+    "No Matching Weapons" : {
+
+    },
+    "No Selection" : {
+
+    },
+    "Note %lld" : {
+
+    },
+    "Notes" : {
+
+    },
     "Palico" : {
       "localizations" : {
         "de" : {
@@ -291,6 +469,30 @@
         }
       }
     },
+    "Paralysis" : {
+
+    },
+    "Part Map" : {
+
+    },
+    "Poison" : {
+
+    },
+    "Quest Rewards" : {
+
+    },
+    "Rank" : {
+
+    },
+    "Resistances" : {
+
+    },
+    "Same Set" : {
+
+    },
+    "Second Ammo" : {
+
+    },
     "Set Tools" : {
       "localizations" : {
         "de" : {
@@ -348,6 +550,78 @@
           }
         }
       }
+    },
+    "Shot" : {
+
+    },
+    "Sleep" : {
+
+    },
+    "Status" : {
+
+    },
+    "Status %lld" : {
+
+    },
+    "Stun" : {
+
+    },
+    "Switch Axe" : {
+
+    },
+    "Sword & Shield" : {
+
+    },
+    "Thunder" : {
+
+    },
+    "Total: %@" : {
+
+    },
+    "Upgrades From" : {
+
+    },
+    "Upgrades To" : {
+
+    },
+    "Used for Armor" : {
+
+    },
+    "Used for Decorations" : {
+
+    },
+    "Used for Palico Armor" : {
+
+    },
+    "Used for Palico Weapons" : {
+
+    },
+    "Used for Weapons" : {
+
+    },
+    "Used in Combinations" : {
+
+    },
+    "Veggie Elder Trades for This" : {
+
+    },
+    "Veggie Elder Trades This For" : {
+
+    },
+    "Waist" : {
+
+    },
+    "Water" : {
+
+    },
+    "Weapon Class" : {
+
+    },
+    "Wyporium Trade (Give)" : {
+
+    },
+    "Wyporium Trade (Receive)" : {
+
     }
   },
   "version" : "1.0"

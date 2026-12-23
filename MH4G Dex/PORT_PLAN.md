@@ -66,8 +66,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 - **Phase 4: Weapons (tree, list, filters, detail) [2 d]** ✅ done 2026-12-22
   - All 14 weapon classes (`DB_Wpn`, 2,331 weapons + `DB_Wpn_Gun`, 12,116 bowgun ammo rows + `DB_HHSongtoWpn`, 836 melody links), `WeaponTree.json`, Sharpness + Handicraft `+0/+1`, Bowgun ammo & Rapid Fire/Crouching Fire, Bow coatings, Charge Blade / Switch Axe phials, Insect Glaive kinsect type, `WpnImg` pictures (997/997), and state restoration.
   - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all weapon/ammo/melody/material JOIN queries match base table counts with 0 mismatches.
-- **Phase 5: Armor (list, filters, detail) [1–2 d]**
-  - `DB_Amr` (3,119 pieces), Part/Class (Blademaster/Gunner)/Gender/Rarity/Slots/Skill filters, `ResistanceShade`, `SlotsView`, skills (`DB_SklTreetoAmr`, 11,770 rows), materials (`DB_ItmtoAmr`, 11,656 rows), `AmrImgM`/`AmrImgF` pictures, and series sets.
+- **Phase 5: Armor (list, filters, detail) [1–2 d]** ✅ done 2026-12-22
+  - `DB_Amr` (3,119 pieces), Part/Class (Blademaster/Gunner)/Gender/Rarity (`1–10`)/Slots (`0–3`)/Skill Tree A & B filters, `ResistanceShade`, `EquipmentPicturesView` (`AmrImgM`/`AmrImgF`), skills (`DB_SklTreetoAmr`, 11,770 rows), materials (`DB_ItmtoAmr`, 11,656 rows), and same-set pieces with totaled defense & resistances.
+  - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all armor/skill/material JOIN queries and assets match base tables with 0 mismatches.
 - **Phase 6: Skills & Decorations [1 d]**
   - `DB_Skl` (278 skills across 144 skill trees), `DB_CompSkl` (55 compound skill definitions, e.g., Honed Blade = Sharpness +1 + Attack Up L), and `DB_Jew` (325 decorations, `DB_SklTreetoJew`, `DB_ItmtoJew`).
 - **Phase 7: Quests (list, filters, detail) [1–2 d]**
