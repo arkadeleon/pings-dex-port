@@ -7,6 +7,7 @@
 
 import DexAppKit
 import Foundation
+import MHDexKit
 
 /// The armor list's filter: form `q`'s part, class and gender icon checkboxes and its two skill
 /// tree combos, plus rarity and slots, which the exe doesn't have.

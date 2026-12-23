@@ -7,6 +7,7 @@
 
 import AppKit
 import DexAppKit
+import MHDexKit
 import Observation
 
 @main
@@ -44,8 +45,6 @@ final class MHXXSettings {
 final class MHXXDexConfiguration: NSObject, DexAppConfiguration {
     let databaseResourceName = "mhxx"
     let defaultModuleID = Module.monster.moduleID
-
-    private lazy var talismansWindowController = TalismanWindowController()
 
     var sidebarSections: [DexSidebarSection] {
         Module.Section.allCases.map { section in
@@ -120,12 +119,22 @@ final class MHXXDexConfiguration: NSObject, DexAppConfiguration {
     }
 
     func setupBeforeLaunch() {
+        MHSetToolsConfiguration.configure(MHSetToolsConfiguration(
+            documentFileType: "com.github.arkadeleon.mhxx-dex.armorset",
+            documentExtension: "mhxxset",
+            gameShortName: "MHXX",
+            defaultStorageFolder: "com.github.arkadeleon.MHXX-Dex",
+            builderTitle: Module.armorSetBuilder.title,
+            builderIconName: Module.armorSetBuilder.iconName,
+            skillRules: MHSkillRules(torsoUpTreeID: 1, secretArtsTreeID: 204, talismanBoostTreeID: 205),
+            excludeZeroPriceJewels: false
+        ))
         _ = ArmorSetDocumentController()
     }
 
     /// Window ▸ My Talisman.
     @objc func showTalismansWindow(_ sender: Any?) {
-        talismansWindowController.showWindow(sender)
+        TalismanWindowController.shared.showWindow(sender)
     }
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
@@ -155,15 +164,5 @@ final class MHXXDexConfiguration: NSObject, DexAppConfiguration {
         case .armorSetBuilder: ArmorSetBuilderModuleController()
         case .armorSetFinder: ArmorSetFinderModuleController(context: context)
         }
-    }
-}
-
-extension DexAppDelegate {
-    var mhxxConfiguration: MHXXDexConfiguration? {
-        configuration as? MHXXDexConfiguration
-    }
-
-    func showTalismansWindow(_ sender: Any?) {
-        mhxxConfiguration?.showTalismansWindow(sender)
     }
 }

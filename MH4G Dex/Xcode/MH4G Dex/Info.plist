@@ -16,7 +16,7 @@
 				<string>com.github.arkadeleon.mh4g-dex.armorset</string>
 			</array>
 			<key>NSDocumentClass</key>
-			<string>$(PRODUCT_MODULE_NAME).ArmorSetDocument</string>
+			<string>MHDexArmorSetDocument</string>
 		</dict>
 	</array>
 	<key>UTExportedTypeDeclarations</key>

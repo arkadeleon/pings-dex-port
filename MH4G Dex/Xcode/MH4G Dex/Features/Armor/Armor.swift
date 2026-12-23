@@ -7,30 +7,7 @@
 
 import DexAppKit
 import Foundation
-
-/// An armor piece's body part (`DB_Amr.Part`).
-enum ArmorPart: Int, CaseIterable, Sendable {
-    case head = 1
-    case chest
-    case arms
-    case waist
-    case legs
-
-    var title: String {
-        switch self {
-        case .head: String(localized: "Head")
-        case .chest: String(localized: "Chest")
-        case .arms: String(localized: "Arms")
-        case .waist: String(localized: "Waist")
-        case .legs: String(localized: "Legs")
-        }
-    }
-
-    /// A rarity-1 piece of the part, matching the filter's part icons.
-    var iconName: String {
-        String(format: "Amr_%02d01", rawValue)
-    }
-}
+import MHDexKit
 
 /// Who can wear a piece: `BorG` is 0 for both, 1 for blademasters and 2 for gunners; `MorF` is
 /// 0 for both, 1 for men and 2 for women.

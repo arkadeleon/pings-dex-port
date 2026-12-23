@@ -1,13 +1,12 @@
 //
 //  ArmorSetFinderViewController.swift
-//  MH4G Dex
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/23.
 //
 
 import AppKit
 import DexAppKit
-import MHDexKit
 import Observation
 
 /// A positive activatable skill (`DB_Skl WHERE Pt >= 10`) selectable as a Set Finder target.
@@ -58,7 +57,7 @@ final class ArmorSetFinderState {
 final class ArmorSetFinderCriteriaViewController: NSViewController {
     private let state: ArmorSetFinderState
     private let database: Result<Database, DatabaseError>
-    private let settings: AppSettings
+    private let settings: DexSettings
     private let talismanStore = TalismanStore.shared
     private let exclusionStore = ExclusionStore.shared
 
@@ -103,16 +102,16 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         target: nil,
         action: nil
     )
-    private let avoidNegativeCheckbox = NSButton(checkboxWithTitle: String(localized: "Avoid Negative Skills"), target: nil, action: nil)
+    private let avoidNegativeCheckbox = NSButton(checkboxWithTitle: String(localized: "Avoid Negative Skills", bundle: .module), target: nil, action: nil)
     private let maxResultsPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     private let talismanButton = NSButton(title: "", target: nil, action: nil)
     private let blacklistButton = NSButton(title: "", target: nil, action: nil)
 
     // Selected targets table
-    private let clearTargetsButton = NSButton(title: String(localized: "Clear"), target: nil, action: nil)
+    private let clearTargetsButton = NSButton(title: String(localized: "Clear", bundle: .module), target: nil, action: nil)
     private let targetsTable = NSTableView()
     private let targetsScroll = NSScrollView()
-    private let targetsEmptyLabel = NSTextField(labelWithString: String(localized: "Click + below to add target skills"))
+    private let targetsEmptyLabel = NSTextField(labelWithString: String(localized: "Click + below to add target skills", bundle: .module))
 
     // Available skills search & table
     private let skillSearchField = NSSearchField()
@@ -120,11 +119,11 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     private let skillsScroll = NSScrollView()
 
     // Footer: Run / Cancel + Progress
-    private let runButton = NSButton(title: String(localized: "Run", table: "Dex"), target: nil, action: nil)
+    private let runButton = NSButton(title: String(localized: "Run", bundle: .module), target: nil, action: nil)
     private let progressBar = NSProgressIndicator()
     private let statusLabel = NSTextField(labelWithString: "")
 
-    init(state: ArmorSetFinderState, database: Result<Database, DatabaseError>, settings: AppSettings) {
+    init(state: ArmorSetFinderState, database: Result<Database, DatabaseError>, settings: DexSettings) {
         self.state = state
         self.database = database
         self.settings = settings
@@ -207,7 +206,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         maxResultsPopUp.target = self
         maxResultsPopUp.action = #selector(criteriaChanged(_:))
         for limit in [50, 100, 200] {
-            let item = NSMenuItem(title: String(localized: "Top \(limit)"), action: nil, keyEquivalent: "")
+            let item = NSMenuItem(title: String(localized: "Top \(limit)", bundle: .module), action: nil, keyEquivalent: "")
             item.tag = limit
             maxResultsPopUp.menu?.addItem(item)
         }
@@ -227,7 +226,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         row1.orientation = .horizontal
         row1.spacing = 8
 
-        let slotLabel = NSTextField(labelWithString: String(localized: "Weapon Slots"))
+        let slotLabel = NSTextField(labelWithString: String(localized: "Weapon Slots", bundle: .module))
         slotLabel.font = .systemFont(ofSize: 11)
         slotLabel.textColor = .secondaryLabelColor
         let row2 = NSStackView(views: [slotLabel, weaponSlotControl, NSView(), maxResultsPopUp])
@@ -248,7 +247,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         criteriaBox.spacing = 8
 
         // Selected targets header & table
-        let targetsHeaderLabel = NSTextField(labelWithString: String(localized: "Target Skills"))
+        let targetsHeaderLabel = NSTextField(labelWithString: String(localized: "Target Skills", bundle: .module))
         targetsHeaderLabel.font = .systemFont(ofSize: 12, weight: .semibold)
         clearTargetsButton.bezelStyle = .rounded
         clearTargetsButton.controlSize = .mini
@@ -279,10 +278,10 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         targetsEmptyLabel.alignment = .center
 
         // Available skills header, search & table
-        let availHeaderLabel = NSTextField(labelWithString: String(localized: "Skill", table: "Dex"))
+        let availHeaderLabel = NSTextField(labelWithString: String(localized: "Skill", bundle: .module))
         availHeaderLabel.font = .systemFont(ofSize: 12, weight: .semibold)
 
-        skillSearchField.placeholderString = String(localized: "Search Skills…")
+        skillSearchField.placeholderString = String(localized: "Search Skills…", bundle: .module)
         skillSearchField.controlSize = .small
         skillSearchField.sendsSearchStringImmediately = true
         skillSearchField.target = self
@@ -319,7 +318,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         statusLabel.font = .systemFont(ofSize: 11)
         statusLabel.textColor = .secondaryLabelColor
         statusLabel.lineBreakMode = .byTruncatingTail
-        statusLabel.stringValue = String(localized: "Add target skills and click Run.")
+        statusLabel.stringValue = String(localized: "Add target skills and click Run.", bundle: .module)
 
         let footerTopRow = NSStackView(views: [statusLabel, NSView(), runButton])
         footerTopRow.orientation = .horizontal
@@ -475,9 +474,9 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     }
 
     private func updateStoreButtons(_ snapshot: FinderCountsSnapshot) {
-        talismanButton.title = String(localized: "My Talisman (\(snapshot.talismans))…")
+        talismanButton.title = String(localized: "My Talisman (\(snapshot.talismans))…", bundle: .module)
         let exclTotal = snapshot.excludedArmor + snapshot.excludedJewels
-        blacklistButton.title = String(localized: "Blacklist (\(exclTotal))…")
+        blacklistButton.title = String(localized: "Blacklist (\(exclTotal))…", bundle: .module)
     }
 
     private func updateButtonsState() {
@@ -485,11 +484,11 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         targetsEmptyLabel.isHidden = !selectedSkills.isEmpty
         clearTargetsButton.isEnabled = !selectedSkills.isEmpty && !state.isSearching
         if state.isSearching {
-            runButton.title = String(localized: "Cancel")
+            runButton.title = String(localized: "Cancel", bundle: .module)
             runButton.isEnabled = true
             progressBar.isHidden = false
         } else {
-            runButton.title = String(localized: "Run", table: "Dex")
+            runButton.title = String(localized: "Run", bundle: .module)
             runButton.isEnabled = !selectedSkills.isEmpty
             progressBar.isHidden = true
         }
@@ -498,7 +497,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     // MARK: - Actions
 
     @objc private func openTalismansPressed(_ sender: Any?) {
-        DexAppDelegate.shared?.showTalismansWindow(sender)
+        TalismanWindowController.shared.showWindow(sender)
     }
 
     @objc private func openBlacklistPressed(_ sender: Any?) {
@@ -572,7 +571,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
             searchTask?.cancel()
             searchTask = nil
             state.isSearching = false
-            state.statusText = String(localized: "Search cancelled.")
+            state.statusText = String(localized: "Search cancelled.", bundle: .module)
             statusLabel.stringValue = state.statusText
             updateButtonsState()
             return
@@ -599,12 +598,14 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
 
         state.isSearching = true
         state.progress = nil
-        state.statusText = String(localized: "Searching…")
+        state.statusText = String(localized: "Searching…", bundle: .module)
         statusLabel.stringValue = state.statusText
         progressBar.doubleValue = 0
         updateButtonsState()
 
         let existingDataset = cachedDataset
+        let rules = MHSetToolsConfiguration.current.skillRules
+        let excludeZeroPriceJewels = MHSetToolsConfiguration.current.excludeZeroPriceJewels
         searchTask = Task { [weak self] in
             guard let self else { return }
             let dataset: ArmorSetFinderDataset
@@ -612,11 +613,11 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
                 dataset = existingDataset
             } else {
                 guard case .success(let database) = self.database else {
-                    self.finishSearch(results: [], message: String(localized: "Database unavailable."))
+                    self.finishSearch(results: [], message: String(localized: "Database unavailable.", bundle: .module))
                     return
                 }
                 do {
-                    let loaded = try await ArmorSetFinderDatasetQueries.load(from: database)
+                    let loaded = try await ArmorSetFinderDataset.load(from: database, rules: rules, excludeZeroPriceJewels: excludeZeroPriceJewels)
                     self.cachedDataset = loaded
                     dataset = loaded
                 } catch {
@@ -633,16 +634,16 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
                     guard let self, self.state.isSearching else { return }
                     self.state.progress = progress
                     self.progressBar.doubleValue = progress.fractionCompleted
-                    self.statusLabel.stringValue = String(localized: "Found \(progress.resultsFound) sets…")
+                    self.statusLabel.stringValue = String(localized: "Found \(progress.resultsFound) sets…", bundle: .module)
                 }
             }
             let results = await Task.detached(priority: .userInitiated) {
-                await ArmorSetFinder.search(query: query, dataset: dataset, onProgress: onProgress)
+                await ArmorSetFinder.search(query: query, dataset: dataset, rules: rules, onProgress: onProgress)
             }.value
 
             guard !Task.isCancelled else { return }
             let elapsedMs = Int(Date().timeIntervalSince(startTime) * 1000)
-            let msg = String(localized: "Found \(results.count) sets (\(elapsedMs) ms)")
+            let msg = String(localized: "Found \(results.count) sets (\(elapsedMs) ms)", bundle: .module)
             self.finishSearch(results: results, message: msg)
         }
     }
@@ -669,7 +670,7 @@ extension ArmorSetFinderCriteriaViewController: NSTableViewDataSource, NSTableVi
             let cell = (tableView.makeView(withIdentifier: id, owner: nil) as? FinderSkillActionCellView) ?? {
                 let v = FinderSkillActionCellView(
                     symbolName: "minus.circle.fill",
-                    accessibilityTitle: String(localized: "Remove"),
+                    accessibilityTitle: String(localized: "Remove", bundle: .module),
                     target: self,
                     action: #selector(removeTargetButtonPressed(_:))
                 )
@@ -688,7 +689,7 @@ extension ArmorSetFinderCriteriaViewController: NSTableViewDataSource, NSTableVi
             let cell = (tableView.makeView(withIdentifier: id, owner: nil) as? FinderSkillActionCellView) ?? {
                 let v = FinderSkillActionCellView(
                     symbolName: "plus.circle.fill",
-                    accessibilityTitle: String(localized: "Add", table: "Dex"),
+                    accessibilityTitle: String(localized: "Add", bundle: .module),
                     target: self,
                     action: #selector(addSkillButtonPressed(_:))
                 )
@@ -759,21 +760,21 @@ private final class FinderSkillActionCellView: NSTableCellView {
 final class ArmorSetFinderResultsViewController: NSViewController {
     private let state: ArmorSetFinderState
     private let database: Result<Database, DatabaseError>
-    private let settings: AppSettings
+    private let settings: DexSettings
 
-    private var armorByID: [Int : Armor] = [:]
+    private var armorByID: [Int : SetArmor] = [:]
     private var skillTreeNamesByID: [Int : String] = [:]
     private var catalogLanguage: GameLanguage?
 
     private let headerTitleLabel = NSTextField(labelWithString: "")
-    private let copyCodeButton = NSButton(title: String(localized: "Copy Set Code"), target: nil, action: nil)
-    private let openInBuilderButton = NSButton(title: String(localized: "Open in Set Builder"), target: nil, action: nil)
+    private let copyCodeButton = NSButton(title: String(localized: "Copy Set Code", bundle: .module), target: nil, action: nil)
+    private let openInBuilderButton = NSButton(title: String(localized: "Open in Set Builder", bundle: .module), target: nil, action: nil)
 
     private let splitView = NSSplitView()
     private var resultsTable: ListTable<FinderResultRow>!
     private let emptyStateView = EmptyStateView(
-        title: String(localized: "No Search Results"),
-        message: String(localized: "Choose target skills on the left and click Run to find matching armor sets.")
+        title: String(localized: "No Search Results", bundle: .module),
+        message: String(localized: "Choose target skills on the left and click Run to find matching armor sets.", bundle: .module)
     )
 
     // Bottom preview area
@@ -784,7 +785,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
     private var catalogTask: Task<Void, Never>?
     private var previewTask: Task<Void, Never>?
 
-    init(state: ArmorSetFinderState, database: Result<Database, DatabaseError>, settings: AppSettings) {
+    init(state: ArmorSetFinderState, database: Result<Database, DatabaseError>, settings: DexSettings) {
         self.state = state
         self.database = database
         self.settings = settings
@@ -832,7 +833,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
 
     private func configureUI() {
         headerTitleLabel.font = .systemFont(ofSize: 14, weight: .semibold)
-        headerTitleLabel.stringValue = String(localized: "Result", table: "Dex")
+        headerTitleLabel.stringValue = String(localized: "Result", bundle: .module)
 
         copyCodeButton.bezelStyle = .rounded
         copyCodeButton.controlSize = .small
@@ -916,10 +917,10 @@ final class ArmorSetFinderResultsViewController: NSViewController {
             .text("Arms", title: ArmorPart.arms.title, width: 130, icon: \.armsIcon) { $0.armsName },
             .text("Waist", title: ArmorPart.waist.title, width: 130, icon: \.waistIcon) { $0.waistName },
             .text("Legs", title: ArmorPart.legs.title, width: 130, icon: \.legsIcon) { $0.legsName },
-            .text("Talisman", title: String(localized: "Talisman", table: "Dex"), width: 150) { $0.talismanText },
-            .number("MaxDef", title: String(localized: "MaxDefense", table: "Dex"), width: 64) { $0.result.maxDefense },
-            .number("Def", title: String(localized: "Defense", table: "Dex"), width: 54) { $0.result.defense },
-            .number("Free", title: String(localized: "Free Slots"), width: 64) { $0.result.unusedSlots },
+            .text("Talisman", title: String(localized: "Talisman", bundle: .module), width: 150) { $0.talismanText },
+            .number("MaxDef", title: String(localized: "Max Def.", bundle: .module), width: 64) { $0.result.maxDefense },
+            .number("Def", title: String(localized: "Def.", bundle: .module), width: 54) { $0.result.defense },
+            .number("Free", title: String(localized: "Free Slots", bundle: .module), width: 64) { $0.result.unusedSlots },
         ]
 
         resultsTable = ListTable(autosaveName: "ArmorSetFinderResultsTable", columns: cols, id: \.id)
@@ -934,12 +935,12 @@ final class ArmorSetFinderResultsViewController: NSViewController {
             guard let self, rowIndex >= 0 && rowIndex < self.resultsTable.rows.count else { return nil }
             let set = self.resultsTable.rows[rowIndex].result.armorSet
             let menu = NSMenu()
-            let openItem = NSMenuItem(title: String(localized: "Open in Set Builder"), action: #selector(self.contextOpenInBuilder(_:)), keyEquivalent: "")
+            let openItem = NSMenuItem(title: String(localized: "Open in Set Builder", bundle: .module), action: #selector(self.contextOpenInBuilder(_:)), keyEquivalent: "")
             openItem.target = self
             openItem.representedObject = set
             menu.addItem(openItem)
 
-            let copyItem = NSMenuItem(title: String(localized: "Copy Set Code"), action: #selector(self.contextCopySetCode(_:)), keyEquivalent: "")
+            let copyItem = NSMenuItem(title: String(localized: "Copy Set Code", bundle: .module), action: #selector(self.contextCopySetCode(_:)), keyEquivalent: "")
             copyItem.target = self
             copyItem.representedObject = set
             menu.addItem(copyItem)
@@ -973,7 +974,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
             guard let self else { return }
             guard case .success(let database) = self.database else { return }
             do {
-                let loadedArmor = try await ArmorQueries.all(in: database, language: language)
+                let loadedArmor = try await SetArmorQueries.all(in: database, language: language)
                 let loadedTrees = try await TalismanQueries.skillTreeOptions(in: database, language: language)
                 guard !Task.isCancelled else { return }
                 self.armorByID = Dictionary(uniqueKeysWithValues: loadedArmor.map { ($0.id, $0) })
@@ -989,8 +990,8 @@ final class ArmorSetFinderResultsViewController: NSViewController {
     private func rebuildResultRows() {
         let results = state.results
         headerTitleLabel.stringValue = results.isEmpty
-            ? String(localized: "Result", table: "Dex")
-            : String(localized: "Results (\(results.count))")
+            ? String(localized: "Result", bundle: .module)
+            : String(localized: "Results (\(results.count))", bundle: .module)
         emptyStateView.isHidden = !results.isEmpty
         resultsTable.scrollView.isHidden = results.isEmpty
 
@@ -1061,7 +1062,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
             guard let self else { return }
             guard case .success(let database) = self.database else { return }
             do {
-                let summary = try await ArmorSetSummaryQueries.load(for: set, in: database, language: language)
+                let summary = try await ArmorSetSummaryQueries.load(for: set, in: database, language: language, rules: MHSetToolsConfiguration.current.skillRules)
                 guard !Task.isCancelled else { return }
                 self.renderPreview(set: set, summary: summary, unusedSlots: row.result.unusedSlots)
             } catch {
@@ -1098,13 +1099,13 @@ final class ArmorSetFinderResultsViewController: NSViewController {
             .map { "\($0.0) \(NumberText.signedOrDash($0.1))" }
             .joined(separator: " · ")
         out.append(NSAttributedString(
-            string: String(localized: "Defense: \(summary.defenseTotal)–\(summary.maxDefenseTotal)  ·  Free Slots: \(unusedSlots)\n"),
+            string: String(localized: "Defense: \(summary.defenseTotal)–\(summary.maxDefenseTotal)  ·  Free Slots: \(unusedSlots)\n", bundle: .module),
             attributes: headingAttrs
         ))
         out.append(NSAttributedString(string: "\(resText)\n\n", attributes: mutedAttrs))
 
         // 2. Activated Skills
-        out.append(NSAttributedString(string: String(localized: "Activated Skills\n"), attributes: headingAttrs))
+        out.append(NSAttributedString(string: String(localized: "Activated Skills\n", bundle: .module), attributes: headingAttrs))
         let activated = summary.skillBreakdowns.filter { $0.activatedSkill != nil }
         for bd in activated {
             if let skill = bd.activatedSkill {
@@ -1116,14 +1117,14 @@ final class ArmorSetFinderResultsViewController: NSViewController {
         out.append(NSAttributedString(string: "\n", attributes: bodyAttrs))
 
         // 3. Equipment & Decorations
-        out.append(NSAttributedString(string: String(localized: "Equipment & Decorations\n"), attributes: headingAttrs))
+        out.append(NSAttributedString(string: String(localized: "Equipment & Decorations\n", bundle: .module), attributes: headingAttrs))
         for slot in EquipmentSlot.allCases {
             let jewelNames = set.jewels(for: slot).compactMap { summary.jewelsByID[$0]?.displayName }
             let jewelsSuffix = jewelNames.isEmpty ? "" : "  [\(jewelNames.joined(separator: ", "))]"
             let pieceName: String
             switch slot {
             case .weapon:
-                pieceName = String(localized: "Weapon (\(set.weaponSlots) Slots)")
+                pieceName = String(localized: "Weapon (\(set.weaponSlots) Slots)", bundle: .module)
             case .head, .chest, .arms, .waist, .legs:
                 let part = slot.armorPart!
                 pieceName = summary.armorByPart[part]?.name ?? "–"

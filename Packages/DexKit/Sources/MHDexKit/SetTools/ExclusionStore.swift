@@ -1,6 +1,6 @@
 //
 //  ExclusionStore.swift
-//  MH4G Dex
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/23.
 //
@@ -12,24 +12,24 @@ import Observation
 /// (`Form_Dex_Asf_Excl`). Stored in Application Support with undo support.
 @MainActor
 @Observable
-final class ExclusionStore {
-    static let shared = ExclusionStore()
+public final class ExclusionStore {
+    public static let shared = ExclusionStore()
 
     nonisolated struct Snapshot: Codable, Equatable, Sendable {
         var excludedArmorIDs: Set<Int> = []
         var excludedJewelIDs: Set<Int> = []
     }
 
-    private(set) var excludedArmorIDs: Set<Int> = []
-    private(set) var excludedJewelIDs: Set<Int> = []
+    public private(set) var excludedArmorIDs: Set<Int> = []
+    public private(set) var excludedJewelIDs: Set<Int> = []
     private(set) var lastSaveError: Error?
 
     let fileURL: URL
 
-    static var defaultFileURL: URL {
+    public static var defaultFileURL: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        let folder = Bundle.main.bundleIdentifier ?? "com.github.arkadeleon.MH4G-Dex"
+        let folder = Bundle.main.bundleIdentifier ?? MHSetToolsConfiguration.current.defaultStorageFolder
         return base.appendingPathComponent(folder, isDirectory: true)
             .appendingPathComponent("exclusions.json", isDirectory: false)
     }
@@ -38,7 +38,7 @@ final class ExclusionStore {
         Snapshot(excludedArmorIDs: excludedArmorIDs, excludedJewelIDs: excludedJewelIDs)
     }
 
-    init(fileURL: URL = ExclusionStore.defaultFileURL) {
+    public init(fileURL: URL = ExclusionStore.defaultFileURL) {
         self.fileURL = fileURL
         load()
     }
@@ -48,41 +48,41 @@ final class ExclusionStore {
     func excludeArmor(_ ids: Set<Int>, undoManager: UndoManager?) {
         var next = snapshot
         next.excludedArmorIDs.formUnion(ids)
-        apply(next, actionName: String(localized: "AddToBlacklist", table: "Dex"), undoManager: undoManager)
+        apply(next, actionName: String(localized: "Add", bundle: .module), undoManager: undoManager)
     }
 
     func includeArmor(_ ids: Set<Int>, undoManager: UndoManager?) {
         var next = snapshot
         next.excludedArmorIDs.subtract(ids)
-        apply(next, actionName: String(localized: "RemveFromBlacklist", table: "Dex"), undoManager: undoManager)
+        apply(next, actionName: String(localized: "Remove", bundle: .module), undoManager: undoManager)
     }
 
-    func invertArmor(allIDs: Set<Int>, undoManager: UndoManager?) {
+    public func invertArmor(allIDs: Set<Int>, undoManager: UndoManager?) {
         var next = snapshot
         next.excludedArmorIDs = allIDs.subtracting(next.excludedArmorIDs)
-        apply(next, actionName: String(localized: "InvertBlacklist", table: "Dex"), undoManager: undoManager)
+        apply(next, actionName: String(localized: "Invert", bundle: .module), undoManager: undoManager)
     }
 
     func excludeJewels(_ ids: Set<Int>, undoManager: UndoManager?) {
         var next = snapshot
         next.excludedJewelIDs.formUnion(ids)
-        apply(next, actionName: String(localized: "AddToBlacklist", table: "Dex"), undoManager: undoManager)
+        apply(next, actionName: String(localized: "Add", bundle: .module), undoManager: undoManager)
     }
 
     func includeJewels(_ ids: Set<Int>, undoManager: UndoManager?) {
         var next = snapshot
         next.excludedJewelIDs.subtract(ids)
-        apply(next, actionName: String(localized: "RemveFromBlacklist", table: "Dex"), undoManager: undoManager)
+        apply(next, actionName: String(localized: "Remove", bundle: .module), undoManager: undoManager)
     }
 
-    func invertJewels(allIDs: Set<Int>, undoManager: UndoManager?) {
+    public func invertJewels(allIDs: Set<Int>, undoManager: UndoManager?) {
         var next = snapshot
         next.excludedJewelIDs = allIDs.subtracting(next.excludedJewelIDs)
-        apply(next, actionName: String(localized: "InvertBlacklist", table: "Dex"), undoManager: undoManager)
+        apply(next, actionName: String(localized: "Invert", bundle: .module), undoManager: undoManager)
     }
 
-    func clearAll(undoManager: UndoManager?) {
-        apply(Snapshot(), actionName: String(localized: "Clear Blacklist"), undoManager: undoManager)
+    public func clearAll(undoManager: UndoManager?) {
+        apply(Snapshot(), actionName: String(localized: "Clear Blacklist", bundle: .module), undoManager: undoManager)
     }
 
     private func apply(_ next: Snapshot, actionName: String, undoManager: UndoManager?) {

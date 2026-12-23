@@ -9,29 +9,6 @@ import DexAppKit
 import Foundation
 import MHDexKit
 
-/// An armor piece's body part (`DB_Amr.Part`).
-enum ArmorPart: Int, CaseIterable, Sendable {
-    case head = 1
-    case chest
-    case arms
-    case waist
-    case legs
-
-    var title: String {
-        switch self {
-        case .head: String(localized: "Head")
-        case .chest: String(localized: "Chest")
-        case .arms: String(localized: "Arms")
-        case .waist: String(localized: "Waist")
-        case .legs: String(localized: "Legs")
-        }
-    }
-
-    var iconName: String {
-        String(format: "Amr_%02d01", rawValue)
-    }
-}
-
 /// Gender restriction on `DB_Amr.MorF`: 1 male, 2 female, 3 both.
 enum ArmorGender {
     static func title(_ morF: Int) -> String? {

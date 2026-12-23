@@ -1,15 +1,15 @@
 //
 //  TalismanEditorViewController.swift
-//  MHXX Dex
+//  MHDexKit
 //
-//  Created by Leon Li on 2026/12/09.
+//  Created by Leon Li on 2026/12/23.
 //
 
 import AppKit
 import DexAppKit
 
 /// Sheet for adding or editing a talisman: rarity, slots, and up to two skill trees with
-/// points in `-10...14`, matching form `v`.
+/// points in `-10...14`, matching `Form_Dex_Asf_Tls`.
 final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate {
     private let skillTrees: [TalismanSkillTreeOption]
     private let isEditingExisting: Bool
@@ -53,18 +53,18 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
         configureControls()
 
         let titleLabel = NSTextField(labelWithString: isEditingExisting
-            ? String(localized: "Edit Talisman")
-            : String(localized: "AddTalisman", table: "Dex"))
+            ? String(localized: "Edit Talisman", bundle: .module)
+            : String(localized: "Add Talisman", bundle: .module))
         titleLabel.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
 
         let skill1Row = makeSkillRow(popUp: skill1PopUp, field: skill1PointsField, stepper: skill1Stepper)
         let skill2Row = makeSkillRow(popUp: skill2PopUp, field: skill2PointsField, stepper: skill2Stepper)
 
         let grid = NSGridView(views: [
-            [NSTextField(labelWithString: "\(String(localized: "Rare", table: "Dex")):"), rarityPopUp],
-            [NSTextField(labelWithString: "\(String(localized: "Slot", table: "Dex")):"), slotControl],
-            [NSTextField(labelWithString: "\(String(localized: "SkillTreeA", table: "Dex")):"), skill1Row],
-            [NSTextField(labelWithString: "\(String(localized: "SkillTreeB", table: "Dex")):"), skill2Row],
+            [NSTextField(labelWithString: "\(String(localized: "Rare", bundle: .module)):"), rarityPopUp],
+            [NSTextField(labelWithString: "\(String(localized: "Slot", bundle: .module)):"), slotControl],
+            [NSTextField(labelWithString: "\(String(localized: "Skill Tree A", bundle: .module)):"), skill1Row],
+            [NSTextField(labelWithString: "\(String(localized: "Skill Tree B", bundle: .module)):"), skill2Row],
         ])
         grid.column(at: 0).xPlacement = .trailing
         grid.rowAlignment = .firstBaseline
@@ -76,10 +76,10 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
         validationLabel.lineBreakMode = .byWordWrapping
         validationLabel.preferredMaxLayoutWidth = 340
 
-        let cancelButton = NSButton(title: String(localized: "Cancel"), target: self, action: #selector(cancel(_:)))
+        let cancelButton = NSButton(title: String(localized: "Cancel", bundle: .module), target: self, action: #selector(cancel(_:)))
         cancelButton.keyEquivalent = "\u{1b}"
 
-        saveButton.title = isEditingExisting ? String(localized: "Save") : String(localized: "Add", table: "Dex")
+        saveButton.title = isEditingExisting ? String(localized: "Save", bundle: .module) : String(localized: "Add", bundle: .module)
         saveButton.target = self
         saveButton.action = #selector(save(_:))
         saveButton.keyEquivalent = "\r"
@@ -129,7 +129,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
         skill1PopUp.target = self
         skill1PopUp.action = #selector(skill1Changed(_:))
 
-        let noneItem = NSMenuItem(title: String(localized: "None"), action: nil, keyEquivalent: "")
+        let noneItem = NSMenuItem(title: String(localized: "None", bundle: .module), action: nil, keyEquivalent: "")
         noneItem.tag = -1
         skill2PopUp.menu?.addItem(noneItem)
         skill2PopUp.menu?.addItem(.separator())
@@ -210,9 +210,9 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
 
     private func updateValidation() {
         if let id2 = draft.skillTree2ID, id2 == draft.skillTree1ID {
-            validationLabel.stringValue = String(localized: "Skill Tree A and Skill Tree B must be different.")
+            validationLabel.stringValue = String(localized: "Skill Tree A and Skill Tree B must be different.", bundle: .module)
         } else if draft.skillTree1Points == 0 || (draft.skillTree2ID != nil && draft.skillTree2Points == 0) {
-            validationLabel.stringValue = String(localized: "Skill points cannot be 0.")
+            validationLabel.stringValue = String(localized: "Skill points cannot be 0.", bundle: .module)
         } else {
             validationLabel.stringValue = ""
         }

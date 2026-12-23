@@ -1,6 +1,6 @@
 //
 //  ArmorSet.swift
-//  MH4G Dex
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/23.
 //
@@ -9,7 +9,7 @@ import Foundation
 
 /// One of the seven equipment slots in an armor set (weapon slots, five armor pieces, and
 /// talisman), in the order the exe's Set Builder displays and calculates them.
-enum EquipmentSlot: Int, CaseIterable, Codable, Sendable {
+public enum EquipmentSlot: Int, CaseIterable, Codable, Sendable {
     case weapon = 0
     case head = 1
     case chest = 2
@@ -18,19 +18,19 @@ enum EquipmentSlot: Int, CaseIterable, Codable, Sendable {
     case legs = 5
     case talisman = 6
 
-    var title: String {
+    public var title: String {
         switch self {
-        case .weapon: String(localized: "Weapon", table: "Dex")
+        case .weapon: String(localized: "Weapon", bundle: .module)
         case .head: ArmorPart.head.title
         case .chest: ArmorPart.chest.title
         case .arms: ArmorPart.arms.title
         case .waist: ArmorPart.waist.title
         case .legs: ArmorPart.legs.title
-        case .talisman: String(localized: "Talisman", table: "Dex")
+        case .talisman: String(localized: "Talisman", bundle: .module)
         }
     }
 
-    var armorPart: ArmorPart? {
+    public var armorPart: ArmorPart? {
         ArmorPart(rawValue: rawValue)
     }
 
@@ -44,24 +44,24 @@ enum EquipmentSlot: Int, CaseIterable, Codable, Sendable {
 }
 
 /// A saved armor set for `.mh4gset` documents (`Form_Dex_Asb`).
-struct ArmorSet: Codable, Hashable, Sendable {
-    var weaponSlots: Int = 0
-    var headID: Int?
-    var chestID: Int?
-    var armsID: Int?
-    var waistID: Int?
-    var legsID: Int?
-    var talisman: Talisman?
+public struct ArmorSet: Codable, Hashable, Sendable {
+    public var weaponSlots: Int = 0
+    public var headID: Int?
+    public var chestID: Int?
+    public var armsID: Int?
+    public var waistID: Int?
+    public var legsID: Int?
+    public var talisman: Talisman?
 
-    var weaponJewels: [Int] = []
-    var headJewels: [Int] = []
-    var chestJewels: [Int] = []
-    var armsJewels: [Int] = []
-    var waistJewels: [Int] = []
-    var legsJewels: [Int] = []
-    var talismanJewels: [Int] = []
+    public var weaponJewels: [Int] = []
+    public var headJewels: [Int] = []
+    public var chestJewels: [Int] = []
+    public var armsJewels: [Int] = []
+    public var waistJewels: [Int] = []
+    public var legsJewels: [Int] = []
+    public var talismanJewels: [Int] = []
 
-    init() {}
+    public init() {}
 
     /// Parses the exe's 31-integer comma-separated Set Code format.
     init?(setCode: String) {
@@ -125,7 +125,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
         }
     }
 
-    func armorID(for part: ArmorPart) -> Int? {
+    public func armorID(for part: ArmorPart) -> Int? {
         switch part {
         case .head: headID
         case .chest: chestID
@@ -135,7 +135,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
         }
     }
 
-    mutating func setArmorID(_ id: Int?, for part: ArmorPart) {
+    public mutating func setArmorID(_ id: Int?, for part: ArmorPart) {
         switch part {
         case .head: headID = id
         case .chest: chestID = id
@@ -145,7 +145,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
         }
     }
 
-    func jewels(for slot: EquipmentSlot) -> [Int] {
+    public func jewels(for slot: EquipmentSlot) -> [Int] {
         switch slot {
         case .weapon: weaponJewels
         case .head: headJewels
@@ -157,7 +157,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
         }
     }
 
-    mutating func setJewels(_ ids: [Int], for slot: EquipmentSlot) {
+    public mutating func setJewels(_ ids: [Int], for slot: EquipmentSlot) {
         let clamped = Array(ids.prefix(3))
         switch slot {
         case .weapon: weaponJewels = clamped
@@ -173,7 +173,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
     // MARK: - Ping's Dex Set Code (31 comma-separated integers)
 
     /// Exports the set in the exe's 31-integer comma-separated Set Code format.
-    func exportSetCode() -> String {
+    public func exportSetCode() -> String {
         func paddedJewels(_ ids: [Int]) -> [Int] {
             let trimmed = ids.prefix(3)
             return Array(trimmed) + Array(repeating: 0, count: 3 - trimmed.count)

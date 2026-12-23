@@ -1,6 +1,6 @@
 //
 //  ArmorSetFinder.swift
-//  MH4G Dex
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/23.
 //
@@ -15,8 +15,8 @@ enum FinderHunterClass: Int, CaseIterable, Codable, Sendable {
 
     var title: String {
         switch self {
-        case .blademaster: String(localized: "Blademaster")
-        case .gunner: String(localized: "Gunner")
+        case .blademaster: String(localized: "Blademaster", bundle: .module)
+        case .gunner: String(localized: "Gunner", bundle: .module)
         }
     }
 }
@@ -28,8 +28,8 @@ enum FinderHunterGender: Int, CaseIterable, Codable, Sendable {
 
     var title: String {
         switch self {
-        case .male: String(localized: "Male")
-        case .female: String(localized: "Female")
+        case .male: String(localized: "Male", bundle: .module)
+        case .female: String(localized: "Female", bundle: .module)
         }
     }
 }
@@ -40,7 +40,7 @@ struct SkillTarget: Hashable, Codable, Sendable {
     let requiredPoints: Int
 }
 
-/// Complete search parameters for `ArmorSetFinder`, mirroring `Form_Dex_Asf`.
+/// Complete search parameters for `ArmorSetFinder`, mirroring form `r` (`Form_Dex_Asf`).
 struct ArmorSetSearchQuery: Equatable, Sendable {
     var hunterClass: FinderHunterClass = .blademaster
     var gender: FinderHunterGender = .male
@@ -77,8 +77,8 @@ struct ArmorSetSearchResult: Hashable, Sendable {
 
 // MARK: - Preloaded Dataset
 
-/// Immutable in-memory snapshot of armor, deduplicated craftable decorations (`Price > 0`),
-/// and negative skill thresholds loaded from `mh4g.sqlite`.
+/// Immutable in-memory snapshot of armor, deduplicated decorations, and negative skill thresholds
+/// loaded from `mhxx.sqlite` (matching `u1704.sql` lines 270–276).
 struct ArmorSetFinderDataset: Sendable {
     struct ArmorRecord: Sendable {
         let id: Int
@@ -92,6 +92,8 @@ struct ArmorSetFinderDataset: Sendable {
         let resistances: [Int]
         let skills: [(treeID: Int, points: Int)]
         let isTorsoUp: Bool
+        let secretArtsPoints: Int
+        let talismanBoostPoints: Int
         let hasNegativeSkillPoints: Bool
     }
 
@@ -107,11 +109,12 @@ struct ArmorSetFinderDataset: Sendable {
     let jewels: [JewelRecord]
     /// Highest negative activation threshold per skill tree (e.g. `-10`), from `DB_Skl WHERE Pt <= -10`.
     let negativeThresholds: [Int : Int]
-}
 
-/// Loads `ArmorSetFinderDataset` from `mh4g.sqlite`.
-enum ArmorSetFinderDatasetQueries {
-    static func load(from database: Database) async throws(DatabaseError) -> ArmorSetFinderDataset {
+    static func load(
+        from database: Database,
+        rules: MHSkillRules,
+        excludeZeroPriceJewels: Bool
+    ) async throws(DatabaseError) -> ArmorSetFinderDataset {
         // 1. Negative skill thresholds
         var negThresholds: [Int : Int] = [:]
         for row in try await database.rows("SELECT SklTree_ID, MAX(Pt) AS MaxNeg FROM DB_Skl WHERE Pt <= -10 GROUP BY SklTree_ID") {
@@ -120,15 +123,15 @@ enum ArmorSetFinderDatasetQueries {
             negThresholds[treeID] = pt
         }
 
-        // 2. Deduplicated craftable decorations (`Price > 0` excludes excavated relic-only jewels)
+        // 2. Deduplicated decorations (GROUP BY Itm_ID ORDER BY Jew_ID, matching u1704.sql line 273)
         let jewelRows = try await database.rows("""
             SELECT Jew_ID, Itm_ID, Slot, SklTree1_ID, SklTree1_Pt, SklTree2_ID, SklTree2_Pt
             FROM DB_Jew
-            WHERE Price > 0
+            \(excludeZeroPriceJewels ? "WHERE Price > 0" : "")
             GROUP BY Itm_ID
             ORDER BY Jew_ID
             """)
-        let jewels: [ArmorSetFinderDataset.JewelRecord] = try jewelRows.map { row throws(DatabaseError) in
+        let jewels: [JewelRecord] = try jewelRows.map { row throws(DatabaseError) in
             let id = try row.int("Jew_ID")
             let itemID = try row.int("Itm_ID")
             let slots = try row.int("Slot")
@@ -140,7 +143,7 @@ enum ArmorSetFinderDatasetQueries {
             if t1 > 0 && p1 != 0 { skills.append((t1, p1)) }
             if t2 > 0 && p2 != 0 { skills.append((t2, p2)) }
             let hasNeg = skills.contains { $0.1 < 0 }
-            return ArmorSetFinderDataset.JewelRecord(id: id, itemID: itemID, slots: slots, skills: skills, hasNegativeSkillPoints: hasNeg)
+            return JewelRecord(id: id, itemID: itemID, slots: slots, skills: skills, hasNegativeSkillPoints: hasNeg)
         }
 
         // 3. Armor skills grouped by Amr_ID
@@ -162,7 +165,7 @@ enum ArmorSetFinderDatasetQueries {
             WHERE Amr_ID > 0
             ORDER BY Amr_ID
             """)
-        var byPart: [ArmorPart : [ArmorSetFinderDataset.ArmorRecord]] = [:]
+        var byPart: [ArmorPart : [ArmorRecord]] = [:]
         for part in ArmorPart.allCases {
             byPart[part] = []
         }
@@ -186,12 +189,16 @@ enum ArmorSetFinderDatasetQueries {
             ]
             let skills = skillsByArmor[id] ?? []
             var isTorsoUp = false
+            var secretArts = 0
+            var talismanBoost = 0
             var hasNeg = false
             for (treeID, pt) in skills {
-                if treeID == SkillCalculator.torsoUpTreeID && pt > 0 { isTorsoUp = true }
+                if treeID == rules.torsoUpTreeID && pt > 0 { isTorsoUp = true }
+                if treeID == rules.secretArtsTreeID { secretArts += pt }
+                if treeID == rules.talismanBoostTreeID { talismanBoost += pt }
                 if pt < 0 { hasNeg = true }
             }
-            byPart[part, default: []].append(ArmorSetFinderDataset.ArmorRecord(
+            byPart[part, default: []].append(ArmorRecord(
                 id: id,
                 part: part,
                 slots: slots,
@@ -203,6 +210,8 @@ enum ArmorSetFinderDatasetQueries {
                 resistances: res,
                 skills: skills,
                 isTorsoUp: isTorsoUp,
+                secretArtsPoints: secretArts,
+                talismanBoostPoints: talismanBoost,
                 hasNegativeSkillPoints: hasNeg
             ))
         }
@@ -213,15 +222,16 @@ enum ArmorSetFinderDatasetQueries {
 
 // MARK: - Search Engine
 
-/// Pure-Swift branch-and-bound MH4G armor set finder inspired by Monster Avengers.
-/// Supports Torso Up (`SklTree_ID = 1`), talisman pools, armor/jewel blacklists,
-/// negative-skill avoidance, and cooperative cancellation.
+/// Pure-Swift branch-and-bound MHXX armor set finder inspired by Monster Avengers.
+/// Supports Torso Up, Secret Arts (Skill +2), Talisman Boost (Double Talisman),
+/// talisman pools, armor/jewel blacklists, negative-skill avoidance, and cooperative cancellation.
 enum ArmorSetFinder {
     /// Runs an armor set search off the main actor. Checks `Task.isCancelled` cooperatively
     /// and invokes `onProgress` periodically on the search task.
     static func search(
         query: ArmorSetSearchQuery,
         dataset: ArmorSetFinderDataset,
+        rules: MHSkillRules,
         onProgress: (@Sendable (ArmorSetSearchProgress) -> Void)? = nil
     ) async -> [ArmorSetSearchResult] {
         // Merge duplicate target trees, keeping the highest required point threshold.
@@ -236,6 +246,7 @@ enum ArmorSetFinder {
         let targetIndexByTreeID = Dictionary(uniqueKeysWithValues: targetTreeIDs.enumerated().map { ($1, $0) })
 
         let engine = SearchContext(
+            rules: rules,
             query: query,
             dataset: dataset,
             targetTreeIDs: targetTreeIDs,
@@ -256,6 +267,8 @@ nonisolated private final class SearchContext {
 
     struct EquivalenceGroup {
         let points: [Int]
+        let secretArts: Int
+        let talismanBoost: Int
         let isTorsoUp: Bool
         let slots: Int
         /// Concrete armor pieces sorted by `maxDefense` descending.
@@ -265,6 +278,8 @@ nonisolated private final class SearchContext {
 
     struct GroupKey: Hashable {
         let points: [Int]
+        let secretArts: Int
+        let talismanBoost: Int
         let isTorsoUp: Bool
         let slots: Int
     }
@@ -272,9 +287,18 @@ nonisolated private final class SearchContext {
     struct CharmCandidate {
         let talisman: Talisman?
         let points: [Int]
+        let secretArts: Int
+        let talismanBoost: Int
         let slots: Int
     }
 
+    struct CandidateJewel {
+        let record: ArmorSetFinderDataset.JewelRecord
+        let points: [Int]
+        let totalPositivePoints: Int
+    }
+
+    let rules: MHSkillRules
     let query: ArmorSetSearchQuery
     let dataset: ArmorSetFinderDataset
     let targetTreeIDs: [Int]
@@ -290,7 +314,11 @@ nonisolated private final class SearchContext {
     // Suffix upper bounds indexed by step 0...5 (5 = past legs)
     let suffixMaxDef: [Int]
     let suffixMaxTorsoUp: [Int]
-    /// For each step `s` and target `i`: max single-part non-TorsoUp point in `s`.
+    let suffixMaxSecretArts: [Int]
+    let suffixMaxTalismanBoost: [Int]
+    /// For each step `s` and target `i`: max sum of non-TorsoUp armor points in `s..<5`.
+    let suffixMaxNonTorsoPoints: [[Int]]
+    /// For each step `s` and target `i`: max single-part non-TorsoUp point in `s..<5`.
     let partMaxNonTorsoPoints: [[Int]]
     /// Whether step `s` has at least one Torso Up equivalence group.
     let partHasTorsoUp: [Bool]
@@ -302,7 +330,7 @@ nonisolated private final class SearchContext {
     var seenSetKeys: Set<ArmorSet> = []
     var worstTopKMaxDefense: Int = Int.min
     var chosenGroups: [EquivalenceGroup?] = Array(repeating: nil, count: 5)
-    var currentCharm = CharmCandidate(talisman: nil, points: [], slots: 0)
+    var currentCharm = CharmCandidate(talisman: nil, points: [], secretArts: 0, talismanBoost: 0, slots: 0)
 
     var totalBranches = 0
     var completedBranches = 0
@@ -310,6 +338,7 @@ nonisolated private final class SearchContext {
     var cancelled = false
 
     init(
+        rules: MHSkillRules,
         query: ArmorSetSearchQuery,
         dataset: ArmorSetFinderDataset,
         targetTreeIDs: [Int],
@@ -317,6 +346,7 @@ nonisolated private final class SearchContext {
         targetIndexByTreeID: [Int : Int],
         onProgress: (@Sendable (ArmorSetSearchProgress) -> Void)?
     ) {
+        self.rules = rules
         self.query = query
         self.dataset = dataset
         self.targetTreeIDs = targetTreeIDs
@@ -353,7 +383,7 @@ nonisolated private final class SearchContext {
                 return true
             }
 
-            var buckets: [GroupKey : [ArmorSetFinderDataset.ArmorRecord]] = [:]
+            var buckets: [GroupKey: [ArmorSetFinderDataset.ArmorRecord]] = [:]
             for piece in rawPieces {
                 var pts = Array(repeating: 0, count: targetTreeIDs.count)
                 for (treeID, pt) in piece.skills {
@@ -365,6 +395,8 @@ nonisolated private final class SearchContext {
                 let isTorsoUp = (part != .chest) && piece.isTorsoUp
                 let key = GroupKey(
                     points: pts,
+                    secretArts: piece.secretArtsPoints,
+                    talismanBoost: piece.talismanBoostPoints,
                     isTorsoUp: isTorsoUp,
                     slots: min(max(piece.slots, 0), 3)
                 )
@@ -379,6 +411,8 @@ nonisolated private final class SearchContext {
                 }
                 return EquivalenceGroup(
                     points: key.points,
+                    secretArts: key.secretArts,
+                    talismanBoost: key.talismanBoost,
                     isTorsoUp: key.isTorsoUp,
                     slots: key.slots,
                     pieces: sortedPieces,
@@ -402,7 +436,9 @@ nonisolated private final class SearchContext {
             for candidate in groups {
                 let dominated = pruned.contains { other in
                     guard other.isTorsoUp == candidate.isTorsoUp,
-                          other.slots >= candidate.slots else {
+                          other.slots >= candidate.slots,
+                          other.secretArts >= candidate.secretArts,
+                          other.talismanBoost >= candidate.talismanBoost else {
                         return false
                     }
                     for i in 0..<targetTreeIDs.count {
@@ -427,37 +463,45 @@ nonisolated private final class SearchContext {
         var seenCharmKeys: Set<CharmKey> = []
         struct CharmKey: Hashable {
             let points: [Int]
+            let secretArts: Int
+            let talismanBoost: Int
             let slots: Int
             let hasNegative: Bool
         }
 
         for talisman in query.talismans {
             var pts = Array(repeating: 0, count: targetTreeIDs.count)
+            var sa = 0
+            var tb = 0
             var hasNeg = false
             if talisman.skillTree1ID > 0 {
                 if let idx = targetIndexByTreeID[talisman.skillTree1ID] { pts[idx] += talisman.skillTree1Points }
+                if talisman.skillTree1ID == rules.secretArtsTreeID { sa += talisman.skillTree1Points }
+                if talisman.skillTree1ID == rules.talismanBoostTreeID { tb += talisman.skillTree1Points }
                 if talisman.skillTree1Points < 0 { hasNeg = true }
             }
             if let t2 = talisman.skillTree2ID, t2 > 0 {
                 if let idx = targetIndexByTreeID[t2] { pts[idx] += talisman.skillTree2Points }
+                if t2 == rules.secretArtsTreeID { sa += talisman.skillTree2Points }
+                if t2 == rules.talismanBoostTreeID { tb += talisman.skillTree2Points }
                 if talisman.skillTree2Points < 0 { hasNeg = true }
             }
             let slots = min(max(talisman.slots, 0), 3)
-            let key = CharmKey(points: pts, slots: slots, hasNegative: query.avoidNegativeSkills && hasNeg)
+            let key = CharmKey(points: pts, secretArts: sa, talismanBoost: tb, slots: slots, hasNegative: query.avoidNegativeSkills && hasNeg)
             if seenCharmKeys.insert(key).inserted {
-                charms.append(CharmCandidate(talisman: talisman, points: pts, slots: slots))
+                charms.append(CharmCandidate(talisman: talisman, points: pts, secretArts: sa, talismanBoost: tb, slots: slots))
             }
         }
-        // Always include empty talisman if not already present
+        // Always include empty talisman if not already dominated by a strictly better 0-neg talisman
         let emptyPts = Array(repeating: 0, count: targetTreeIDs.count)
-        let emptyKey = CharmKey(points: emptyPts, slots: 0, hasNegative: false)
+        let emptyKey = CharmKey(points: emptyPts, secretArts: 0, talismanBoost: 0, slots: 0, hasNegative: false)
         if seenCharmKeys.insert(emptyKey).inserted {
-            charms.append(CharmCandidate(talisman: nil, points: emptyPts, slots: 0))
+            charms.append(CharmCandidate(talisman: nil, points: emptyPts, secretArts: 0, talismanBoost: 0, slots: 0))
         }
         // Sort charms by total relevant points + slots descending so best charms are searched first
         charms.sort { lhs, rhs in
-            let lScore = lhs.points.reduce(0, +) + lhs.slots * 2
-            let rScore = rhs.points.reduce(0, +) + rhs.slots * 2
+            let lScore = lhs.points.reduce(0, +) + lhs.slots * 2 + lhs.secretArts + lhs.talismanBoost
+            let rScore = rhs.points.reduce(0, +) + rhs.slots * 2 + rhs.secretArts + rhs.talismanBoost
             return lScore > rScore
         }
         self.charmCandidates = charms
@@ -465,6 +509,9 @@ nonisolated private final class SearchContext {
         // 4. Precompute suffix upper bounds for steps 0...5
         var sMaxDef = Array(repeating: 0, count: 6)
         var sMaxTorso = Array(repeating: 0, count: 6)
+        var sMaxSA = Array(repeating: 0, count: 6)
+        var sMaxTB = Array(repeating: 0, count: 6)
+        var sMaxNonTorso = Array(repeating: Array(repeating: 0, count: targetTreeIDs.count), count: 6)
         var pMaxNonTorso = Array(repeating: Array(repeating: 0, count: targetTreeIDs.count), count: 5)
         var pHasTorso = Array(repeating: false, count: 5)
         var pMaxSlots = Array(repeating: 0, count: 5)
@@ -473,21 +520,29 @@ nonisolated private final class SearchContext {
             let groups = builtGroups[step]
             let maxDef = groups.map(\.bestMaxDefense).max() ?? 0
             let hasTorso = groups.contains { $0.isTorsoUp }
+            let maxSA = groups.map(\.secretArts).max() ?? 0
+            let maxTB = groups.map(\.talismanBoost).max() ?? 0
             let maxSlots = groups.map(\.slots).max() ?? 0
 
             pHasTorso[step] = hasTorso
             pMaxSlots[step] = maxSlots
             sMaxDef[step] = sMaxDef[step + 1] + maxDef
             sMaxTorso[step] = sMaxTorso[step + 1] + (hasTorso ? 1 : 0)
+            sMaxSA[step] = sMaxSA[step + 1] + max(0, maxSA)
+            sMaxTB[step] = sMaxTB[step + 1] + max(0, maxTB)
 
             for i in 0..<targetTreeIDs.count {
                 let bestNonTorso = groups.filter { !$0.isTorsoUp }.map { $0.points[i] }.max() ?? 0
                 pMaxNonTorso[step][i] = max(0, bestNonTorso)
+                sMaxNonTorso[step][i] = sMaxNonTorso[step + 1][i] + max(0, bestNonTorso)
             }
         }
 
         self.suffixMaxDef = sMaxDef
         self.suffixMaxTorsoUp = sMaxTorso
+        self.suffixMaxSecretArts = sMaxSA
+        self.suffixMaxTalismanBoost = sMaxTB
+        self.suffixMaxNonTorsoPoints = sMaxNonTorso
         self.partMaxNonTorsoPoints = pMaxNonTorso
         self.partHasTorsoUp = pHasTorso
         self.partMaxSlots = pMaxSlots
@@ -520,17 +575,22 @@ nonisolated private final class SearchContext {
                 for i in 0..<targetCount {
                     curPts[i] = charm.points[i] + chest.points[i]
                 }
+                let curSA = charm.secretArts + chest.secretArts
+                let curTB = charm.talismanBoost + chest.talismanBoost
 
-                // Track normal slots (weapon + charm; chest handled separately for Torso Up)
-                var normalSlotCounts = (0, 0, 0)
+                // Track normal slots (weapon only so far; chest & charm handled separately for multipliers)
+                var normalSlotCounts = (0, 0, 0) // (count of 1-slot, 2-slot, 3-slot)
                 addSlot(weaponSlots, to: &normalSlotCounts)
-                addSlot(charm.slots, to: &normalSlotCounts)
 
                 dfs(
                     step: 1,
                     curPts: curPts,
                     chestPts: chest.points,
                     chestSlots: chest.slots,
+                    chestSA: chest.secretArts,
+                    chestTB: chest.talismanBoost,
+                    curSA: curSA,
+                    curTB: curTB,
                     torsoUpCount: 0,
                     normalSlotCounts: normalSlotCounts,
                     curMaxDef: chest.bestMaxDefense
@@ -551,6 +611,10 @@ nonisolated private final class SearchContext {
         curPts: [Int],
         chestPts: [Int],
         chestSlots: Int,
+        chestSA: Int,
+        chestTB: Int,
+        curSA: Int,
+        curTB: Int,
         torsoUpCount: Int,
         normalSlotCounts: (Int, Int, Int),
         curMaxDef: Int
@@ -570,6 +634,8 @@ nonisolated private final class SearchContext {
             evaluateLeaf(
                 curPts: curPts,
                 chestSlots: chestSlots,
+                curSA: curSA,
+                curTB: curTB,
                 torsoUpCount: torsoUpCount
             )
             return
@@ -581,6 +647,10 @@ nonisolated private final class SearchContext {
             curPts: curPts,
             chestPts: chestPts,
             chestSlots: chestSlots,
+            chestSA: chestSA,
+            chestTB: chestTB,
+            curSA: curSA,
+            curTB: curTB,
             torsoUpCount: torsoUpCount,
             normalSlotCounts: normalSlotCounts
         ) {
@@ -596,6 +666,10 @@ nonisolated private final class SearchContext {
                 curPts: curPts,
                 chestPts: chestPts,
                 chestSlots: chestSlots,
+                chestSA: chestSA,
+                chestTB: chestTB,
+                curSA: curSA,
+                curTB: curTB,
                 torsoUpCount: torsoUpCount,
                 normalSlotCounts: normalSlotCounts,
                 curMaxDef: curMaxDef
@@ -614,6 +688,8 @@ nonisolated private final class SearchContext {
             chosenGroups[step] = group
 
             var nextPts = curPts
+            let nextSA: Int
+            let nextTB: Int
             let nextTorsoUp: Int
             var nextNormalSlots = normalSlotCounts
 
@@ -621,11 +697,15 @@ nonisolated private final class SearchContext {
                 for i in 0..<targetCount {
                     nextPts[i] += chestPts[i]
                 }
+                nextSA = curSA + chestSA
+                nextTB = curTB + chestTB
                 nextTorsoUp = torsoUpCount + 1
             } else {
                 for i in 0..<targetCount {
                     nextPts[i] += group.points[i]
                 }
+                nextSA = curSA + group.secretArts
+                nextTB = curTB + group.talismanBoost
                 nextTorsoUp = torsoUpCount
                 addSlot(group.slots, to: &nextNormalSlots)
             }
@@ -635,6 +715,10 @@ nonisolated private final class SearchContext {
                 curPts: nextPts,
                 chestPts: chestPts,
                 chestSlots: chestSlots,
+                chestSA: chestSA,
+                chestTB: chestTB,
+                curSA: nextSA,
+                curTB: nextTB,
                 torsoUpCount: nextTorsoUp,
                 normalSlotCounts: nextNormalSlots,
                 curMaxDef: nextMaxDef
@@ -647,17 +731,30 @@ nonisolated private final class SearchContext {
         curPts: [Int],
         chestPts: [Int],
         chestSlots: Int,
+        chestSA: Int,
+        chestTB: Int,
+        curSA: Int,
+        curTB: Int,
         torsoUpCount: Int,
         normalSlotCounts: (Int, Int, Int)
     ) -> Bool {
+        // Optimistic Secret Arts (204) and Talisman Boost (205)
+        let remSAFromParts = suffixMaxSecretArts[step] + (chestSA > 0 ? suffixMaxTorsoUp[step] * chestSA : 0)
+        let optSecretArts = (curSA + remSAFromParts) >= 10
+        let remTBFromParts = suffixMaxTalismanBoost[step] + (chestTB > 0 ? suffixMaxTorsoUp[step] * chestTB : 0)
+        let optTalismanBoost = (curTB + remTBFromParts + (optSecretArts ? 2 : 0)) >= 10
+
+        // Optimistic slot buckets for jewels
         var optNormal = normalSlotCounts
         for s in step..<5 {
             addSlot(partMaxSlots[s], to: &optNormal)
         }
         let optChestMult = 1 + torsoUpCount + suffixMaxTorsoUp[step]
+        let optCharmMult = optTalismanBoost ? 2 : 1
 
         var totalDeficit = 0
         for i in 0..<targetCount {
+            // Remaining armor contribution: for each remaining step, take max(non-torso max, torsoUp ? chestPts[i] : 0)
             var remArmor = 0
             for s in step..<5 {
                 let nonTorso = partMaxNonTorsoPoints[s][i]
@@ -667,14 +764,21 @@ nonisolated private final class SearchContext {
                     remArmor += nonTorso
                 }
             }
-            let optPts = curPts[i] + remArmor
+            var optPts = curPts[i] + remArmor
+            if optSecretArts { optPts += 2 }
+            if optTalismanBoost && currentCharm.points[i] > 0 {
+                optPts += currentCharm.points[i]
+            }
+
             let deficit = requiredPoints[i] - optPts
             if deficit > 0 {
                 let maxJewelPts = jewelSolver.maxSkillPoints(
                     skillIndex: i,
                     normalSlots: optNormal,
                     chestSlots: chestSlots,
-                    chestMultiplier: optChestMult
+                    chestMultiplier: optChestMult,
+                    charmSlots: currentCharm.slots,
+                    charmMultiplier: optCharmMult
                 )
                 if deficit > maxJewelPts {
                     return false
@@ -687,7 +791,9 @@ nonisolated private final class SearchContext {
             let maxSumJewelPts = jewelSolver.maxTotalPositivePoints(
                 normalSlots: optNormal,
                 chestSlots: chestSlots,
-                chestMultiplier: optChestMult
+                chestMultiplier: optChestMult,
+                charmSlots: currentCharm.slots,
+                charmMultiplier: optCharmMult
             )
             if totalDeficit > maxSumJewelPts {
                 return false
@@ -700,12 +806,26 @@ nonisolated private final class SearchContext {
     private func evaluateLeaf(
         curPts: [Int],
         chestSlots: Int,
+        curSA: Int,
+        curTB: Int,
         torsoUpCount: Int
     ) {
+        let hasSecretArts = curSA >= 10
+        let hasTalismanBoost = (curTB + (hasSecretArts ? 2 : 0)) >= 10
+
         var deficits = Array(repeating: 0, count: targetCount)
         var needsJewels = false
         for i in 0..<targetCount {
-            let d = requiredPoints[i] - curPts[i]
+            var total = curPts[i]
+            if hasTalismanBoost {
+                total += currentCharm.points[i]
+            }
+            if hasSecretArts {
+                // Note: Secret Arts (+2) applies to any tree present on the set; if a target has
+                // 0 points from armor/charm, it will get points from jewels and then receive +2.
+                total += 2
+            }
+            let d = requiredPoints[i] - total
             if d > 0 {
                 deficits[i] = d
                 needsJewels = true
@@ -716,7 +836,7 @@ nonisolated private final class SearchContext {
         let weaponSlots = min(max(query.weaponSlots, 0), 3)
         let slotCapacities: [(slot: EquipmentSlot, capacity: Int, multiplier: Int)] = [
             (.chest, chestSlots, torsoUpCount + 1),
-            (.talisman, currentCharm.slots, 1),
+            (.talisman, currentCharm.slots, hasTalismanBoost ? 2 : 1),
             (.weapon, weaponSlots, 1),
             (.head, chosenGroups[1]?.slots ?? 0, 1),
             (.arms, chosenGroups[2]?.slots ?? 0, 1),
@@ -724,7 +844,7 @@ nonisolated private final class SearchContext {
             (.legs, chosenGroups[4]?.slots ?? 0, 1),
         ]
 
-        let jewelAssignment: [EquipmentSlot : [ArmorSetFinderDataset.JewelRecord]]
+        let jewelAssignment: [EquipmentSlot: [ArmorSetFinderDataset.JewelRecord]]
         if needsJewels {
             guard let solved = jewelSolver.solve(deficits: deficits, slotBuckets: slotCapacities) else {
                 return
@@ -734,16 +854,40 @@ nonisolated private final class SearchContext {
             jewelAssignment = [:]
         }
 
+        // Verify Secret Arts edge case: if a target had 0 armor/charm points AND 0 jewel points,
+        // Secret Arts would not have activated on that tree (unreachable since requiredPoints >= 10,
+        // unless a future custom query uses requiredPoints <= 2).
+        if hasSecretArts {
+            for i in 0..<targetCount {
+                let rawFromEquip = curPts[i] + (hasTalismanBoost ? currentCharm.points[i] : 0)
+                if rawFromEquip == 0 {
+                    let jewelPts = slotCapacities.reduce(0) { acc, bucket in
+                        let placed = jewelAssignment[bucket.slot] ?? []
+                        return acc + placed.reduce(0) { s, j in
+                            s + (j.skills.first(where: { $0.treeID == targetTreeIDs[i] })?.points ?? 0) * bucket.multiplier
+                        }
+                    }
+                    if jewelPts == 0 && requiredPoints[i] > 0 {
+                        return
+                    }
+                }
+            }
+        }
+
         // Expand concrete armor combinations from the 5 equivalence groups in descending maxDefense order.
         expandConcreteSets(
             jewelAssignment: jewelAssignment,
-            torsoUpCount: torsoUpCount
+            torsoUpCount: torsoUpCount,
+            hasSecretArts: hasSecretArts,
+            hasTalismanBoost: hasTalismanBoost
         )
     }
 
     private func expandConcreteSets(
-        jewelAssignment: [EquipmentSlot : [ArmorSetFinderDataset.JewelRecord]],
-        torsoUpCount: Int
+        jewelAssignment: [EquipmentSlot: [ArmorSetFinderDataset.JewelRecord]],
+        torsoUpCount: Int,
+        hasSecretArts: Bool,
+        hasTalismanBoost: Bool
     ) {
         let pieceLists: [[ArmorSetFinderDataset.ArmorRecord?]] = (0..<5).map { step in
             if let group = chosenGroups[step] {
@@ -772,7 +916,9 @@ nonisolated private final class SearchContext {
                 if query.avoidNegativeSkills && triggersNegativeSkill(
                     chosenPieces: chosenPieces,
                     jewelAssignment: jewelAssignment,
-                    torsoUpCount: torsoUpCount
+                    torsoUpCount: torsoUpCount,
+                    hasSecretArts: hasSecretArts,
+                    hasTalismanBoost: hasTalismanBoost
                 ) {
                     return
                 }
@@ -837,8 +983,10 @@ nonisolated private final class SearchContext {
 
     private func triggersNegativeSkill(
         chosenPieces: [ArmorSetFinderDataset.ArmorRecord?],
-        jewelAssignment: [EquipmentSlot : [ArmorSetFinderDataset.JewelRecord]],
-        torsoUpCount: Int
+        jewelAssignment: [EquipmentSlot: [ArmorSetFinderDataset.JewelRecord]],
+        torsoUpCount: Int,
+        hasSecretArts: Bool,
+        hasTalismanBoost: Bool
     ) -> Bool {
         // Accumulate all skill points across slots 0..6 (matching SkillCalculator exactly)
         var slotMaps = Array(repeating: [Int : Int](), count: 7)
@@ -872,14 +1020,22 @@ nonisolated private final class SearchContext {
 
         var totals: [Int : Int] = [:]
         for slotIdx in 0..<7 {
-            let mult = slotIdx == EquipmentSlot.chest.rawValue ? (torsoUpCount + 1) : 1
-            for (treeID, pt) in slotMaps[slotIdx] where treeID != SkillCalculator.torsoUpTreeID {
+            let mult: Int
+            if slotIdx == EquipmentSlot.chest.rawValue {
+                mult = torsoUpCount + 1
+            } else if slotIdx == EquipmentSlot.talisman.rawValue && hasTalismanBoost {
+                mult = 2
+            } else {
+                mult = 1
+            }
+            for (treeID, pt) in slotMaps[slotIdx] where treeID != rules.torsoUpTreeID {
                 totals[treeID, default: 0] += pt * mult
             }
         }
 
-        for (treeID, total) in totals {
-            if let negThreshold = dataset.negativeThresholds[treeID], total <= negThreshold {
+        for (treeID, rawTotal) in totals {
+            let finalTotal = rawTotal + (hasSecretArts ? 2 : 0)
+            if let negThreshold = dataset.negativeThresholds[treeID], finalTotal <= negThreshold {
                 return true
             }
         }
@@ -1053,24 +1209,30 @@ nonisolated private struct JewelSolver {
         skillIndex: Int,
         normalSlots: (Int, Int, Int),
         chestSlots: Int,
-        chestMultiplier: Int
+        chestMultiplier: Int,
+        charmSlots: Int,
+        charmMultiplier: Int
     ) -> Int {
         var total = normalSlots.0 * bestFor1Slot[skillIndex]
             + normalSlots.1 * bestFor2Slot[skillIndex]
             + normalSlots.2 * bestFor3Slot[skillIndex]
         total += bestForSinglePiece(size: chestSlots, skillIndex: skillIndex) * chestMultiplier
+        total += bestForSinglePiece(size: charmSlots, skillIndex: skillIndex) * charmMultiplier
         return total
     }
 
     func maxTotalPositivePoints(
         normalSlots: (Int, Int, Int),
         chestSlots: Int,
-        chestMultiplier: Int
+        chestMultiplier: Int,
+        charmSlots: Int,
+        charmMultiplier: Int
     ) -> Int {
         var total = normalSlots.0 * bestTotalFor1Slot
             + normalSlots.1 * bestTotalFor2Slot
             + normalSlots.2 * bestTotalFor3Slot
         total += bestTotalForSinglePiece(size: chestSlots) * chestMultiplier
+        total += bestTotalForSinglePiece(size: charmSlots) * charmMultiplier
         return total
     }
 
@@ -1096,7 +1258,7 @@ nonisolated private struct JewelSolver {
     func solve(
         deficits: [Int],
         slotBuckets: [(slot: EquipmentSlot, capacity: Int, multiplier: Int)]
-    ) -> [EquipmentSlot : [ArmorSetFinderDataset.JewelRecord]]? {
+    ) -> [EquipmentSlot: [ArmorSetFinderDataset.JewelRecord]]? {
         var remDeficits = deficits
         var remCaps = slotBuckets.map(\.capacity)
         let mults = slotBuckets.map(\.multiplier)
@@ -1145,7 +1307,7 @@ nonisolated private struct JewelSolver {
                 let cost = jewel.record.slots
                 // Deduplicate identical (capacity, multiplier) buckets at this step to avoid symmetric branches
                 var triedBucketShapes: Set<Int> = []
-                // Try higher-multiplier buckets first (e.g. Torso Up chest),
+                // Try higher-multiplier buckets first (e.g. Torso Up chest / Talisman Boost charm),
                 // then smallest fitting normal bucket to preserve 3-slot pieces for 3-slot jewels.
                 let orderedBuckets = (0..<remCaps.count)
                     .filter { remCaps[$0] >= cost }
@@ -1181,7 +1343,7 @@ nonisolated private struct JewelSolver {
 
         guard backtrack() else { return nil }
 
-        var result: [EquipmentSlot : [ArmorSetFinderDataset.JewelRecord]] = [:]
+        var result: [EquipmentSlot: [ArmorSetFinderDataset.JewelRecord]] = [:]
         for (idx, bucket) in slotBuckets.enumerated() where !placed[idx].isEmpty {
             result[bucket.slot] = placed[idx]
         }

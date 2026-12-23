@@ -1,13 +1,12 @@
 //
 //  ArmorSetViewController.swift
-//  MH4G Dex
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/23.
 //
 
 import AppKit
 import DexAppKit
-import MHDexKit
 import Observation
 
 /// Split view controller for an `.mh4gset` document window: equipment slots + live
@@ -68,7 +67,7 @@ final class ArmorSetSplitViewController: NSSplitViewController {
             self?.applyTalisman(talisman)
         }
         pickerViewController.onManageTalismans = {
-            DexAppDelegate.shared?.showTalismansWindow(nil)
+            TalismanWindowController.shared.showWindow(nil)
         }
     }
 
@@ -78,10 +77,10 @@ final class ArmorSetSplitViewController: NSSplitViewController {
 
     // MARK: - Document Mutations
 
-    private func applyArmor(_ armor: Armor?, for part: ArmorPart) {
+    private func applyArmor(_ armor: SetArmor?, for part: ArmorPart) {
         let actionName = armor != nil
-            ? String(localized: "Equip \(armor!.name)")
-            : String(localized: "Clear \(part.title)")
+            ? String(localized: "Equip \(armor!.name)", bundle: .module)
+            : String(localized: "Clear \(part.title)", bundle: .module)
         let slot = EquipmentSlot(rawValue: part.rawValue)!
         document.updateSet(actionName: actionName) { set in
             set.setArmorID(armor?.id, for: part)
@@ -90,8 +89,8 @@ final class ArmorSetSplitViewController: NSSplitViewController {
         }
     }
 
-    private func applyDecoration(_ decoration: Decoration, in slot: EquipmentSlot, replacingIndex: Int?) {
-        let actionName = String(localized: "Socket \(decoration.displayName)")
+    private func applyDecoration(_ decoration: SetDecoration, in slot: EquipmentSlot, replacingIndex: Int?) {
+        let actionName = String(localized: "Socket \(decoration.displayName)", bundle: .module)
         document.updateSet(actionName: actionName) { set in
             var jewels = set.jewels(for: slot)
             if let index = replacingIndex, jewels.indices.contains(index) {
@@ -106,8 +105,8 @@ final class ArmorSetSplitViewController: NSSplitViewController {
 
     private func applyTalisman(_ talisman: Talisman?) {
         let actionName = talisman != nil
-            ? String(localized: "Set Talisman")
-            : String(localized: "Remove Talisman")
+            ? String(localized: "Set Talisman", bundle: .module)
+            : String(localized: "Remove Talisman", bundle: .module)
         document.updateSet(actionName: actionName) { set in
             set.talisman = talisman
             let capacity = talisman?.slots ?? 0
@@ -141,9 +140,9 @@ final class ArmorSetMainViewController: NSViewController {
     private var slotRows: [EquipmentSlot : EquipmentSlotRowView] = [:]
     private let detailTabs = NSSegmentedControl(
         labels: [
-            String(localized: "Skill", table: "Dex"),
-            String(localized: "Stats"),
-            String(localized: "Materials"),
+            String(localized: "Skill", bundle: .module),
+            String(localized: "Stats", bundle: .module),
+            String(localized: "Materials", bundle: .module),
         ],
         trackingMode: .selectOne,
         target: nil,
@@ -281,17 +280,17 @@ final class ArmorSetMainViewController: NSViewController {
 
     private func configureTables() {
         let slotTitles = [
-            String(localized: "Wpn"),
-            String(localized: "Head"),
-            String(localized: "Body"),
-            String(localized: "Arms"),
-            String(localized: "Waist"),
-            String(localized: "Legs"),
-            String(localized: "Charm"),
+            String(localized: "Wpn", bundle: .module),
+            String(localized: "Head", bundle: .module),
+            String(localized: "Body", bundle: .module),
+            String(localized: "Arms", bundle: .module),
+            String(localized: "Waist", bundle: .module),
+            String(localized: "Legs", bundle: .module),
+            String(localized: "Charm", bundle: .module),
         ]
 
         var skillCols: [TableColumnSpec<SkillBreakdownRow>] = [
-            .text("Tree", title: String(localized: "SkillTree", table: "Dex"), width: 116, isHideable: false) { $0.breakdown.treeName },
+            .text("Tree", title: String(localized: "Skill Tree", bundle: .module), width: 116, isHideable: false) { $0.breakdown.treeName },
         ]
         for (i, title) in slotTitles.enumerated() {
             var col = TableColumnSpec<SkillBreakdownRow>.formattedNumber(
@@ -306,18 +305,18 @@ final class ArmorSetMainViewController: NSViewController {
         }
         var totalCol = TableColumnSpec<SkillBreakdownRow>.formattedNumber(
             "Total",
-            title: String(localized: "Total"),
+            title: String(localized: "Total", bundle: .module),
             width: 46,
             value: { Double($0.breakdown.total) },
             text: { NumberText.signedOrDash($0.breakdown.total) }
         )
         totalCol.style = { row in
             guard let skill = row.breakdown.activatedSkill else { return nil }
-            return TableCellStyle(textColor: skill.points < 0 ? RGBColor(210, 50, 50) : RGBColor(30, 145, 50), isBold: true)
+            return TableCellStyle(textColor: skill.points < 0 ? DexColor(210, 50, 50) : DexColor(30, 145, 50), isBold: true)
         }
         skillCols.append(totalCol)
 
-        var activeCol = TableColumnSpec<SkillBreakdownRow>.text("Skill", title: String(localized: "Skill", table: "Dex"), width: 120) {
+        var activeCol = TableColumnSpec<SkillBreakdownRow>.text("Skill", title: String(localized: "Skill", bundle: .module), width: 120) {
             $0.breakdown.activatedSkill?.name ?? "–"
         }
         activeCol.style = totalCol.style
@@ -327,20 +326,20 @@ final class ArmorSetMainViewController: NSViewController {
         skillsTable.linkAction = { [appContext] row, colID in
             guard colID == "Tree" else { return nil }
             return {
-                appContext.show(destination: Destination(module: .skill, entryID: row.id))
+                appContext.show(destination: DexDestination(moduleID: MHSetToolsConfiguration.current.skillModuleID, entryID: row.id))
             }
         }
         skillsTable.tableView.onOpen = { [weak self] _ in
             guard let self, let row = self.skillsTable.selectedRow else { return }
-            self.appContext.show(destination: Destination(module: .skill, entryID: row.id))
+            self.appContext.show(destination: DexDestination(moduleID: MHSetToolsConfiguration.current.skillModuleID, entryID: row.id))
         }
 
         // Stats table
         var statCols: [TableColumnSpec<ArmorSetStatRow>] = [
-            .text("Part", title: String(localized: "Part"), width: 54) { $0.partTitle },
+            .text("Part", title: String(localized: "Part", bundle: .module), width: 54) { $0.partTitle },
             TableColumnSpec(
                 id: "Armor",
-                title: String(localized: "Armor", table: "Dex"),
+                title: String(localized: "Armor", bundle: .module),
                 width: 152,
                 minWidth: 100,
                 isHideable: false,
@@ -353,8 +352,8 @@ final class ArmorSetMainViewController: NSViewController {
                 areInIncreasingOrder: nil,
                 style: { $0.isTotal ? TableCellStyle(isBold: true) : nil }
             ),
-            .number("Def", title: String(localized: "Defense", table: "Dex"), width: 48) { $0.defense },
-            .number("MaxDef", title: String(localized: "MaxDefense", table: "Dex"), width: 58) { $0.maxDefense },
+            .number("Def", title: String(localized: "Def.", bundle: .module), width: 48) { $0.defense },
+            .number("MaxDef", title: String(localized: "Max Def.", bundle: .module), width: 58) { $0.maxDefense },
         ]
         for (i, icon) in ResistanceShade.iconNames.enumerated() {
             var resCol = TableColumnSpec<ArmorSetStatRow>.formattedNumber(
@@ -376,29 +375,29 @@ final class ArmorSetMainViewController: NSViewController {
         statsTable.linkAction = { [appContext] row, colID in
             guard colID == "Armor", let armorID = row.armorID else { return nil }
             return {
-                appContext.show(destination: Destination(module: .armor, entryID: armorID))
+                appContext.show(destination: DexDestination(moduleID: MHSetToolsConfiguration.current.armorModuleID, entryID: armorID))
             }
         }
         statsTable.tableView.onOpen = { [weak self] _ in
             guard let self, let row = self.statsTable.selectedRow, let armorID = row.armorID else { return }
-            self.appContext.show(destination: Destination(module: .armor, entryID: armorID))
+            self.appContext.show(destination: DexDestination(moduleID: MHSetToolsConfiguration.current.armorModuleID, entryID: armorID))
         }
 
         // Materials table
         let materialCols: [TableColumnSpec<ArmorSetMaterialRow>] = [
-            .text("Item", title: String(localized: "Item", table: "Dex"), width: 240, isHideable: false, icon: \.material.iconName) { $0.material.itemName },
-            .number("Qty", title: String(localized: "Quantity", table: "Dex"), width: 70) { $0.material.quantity },
+            .text("Item", title: String(localized: "Item", bundle: .module), width: 240, isHideable: false, icon: \.material.iconName) { $0.material.itemName },
+            .number("Qty", title: String(localized: "Qty", bundle: .module), width: 70) { $0.material.quantity },
         ]
         materialsTable = ListTable(autosaveName: "ArmorSetMaterialsTable", columns: materialCols, id: \.id)
         materialsTable.linkAction = { [appContext] row, colID in
             guard colID == "Item" else { return nil }
             return {
-                appContext.show(destination: Destination(module: .item, entryID: row.id))
+                appContext.show(destination: DexDestination(moduleID: MHSetToolsConfiguration.current.itemModuleID, entryID: row.id))
             }
         }
         materialsTable.tableView.onOpen = { [weak self] _ in
             guard let self, let row = self.materialsTable.selectedRow else { return }
-            self.appContext.show(destination: Destination(module: .item, entryID: row.id))
+            self.appContext.show(destination: DexDestination(moduleID: MHSetToolsConfiguration.current.itemModuleID, entryID: row.id))
         }
 
         for scroll in [skillsTable.scrollView, statsTable.scrollView, materialsTable.scrollView] {
@@ -423,7 +422,7 @@ final class ArmorSetMainViewController: NSViewController {
             guard let self else { return }
             guard case .success(let database) = self.appContext.database else { return }
             do {
-                let loaded = try await ArmorSetSummaryQueries.load(for: currentSet, in: database, language: language)
+                let loaded = try await ArmorSetSummaryQueries.load(for: currentSet, in: database, language: language, rules: MHSetToolsConfiguration.current.skillRules)
                 guard !Task.isCancelled else { return }
                 self.summary = loaded
                 self.applySummaryToUI(set: currentSet, summary: loaded)
@@ -469,7 +468,7 @@ final class ArmorSetMainViewController: NSViewController {
         }
         statRows.append(ArmorSetStatRow(
             id: 99,
-            partTitle: String(localized: "Total"),
+            partTitle: String(localized: "Total", bundle: .module),
             armorID: nil,
             iconName: nil,
             armorName: "",
@@ -483,7 +482,7 @@ final class ArmorSetMainViewController: NSViewController {
         materialsTable.setRows(summary.materials.map { ArmorSetMaterialRow(material: $0) })
 
         let activeCount = summary.skillBreakdowns.filter { $0.activatedSkill != nil }.count
-        summaryLabel.stringValue = String(localized: "Skills: \(activeCount) · Def: \(summary.defenseTotal)–\(summary.maxDefenseTotal)")
+        summaryLabel.stringValue = String(localized: "Skills: \(activeCount) · Def: \(summary.defenseTotal)–\(summary.maxDefenseTotal)", bundle: .module)
     }
 
     // MARK: - Actions
@@ -509,12 +508,12 @@ final class ArmorSetMainViewController: NSViewController {
 
     private func handleClearSlot(_ slot: EquipmentSlot) {
         if let part = slot.armorPart {
-            document.updateSet(actionName: String(localized: "Clear \(part.title)")) { set in
+            document.updateSet(actionName: String(localized: "Clear \(part.title)", bundle: .module)) { set in
                 set.setArmorID(nil, for: part)
                 set.setJewels([], for: slot)
             }
         } else if slot == .talisman {
-            document.updateSet(actionName: String(localized: "Remove Talisman")) { set in
+            document.updateSet(actionName: String(localized: "Remove Talisman", bundle: .module)) { set in
                 set.talisman = nil
                 set.setJewels([], for: .talisman)
             }
@@ -522,7 +521,7 @@ final class ArmorSetMainViewController: NSViewController {
     }
 
     private func handleWeaponSlotsChanged(_ newSlots: Int) {
-        document.updateSet(actionName: String(localized: "Change Weapon Slots")) { set in
+        document.updateSet(actionName: String(localized: "Change Weapon Slots", bundle: .module)) { set in
             set.weaponSlots = newSlots
             var remaining = newSlots
             var kept: [Int] = []
@@ -538,7 +537,7 @@ final class ArmorSetMainViewController: NSViewController {
     }
 
     private func handleRemoveJewel(at index: Int, in slot: EquipmentSlot) {
-        document.updateSet(actionName: String(localized: "Remove Decoration")) { set in
+        document.updateSet(actionName: String(localized: "Remove Decoration", bundle: .module)) { set in
             var jewels = set.jewels(for: slot)
             guard jewels.indices.contains(index) else { return }
             jewels.remove(at: index)
@@ -623,7 +622,7 @@ private final class EquipmentSlotRowView: NSView {
         weaponSlotControl.action = #selector(weaponSlotChanged(_:))
         weaponSlotControl.isHidden = slot != .weapon
 
-        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: String(localized: "Clear"))
+        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: String(localized: "Clear", bundle: .module))
         clearButton.isBordered = false
         clearButton.controlSize = .small
         clearButton.contentTintColor = .tertiaryLabelColor
@@ -662,7 +661,7 @@ private final class EquipmentSlotRowView: NSView {
         switch slot {
         case .weapon:
             iconView.image = NSImage(named: slot.iconName)
-            selectButton.title = String(localized: "Weapon Slots")
+            selectButton.title = String(localized: "Weapon Slots", bundle: .module)
             selectButton.isEnabled = false
             weaponSlotControl.isHidden = false
             weaponSlotControl.selectedSegment = min(max(set.weaponSlots, 0), 3)
@@ -677,7 +676,7 @@ private final class EquipmentSlotRowView: NSView {
                 clearButton.isHidden = false
             } else {
                 iconView.image = NSImage(named: slot.iconName)
-                selectButton.title = "\(part.title): \(String(localized: "None"))"
+                selectButton.title = "\(part.title): \(String(localized: "None", bundle: .module))"
                 selectButton.contentTintColor = .secondaryLabelColor
                 clearButton.isHidden = true
             }
@@ -691,7 +690,7 @@ private final class EquipmentSlotRowView: NSView {
                 clearButton.isHidden = false
             } else {
                 iconView.image = NSImage(named: slot.iconName)
-                selectButton.title = "\(slot.title): \(String(localized: "None"))"
+                selectButton.title = "\(slot.title): \(String(localized: "None", bundle: .module))"
                 selectButton.contentTintColor = .secondaryLabelColor
                 clearButton.isHidden = true
             }
@@ -712,7 +711,7 @@ private final class EquipmentSlotRowView: NSView {
             parts.append("\(name) \(NumberText.signedOrDash(talisman.skillTree2Points))")
         }
         if parts.isEmpty {
-            return String(localized: "Talisman (\(talisman.slots) Slots)")
+            return String(localized: "Talisman (\(talisman.slots) Slots)", bundle: .module)
         }
         return parts.joined(separator: ", ")
     }
@@ -743,7 +742,7 @@ private final class EquipmentSlotRowView: NSView {
                 btn.imagePosition = .imageLeading
             }
 
-            let del = NSButton(image: NSImage(systemSymbolName: "xmark", accessibilityDescription: String(localized: "Remove"))!, target: self, action: #selector(removeJewelPressed(_:)))
+            let del = NSButton(image: NSImage(systemSymbolName: "xmark", accessibilityDescription: String(localized: "Remove", bundle: .module))!, target: self, action: #selector(removeJewelPressed(_:)))
             del.tag = index
             del.isBordered = false
             del.controlSize = .mini
@@ -759,7 +758,7 @@ private final class EquipmentSlotRowView: NSView {
             let addBtn = NSButton(title: "+\(remaining)", target: self, action: #selector(addJewelPressed(_:)))
             addBtn.bezelStyle = .rounded
             addBtn.controlSize = .small
-            addBtn.toolTip = String(localized: "Add Decoration (\(remaining) slots free)")
+            addBtn.toolTip = String(localized: "Add Decoration (\(remaining) slots free)", bundle: .module)
             jewelsStack.addArrangedSubview(addBtn)
         }
     }

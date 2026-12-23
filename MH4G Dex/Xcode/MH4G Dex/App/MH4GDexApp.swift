@@ -7,6 +7,7 @@
 
 import AppKit
 import DexAppKit
+import MHDexKit
 import Observation
 
 @main
@@ -45,8 +46,6 @@ final class MH4GSettings {
 final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
     let databaseResourceName = "mh4g"
     let defaultModuleID = Module.monster.moduleID
-
-    private lazy var talismansWindowController = TalismanWindowController()
 
     var sidebarSections: [DexSidebarSection] {
         Module.Section.allCases.map { section in
@@ -94,12 +93,22 @@ final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
     }
 
     func setupBeforeLaunch() {
+        MHSetToolsConfiguration.configure(MHSetToolsConfiguration(
+            documentFileType: "com.github.arkadeleon.mh4g-dex.armorset",
+            documentExtension: "mh4gset",
+            gameShortName: "MH4G",
+            defaultStorageFolder: "com.github.arkadeleon.MH4G-Dex",
+            builderTitle: Module.armorSetBuilder.title,
+            builderIconName: Module.armorSetBuilder.iconName,
+            skillRules: MHSkillRules(torsoUpTreeID: 1),
+            excludeZeroPriceJewels: true
+        ))
         _ = ArmorSetDocumentController()
     }
 
     /// Window ▸ My Talisman.
     @objc func showTalismansWindow(_ sender: Any?) {
-        talismansWindowController.showWindow(sender)
+        TalismanWindowController.shared.showWindow(sender)
     }
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
@@ -150,15 +159,5 @@ final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)
         }
-    }
-}
-
-extension DexAppDelegate {
-    var mh4gConfiguration: MH4GDexConfiguration? {
-        configuration as? MH4GDexConfiguration
-    }
-
-    func showTalismansWindow(_ sender: Any?) {
-        mh4gConfiguration?.showTalismansWindow(sender)
     }
 }

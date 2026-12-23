@@ -1,6 +1,6 @@
 //
 //  ArmorSetSummary.swift
-//  MH4G Dex
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/23.
 //
@@ -21,8 +21,8 @@ struct ArmorSetSummary: Sendable {
         }
     }
 
-    let armorByPart: [ArmorPart : Armor]
-    let jewelsByID: [Int : Decoration]
+    let armorByPart: [ArmorPart : SetArmor]
+    let jewelsByID: [Int : SetDecoration]
     let skillBreakdowns: [SkillCalculator.Breakdown]
     let defenseTotal: Int
     let maxDefenseTotal: Int
@@ -66,18 +66,19 @@ enum ArmorSetSummaryQueries {
     static func load(
         for set: ArmorSet,
         in database: Database,
-        language: GameLanguage
+        language: GameLanguage,
+        rules: MHSkillRules
     ) async throws(DatabaseError) -> ArmorSetSummary {
-        let allTrees = try await SkillTreeQueries.all(in: database, language: language)
+        let allTrees = try await SetSkillTreeQueries.all(in: database, language: language)
         let treesByID = Dictionary(uniqueKeysWithValues: allTrees.map { ($0.id, $0) })
 
-        let allJewels = try await DecorationQueries.all(in: database, language: language)
+        let allJewels = try await SetDecorationQueries.all(in: database, language: language)
         let jewelsByID = Dictionary(uniqueKeysWithValues: allJewels.map { ($0.id, $0) })
 
-        var armorByPart: [ArmorPart : Armor] = [:]
+        var armorByPart: [ArmorPart : SetArmor] = [:]
         var armorIDs: [Int] = []
         for part in ArmorPart.allCases {
-            if let id = set.armorID(for: part), id > 0, let armor = try await ArmorQueries.find(id, in: database, language: language) {
+            if let id = set.armorID(for: part), id > 0, let armor = try await SetArmorQueries.find(id, in: database, language: language) {
                 armorByPart[part] = armor
                 armorIDs.append(id)
             }
@@ -125,7 +126,7 @@ enum ArmorSetSummaryQueries {
             slotContributions[slot.rawValue] = map
         }
 
-        let breakdowns = SkillCalculator.calculate(slotContributions: slotContributions, skillTrees: treesByID)
+        let breakdowns = SkillCalculator.calculate(slotContributions: slotContributions, skillTrees: treesByID, rules: rules)
 
         var defTotal = 0
         var maxDefTotal = 0

@@ -1,25 +1,25 @@
 //
 //  ArmorSetFinderModuleController.swift
-//  MHXX Dex
+//  MHDexKit
 //
-//  Created by Leon Li on 2026/12/10.
+//  Created by Leon Li on 2026/12/23.
 //
 
 import AppKit
 import DexAppKit
 
-/// Sidebar module for Armor Set Finder (`Asf`, form `r`): criteria & target skill picker in
+/// Sidebar module for Armor Set Finder (`Asf`, `Form_Dex_Asf`): criteria & target skill picker in
 /// the content list column, and sortable results + live preview in the detail column.
-final class ArmorSetFinderModuleController: ModuleController {
+public final class ArmorSetFinderModuleController: DexModuleController {
     private let state = ArmorSetFinderState()
     private let criteriaViewController: ArmorSetFinderCriteriaViewController
 
     var listViewController: NSViewController { criteriaViewController }
-    let detailViewController: NSViewController
-    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
-    let listState: ListState? = nil
+    public let detailViewController: NSViewController
+    public var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
+    public let listState: ListState? = nil
 
-    init(context: DexWindowContext) {
+    public init(context: DexWindowContext) {
         criteriaViewController = ArmorSetFinderCriteriaViewController(
             state: state,
             database: context.database,
@@ -32,11 +32,11 @@ final class ArmorSetFinderModuleController: ModuleController {
         )
     }
 
-    func encodeRestorableState() -> Data? {
+    public func encodeRestorableState() -> Data? {
         criteriaViewController.encodeRestorableState()
     }
 
-    func restoreState(from data: Data) {
+    public func restoreState(from data: Data) {
         criteriaViewController.restoreState(from: data)
     }
 }

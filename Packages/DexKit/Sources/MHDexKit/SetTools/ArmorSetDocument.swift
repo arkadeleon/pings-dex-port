@@ -1,6 +1,6 @@
 //
 //  ArmorSetDocument.swift
-//  MH4G Dex
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/23.
 //
@@ -12,38 +12,39 @@ import Observation
 /// changes via `Observations` and `viewWillLayout()`.
 @MainActor
 @Observable
-final class ArmorSetModel {
-    var armorSet: ArmorSet
+public final class ArmorSetModel {
+    public var armorSet: ArmorSet
 
-    init(armorSet: ArmorSet = ArmorSet()) {
+    public init(armorSet: ArmorSet = ArmorSet()) {
         self.armorSet = armorSet
     }
 }
 
 /// An `.mh4gset` document representing a custom MH4G armor set, supporting autosave,
 /// Versions, Open Recent, and full `UndoManager` undo/redo.
-final class ArmorSetDocument: NSDocument {
-    static let fileType = "com.github.arkadeleon.mh4g-dex.armorset"
+@objc(MHDexArmorSetDocument)
+public final class ArmorSetDocument: NSDocument {
+    public static var fileType: String { MHSetToolsConfiguration.current.documentFileType }
 
-    let model = ArmorSetModel()
+    public let model = ArmorSetModel()
 
-    override nonisolated class var autosavesInPlace: Bool {
+    public override nonisolated class var autosavesInPlace: Bool {
         true
     }
 
-    override func makeWindowControllers() {
+    public override func makeWindowControllers() {
         let controller = ArmorSetWindowController(document: self)
         addWindowController(controller)
     }
 
-    override nonisolated func data(ofType typeName: String) throws -> Data {
+    public override nonisolated func data(ofType typeName: String) throws -> Data {
         let snapshot = MainActor.assumeIsolated { model.armorSet }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(snapshot)
     }
 
-    override nonisolated func read(from data: Data, ofType typeName: String) throws {
+    public override nonisolated func read(from data: Data, ofType typeName: String) throws {
         let decoded = try JSONDecoder().decode(ArmorSet.self, from: data)
         MainActor.assumeIsolated {
             model.armorSet = decoded
@@ -51,7 +52,7 @@ final class ArmorSetDocument: NSDocument {
     }
 
     /// Applies `mutation` to `model.armorSet` and registers an undo/redo step.
-    func updateSet(actionName: String, _ mutation: (inout ArmorSet) -> Void) {
+    public func updateSet(actionName: String, _ mutation: (inout ArmorSet) -> Void) {
         let previous = model.armorSet
         var next = previous
         mutation(&next)
@@ -72,12 +73,16 @@ final class ArmorSetDocument: NSDocument {
 
 /// Custom `NSDocumentController` so `.mh4gset` documents integrate with Open, Open Recent,
 /// and File ▸ New Armor Set without launching a blank document on app startup.
-final class ArmorSetDocumentController: NSDocumentController {
-    override var defaultType: String? {
+public final class ArmorSetDocumentController: NSDocumentController {
+    public override func documentClass(forType typeName: String) -> AnyClass? {
+        ArmorSetDocument.self
+    }
+
+    public override var defaultType: String? {
         ArmorSetDocument.fileType
     }
 
-    override func newDocument(_ sender: Any?) {
+    public override func newDocument(_ sender: Any?) {
         do {
             let document = try makeUntitledDocument(ofType: ArmorSetDocument.fileType)
             addDocument(document)
@@ -89,7 +94,7 @@ final class ArmorSetDocumentController: NSDocumentController {
     }
 
     /// Creates and displays a new untitled `.mh4gset` document pre-populated with `armorSet`.
-    func openNewDocument(with armorSet: ArmorSet) {
+    public func openNewDocument(with armorSet: ArmorSet) {
         do {
             let document = try makeUntitledDocument(ofType: ArmorSetDocument.fileType)
             if let setDocument = document as? ArmorSetDocument {

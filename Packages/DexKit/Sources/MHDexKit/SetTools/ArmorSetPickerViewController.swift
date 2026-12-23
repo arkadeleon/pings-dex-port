@@ -1,6 +1,6 @@
 //
 //  ArmorSetPickerViewController.swift
-//  MH4G Dex
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/23.
 //
@@ -21,16 +21,16 @@ enum ArmorSetPickerTarget: Equatable {
 final class ArmorSetPickerViewController: NSViewController {
     private let appContext: DexAppContext
 
-    var onSelectArmor: ((ArmorPart, Armor?) -> Void)?
-    var onSelectDecoration: ((EquipmentSlot, Int?, Decoration) -> Void)?
+    var onSelectArmor: ((ArmorPart, SetArmor?) -> Void)?
+    var onSelectDecoration: ((EquipmentSlot, Int?, SetDecoration) -> Void)?
     var onSelectTalisman: ((Talisman?) -> Void)?
     var onManageTalismans: (() -> Void)?
 
     private var target: ArmorSetPickerTarget = .armor(.head)
 
     // Catalog caches (reloaded when gameLanguage changes).
-    private var allArmor: [Armor] = []
-    private var allDecorations: [Decoration] = []
+    private var allArmor: [SetArmor] = []
+    private var allDecorations: [SetDecoration] = []
     private var skillTreeOptions: [TalismanSkillTreeOption] = []
     private var loadedLanguage: GameLanguage?
     private var loadTask: Task<Void, Never>?
@@ -38,8 +38,8 @@ final class ArmorSetPickerViewController: NSViewController {
     private var talismanObserveTask: Task<Void, Never>?
 
     // Filtered data
-    private var filteredArmor: [Armor] = []
-    private var filteredDecorations: [Decoration] = []
+    private var filteredArmor: [SetArmor] = []
+    private var filteredDecorations: [SetDecoration] = []
 
     // Header
     private let titleLabel = NSTextField(labelWithString: "")
@@ -51,7 +51,7 @@ final class ArmorSetPickerViewController: NSViewController {
     private let classPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     private let genderPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     private let skillPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
-    private let clearButton = NSButton(title: String(localized: "Clear Slot"), target: nil, action: nil)
+    private let clearButton = NSButton(title: String(localized: "Clear Slot", bundle: .module), target: nil, action: nil)
 
     // Table for Armor / Decoration
     private let tableScrollView = NSScrollView()
@@ -61,7 +61,7 @@ final class ArmorSetPickerViewController: NSViewController {
     private let talismanContainer = NSView()
     private let talismanTableScroll = NSScrollView()
     private let talismanTableView = NSTableView()
-    private let manageTalismansButton = NSButton(title: String(localized: "My Talisman…"), target: nil, action: nil)
+    private let manageTalismansButton = NSButton(title: String(localized: "My Talisman…", bundle: .module), target: nil, action: nil)
     private let customSlotControl = NSSegmentedControl(labels: ["0", "1", "2", "3"], trackingMode: .selectOne, target: nil, action: nil)
     private let customSkill1PopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     private let customSkill1Field = NSTextField()
@@ -69,8 +69,8 @@ final class ArmorSetPickerViewController: NSViewController {
     private let customSkill2PopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     private let customSkill2Field = NSTextField()
     private let customSkill2Stepper = NSStepper()
-    private let applyCustomButton = NSButton(title: String(localized: "Apply Custom"), target: nil, action: nil)
-    private let removeTalismanButton = NSButton(title: String(localized: "Remove Talisman"), target: nil, action: nil)
+    private let applyCustomButton = NSButton(title: String(localized: "Apply Custom", bundle: .module), target: nil, action: nil)
+    private let removeTalismanButton = NSButton(title: String(localized: "Remove Talisman", bundle: .module), target: nil, action: nil)
 
     init(appContext: DexAppContext = .current) {
         self.appContext = appContext
@@ -158,25 +158,25 @@ final class ArmorSetPickerViewController: NSViewController {
         headerRow.orientation = .horizontal
         headerRow.alignment = .centerY
 
-        searchField.placeholderString = String(localized: "Search")
+        searchField.placeholderString = String(localized: "Search", bundle: .module)
         searchField.target = self
         searchField.action = #selector(filterChanged(_:))
         searchField.sendsSearchStringImmediately = true
 
         classPopUp.controlSize = .small
         classPopUp.addItems(withTitles: [
-            String(localized: "All Classes"),
-            String(localized: "Blademaster"),
-            String(localized: "Gunner"),
+            String(localized: "All Classes", bundle: .module),
+            String(localized: "Blademaster", bundle: .module),
+            String(localized: "Gunner", bundle: .module),
         ])
         classPopUp.target = self
         classPopUp.action = #selector(filterChanged(_:))
 
         genderPopUp.controlSize = .small
         genderPopUp.addItems(withTitles: [
-            String(localized: "All Genders"),
-            String(localized: "Male"),
-            String(localized: "Female"),
+            String(localized: "All Genders", bundle: .module),
+            String(localized: "Male", bundle: .module),
+            String(localized: "Female", bundle: .module),
         ])
         genderPopUp.target = self
         genderPopUp.action = #selector(filterChanged(_:))
@@ -259,7 +259,7 @@ final class ArmorSetPickerViewController: NSViewController {
         talismanTableScroll.hasVerticalScroller = true
         talismanTableScroll.drawsBackground = false
 
-        let savedHeader = NSTextField(labelWithString: String(localized: "My Talismans"))
+        let savedHeader = NSTextField(labelWithString: String(localized: "My Talismans", bundle: .module))
         savedHeader.font = .systemFont(ofSize: 12, weight: .semibold)
         manageTalismansButton.bezelStyle = .rounded
         manageTalismansButton.controlSize = .small
@@ -270,7 +270,7 @@ final class ArmorSetPickerViewController: NSViewController {
         savedHeaderRow.orientation = .horizontal
         savedHeaderRow.alignment = .centerY
 
-        let customHeader = NSTextField(labelWithString: String(localized: "Custom Talisman"))
+        let customHeader = NSTextField(labelWithString: String(localized: "Custom Talisman", bundle: .module))
         customHeader.font = .systemFont(ofSize: 12, weight: .semibold)
 
         customSlotControl.selectedSegment = 3
@@ -291,7 +291,7 @@ final class ArmorSetPickerViewController: NSViewController {
         skill2Row.spacing = 6
 
         let slotRow = NSStackView(views: [
-            NSTextField(labelWithString: String(localized: "Slot", table: "Dex")),
+            NSTextField(labelWithString: String(localized: "Slot", bundle: .module)),
             customSlotControl,
             NSView(),
         ])
@@ -367,16 +367,16 @@ final class ArmorSetPickerViewController: NSViewController {
     private func updateHeader() {
         switch target {
         case .armor(let part):
-            titleLabel.stringValue = String(localized: "Select \(part.title)")
-            subtitleLabel.stringValue = String(localized: "Double-click an armor piece to equip it.")
+            titleLabel.stringValue = String(localized: "Select \(part.title)", bundle: .module)
+            subtitleLabel.stringValue = String(localized: "Double-click an armor piece to equip it.", bundle: .module)
             clearButton.isHidden = false
         case .decoration(_, _, let maxSlots):
-            titleLabel.stringValue = String(localized: "Select Decoration")
-            subtitleLabel.stringValue = String(localized: "Fits up to \(maxSlots) slots")
+            titleLabel.stringValue = String(localized: "Select Decoration", bundle: .module)
+            subtitleLabel.stringValue = String(localized: "Fits up to \(maxSlots) slots", bundle: .module)
             clearButton.isHidden = true
         case .talisman:
-            titleLabel.stringValue = String(localized: "Select Talisman")
-            subtitleLabel.stringValue = String(localized: "Choose a saved talisman or enter custom points.")
+            titleLabel.stringValue = String(localized: "Select Talisman", bundle: .module)
+            subtitleLabel.stringValue = String(localized: "Choose a saved talisman or enter custom points.", bundle: .module)
             clearButton.isHidden = true
         }
     }
@@ -415,8 +415,8 @@ final class ArmorSetPickerViewController: NSViewController {
             guard let self else { return }
             guard case .success(let database) = self.appContext.database else { return }
             do {
-                let loadedArmor = try await ArmorQueries.all(in: database, language: language)
-                let loadedDecorations = try await DecorationQueries.all(in: database, language: language)
+                let loadedArmor = try await SetArmorQueries.all(in: database, language: language)
+                let loadedDecorations = try await SetDecorationQueries.all(in: database, language: language)
                 let loadedTrees = try await TalismanQueries.skillTreeOptions(in: database, language: language)
                 guard !Task.isCancelled else { return }
                 self.allArmor = loadedArmor
@@ -438,7 +438,7 @@ final class ArmorSetPickerViewController: NSViewController {
 
         let prevFilterTag = skillPopUp.selectedItem?.tag ?? 0
         skillPopUp.removeAllItems()
-        let allItem = NSMenuItem(title: String(localized: "All Skills"), action: nil, keyEquivalent: "")
+        let allItem = NSMenuItem(title: String(localized: "All Skills", bundle: .module), action: nil, keyEquivalent: "")
         allItem.tag = 0
         skillPopUp.menu?.addItem(allItem)
         for option in sortedTrees {
@@ -646,8 +646,8 @@ extension ArmorSetPickerViewController: NSTableViewDataSource, NSTableViewDelega
             if let tree2ID = talisman.skillTree2ID, tree2ID > 0 {
                 parts.append("\(skillName(for: tree2ID)) \(NumberText.signedOrDash(talisman.skillTree2Points))")
             }
-            let title = parts.isEmpty ? String(localized: "Empty Talisman") : parts.joined(separator: " · ")
-            let subtitle = String(localized: "Slots: \(talisman.slots) · Rare \(talisman.rarity)")
+            let title = parts.isEmpty ? String(localized: "Empty Talisman", bundle: .module) : parts.joined(separator: " · ")
+            let subtitle = String(localized: "Slots: \(talisman.slots) · Rare \(talisman.rarity)", bundle: .module)
             cell.configure(iconName: talisman.iconName, title: title, subtitle: subtitle)
             return cell
         }
@@ -656,12 +656,12 @@ extension ArmorSetPickerViewController: NSTableViewDataSource, NSTableViewDelega
         case .armor:
             let armor = filteredArmor[row]
             let slotsText = String(repeating: "◯", count: armor.slots) + String(repeating: "–", count: max(0, 3 - armor.slots))
-            let subtitle = String(localized: "Def \(armor.defense)–\(armor.maxDefense) · \(slotsText)")
+            let subtitle = String(localized: "Def \(armor.defense)–\(armor.maxDefense) · \(slotsText)", bundle: .module)
             cell.configure(iconName: armor.iconName, title: armor.name, subtitle: subtitle)
         case .decoration:
             let jewel = filteredDecorations[row]
             let skillsText = jewel.skills.map { "\($0.treeName) \(NumberText.signedOrDash($0.points))" }.joined(separator: " · ")
-            let subtitle = String(localized: "\(jewel.slots) Slots · \(skillsText)")
+            let subtitle = String(localized: "\(jewel.slots) Slots · \(skillsText)", bundle: .module)
             cell.configure(iconName: jewel.iconName, title: jewel.displayName, subtitle: subtitle)
         case .talisman:
             break

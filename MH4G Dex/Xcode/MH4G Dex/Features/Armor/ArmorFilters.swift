@@ -7,6 +7,7 @@
 
 import DexAppKit
 import Foundation
+import MHDexKit
 
 /// The armor list's filters: part, class and gender icon checkboxes, rarity and slots, and two
 /// skill tree pickers.
