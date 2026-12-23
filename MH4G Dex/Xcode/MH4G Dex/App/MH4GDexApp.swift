@@ -93,6 +93,16 @@ final class MH4GDexConfiguration: NSObject, DexAppConfiguration {
             return PalicoArmorModuleController(context: context)
         case .meownsterHunters:
             return MeownsterModuleController(context: context)
+        case .huntersForHire:
+            return HuntersForHireModuleController(context: context)
+        case .wyporium:
+            return WyporiumModuleController(context: context)
+        case .veggieElder:
+            return VeggieElderModuleController(context: context)
+        case .combination:
+            return CombinationModuleController(context: context)
+        case .award:
+            return AwardModuleController(context: context)
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)

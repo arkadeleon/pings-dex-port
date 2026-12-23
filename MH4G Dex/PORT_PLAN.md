@@ -88,11 +88,12 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
   - Palico Weapons (`DB_FelyWpn` 184, `DB_ItmtoFelyWpn` 384, Cutting/Blunt filter, melee/ranged/affinity/element/defense, `FelyWpnImg_001`…`184`) & Palico Armor (`DB_FelyAmr` 349, `DB_ItmtoFelyAmr` 708, Head/Body filter, resistances with `ResistanceShade`, `Target_ID`, `HP`, `FelyAmrImg_001`…`180`).
   - Meownster Hunters (`DB_FelyTeam` 67 routes, `DB_ItmtoFelyTeam` 193 rewards, Rank/Distance/Location filters, reward-name search, Monster & Item links).
   - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all melody/Palico/Meownster JOIN queries match base tables with 0 mismatches.
-- **Phase 10: Hunters for Hire, Wyporium Trade, Veggie Elder, Combinations & Awards [1–2 d]**
-  - Hunters for Hire (`DB_Hfh` 130 quests, `DB_ItmtoHfh` 2,473 rewards).
-  - Wyporium Trade (`DB_ItmtoWwt` 128 trades, `DB_ItmtoWwtU` 256 materials).
-  - Veggie Elder (`DB_ItmtoVet` 362 trades).
-  - Combinations (`DB_ItmtoCbo` 168 recipes, `.singlePane`) & Awards (`ID_Awd_Name`/`ID_Awd_Des` 180 awards, `.singlePane`).
+- **Phase 10: Hunters for Hire, Wyporium Trade, Veggie Elder, Combinations & Awards [1–2 d]** ✅ done 2026-12-23
+  - Hunters for Hire (`DB_Hfh` 130 quests, `DB_ItmtoHfh` 2,473 rewards across Location/Success lines A/B, Level/Location/Monster filters, Monsters & Item links).
+  - Wyporium Trade (`DB_ItmtoWwt` 128 trades, `.singlePane` full-width table with inline Item & Quest links).
+  - Veggie Elder (`DB_ItmtoVet` 362 trades, `.singlePane` full-width table with Location filter and inline Item & Location links).
+  - Combinations (`DB_ItmtoCbo` 168 recipes, `.singlePane` with success-rate shading & inline Item links) & Awards (`ID_Awd_Name`/`ID_Awd_Des` 180 medals with `Awd_001`…`180` icons & description column, `.singlePane`).
+  - **Done when:** ✅ compiles cleanly in Swift 6 (`-warnings-as-errors`) and all Phase 10 JOIN queries match base tables with 0 mismatches.
 
 ### M4: Set Tools
 
@@ -115,6 +116,6 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 | M0 Groundwork | G1 | ✅ Done 2026-12-22 |
 | M1 Foundation | 1 | ✅ Done 2026-12-22 |
 | M2 Core | 2–7 | ✅ Done 2026-12-22 |
-| M3 Secondary | 8–10 | ⬜ Pending |
+| M3 Secondary | 8–10 | ✅ Done 2026-12-23 |
 | M4 Set tools | 11–12 | ⬜ Pending |
 | M5 Polish | 13 | ⬜ Pending |
