@@ -1,0 +1,58 @@
+# MH4 Dex Port Plan
+
+Port of the Windows app `MH4 Dex.exe` (v1.0 Build 4, 2016-10-07) to a native **macOS** app in the Xcode project at `Xcode/`. Paths in this plan are relative to this folder (`MH4 Dex/` in the repo).
+
+- **Source:** `Windows/MH4 Dex.exe`, a 32-bit WinForms app obfuscated with Dotfuscator, reading SQLite through System.Data.SQLite.
+- **Target:** `Xcode/MH4 Dex.xcodeproj`, macOS only, minimum **macOS 26 Tahoe**. Swift 6 language mode with `nonisolated` default isolation and upcoming features (`NonisolatedNonsendingByDefault`, `InferIsolatedConformances`, `MemberImportVisibility`), matching `Packages/DexKit` and the other ported Dex apps.
+- **Shared packages:** `Packages/DexKit` (`DexAppKit` + `MHDexKit`, including classic Set Tools: `ArmorSetBuilderModuleController`, `ArmorSetFinderModuleController`, `TalismanWindowController`, and `ArmorSetDocumentController`).
+
+---
+
+## 1. Evidence summary (static analysis of `Windows/`)
+
+| Fact | Evidence |
+|---|---|
+| Database is disguised & RC4-encrypted | `System.Data.SQLite.Linq.dll` (2.93 MB, 2,864 pages × 1,024 bytes). Password stored across two int32 FieldRVA arrays at `0x5afa00` and `0x5afa40`: `m0TheRfuCKeRdIEn0W!`. System.Data.SQLite legacy RC4 codec. |
+| Schema | **79 tables** (identical to MH4G's 80 tables minus `DB_ItmtoGid`, `DB_Qst.Mon8_ID`, and `DB_ItmtoQst.Region`), 9 language columns (`_0`…`_8`), **0 empty language columns**. |
+| UI strings | `Windows/Language/Language.*.resources`: **232 keys × 9 languages** (identical key set to `MH4G Dex`). |
+| Game icons | `MH4_Dex.Resource Image.resources` + launcher `i.resources`: **1,870 images** (20 `Module_*` icons). |
+| Equipment pictures | `System.Data.SQLite.EF6.dll` (32.0 MB, assembly `Image_MH4_ImgFile`): **1,495 pictures (31.5 MB)** across `WpnImg` (617), `AmrImgM` (363), `AmrImgF` (365), `FelyWpnImg` (77), `FelyAmrImg` (73). |
+| Weapon upgrade tree | Hard-coded in MethodDef `0x0600088a` (42,204 bytes) filling `TreeNode[]` indexed by `Wpn_ID`, starting at `IL_0025` after a Dotfuscator prologue (**813 parents, 985 upgrade links**). |
+| 20 modules | `Mon`, `Wpn`, `Amr`, `Skl`, `Jew`, `Itm`, `Qst`, `Loc`, `Ara`, `HHSong`, `FelyWpn`, `FelyAmr`, `FelyTeam`, `Hfh`, `Wwt`, `Vet`, `Cbo`, `Awd`, `Asb`, `Asf` (all 21 of `MH4G Dex` except `Gid` / Guild Quests). |
+
+---
+
+## 2. Phases
+
+### M0: Groundwork
+
+- **G1: Data, strings, images, and weapon tree** ✅ done 2026-12-23
+  - `Tools/decrypt_db.py` → `Xcode/MH4 Dex/Resources/mh4.sqlite` (2,864 pages).
+  - `Tools/dump_schema.py` → `Tools/schema.md` (79 tables, 0 empty language columns).
+  - `Tools/extract_strings.py` → `Xcode/MH4 Dex/Resources/Dex.xcstrings` (232 keys × 9 languages).
+  - `Tools/extract_images.py` → `GameImages.xcassets` (1,870 icons) and `EquipmentImages.xcassets` (1,495 pictures, 31.5 MB).
+  - `Tools/extract_weapon_tree.py` → `Xcode/MH4 Dex/Resources/WeaponTree.json` (813 parents, 985 upgrade links).
+
+### M1: Foundation & Set Tools
+
+- **Phase 1: Scaffold `MH4 Dex.xcodeproj`, App shell & MHDexKit Set Tools** ✅ done 2026-12-23
+  - `Xcode/MH4 Dex.xcodeproj` (`project.xcproj` + shared scheme), `Info.plist` (`.mh4set` document type), `MH4DexApp.swift` (wired to `MHDexKit` Set Tools: `Asb`, `Asf`, `MyTalisman`), `Module.swift` (20 modules conforming to `DexAppModule`), `Assets.xcassets`, and initial `Localizable.xcstrings`.
+
+### M2: Core Modules
+
+- **Phase 2: Items (list & detail)** — `DB_Itm` (1,223 items), rarity `1–7`, 17 cross-link detail sections (same as MH4G minus Guild Quests).
+- **Phase 3: Monsters (hitzones, ailments, traps & drops)** — `ID_Mon_Name` (72 listed monsters `1…72`, plus `73 Unstable`, `74 Frenzy`), Low/High drops (`Rank_ID` 1–2), hitzones, ailments, traps, quest appearances.
+- **Phase 4: Weapons (tree, list, filters, detail)** — `DB_Wpn` (1,202 weapons), `DB_Wpn_Gun` (5,942 rows), `WeaponTree.json`, Sharpness + Handicraft `+0/+1`, `WpnImg` (617 pictures).
+- **Phase 5: Armor (list, filters, detail)** — `DB_Amr` (1,799 pieces), rarity `1–7`, `AmrImgM`/`AmrImgF`, skills, materials, same-set totals.
+- **Phase 6: Skills & Decorations** — `DB_Skl` (259 skills), `DB_CompSkl` (35 compound relations), `DB_Jew` (266 decorations, 48 relic-only `Price <= 0`).
+- **Phase 7: Quests (list, filters, detail)** — `DB_Qst` (312 quests, `Mon1_ID…Mon7_ID`, `Qst_Lv_ID` 12–17 / 21–27 / 29–35), `DB_ItmtoQst` (6,925 rows, no `Region` column).
+
+### M3: Secondary Modules
+
+- **Phase 8: Locations & Arena Quests** — `ID_Loc_Name` (19 locations `1…19`, `Loc_01…16` maps, Low/High `Rank_ID` 1–2, `DB_ItmtoLoc` 2,408 rows) and `DB_Ara` (20 arena quests).
+- **Phase 9: Horn Melodies, Palico Gear & Meownster Hunters** — `DB_HHSong` (75 melodies), `DB_FelyWpn` (77), `DB_FelyAmr` (143), `DB_FelyTeam` (30 routes, `Rank_ID` 1).
+- **Phase 10: Hunters for Hire, Wyporium Trade, Veggie Elder, Combinations & Awards** — `DB_Hfh` (78 quests, `Lv_ID` 21–27), `DB_ItmtoWwt` (63), `DB_ItmtoVet` (237), `DB_ItmtoCbo` (152), `ID_Awd_Name` (120 awards).
+
+### M4: Polish
+
+- **Phase 11: 9-language localization, accessibility & App Icon** — complete 9-language `Localizable.xcstrings`, accessibility audit, 10-size macOS `AppIcon.appiconset` from `MH4 Dex.exe`, and final Swift 6 `-warnings-as-errors` audit.
