@@ -94,8 +94,9 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 - **Phase 11: Armor Set Builder (`Asb`) [2 d]** ✅ done 2026-12-22
   - `SetTools/{Talisman,TalismanStore,TalismanEditorViewController,TalismanWindowController,ArmorSet,SkillCalculator,ArmorSetSummary,ArmorSetDocument,ArmorSetPickerViewController,ArmorSetViewController,ArmorSetWindowController,ArmorSetBuilderModuleController}.swift` + `Info.plist` (`.mhrsset` `NSDocument` with autosave, Versions, and undo).
   - Pure-Swift level-based skill calculator (active/max/overcap levels), tiered decoration slots (`Lv1–4`) + weapon Rampage slot (`R1–3`), My Talisman manager with CSV import/export, 38-number Set Code import/export, defense/resistance totals, and merged crafting materials.
-- **Phase 12: Armor Set Finder (`Asf`) [2 d]**
-  - Pure-Swift branch-and-bound solver for Rise/Sunbreak tiered slots (1–4) and level-based skills, talisman & exclusion stores, state restoration hook wired from day one.
+- **Phase 12: Armor Set Finder (`Asf`) [2 d]** ✅ done 2026-12-22
+  - `SetTools/{ExclusionStore,ExclusionSheetViewController,ArmorSetFinder,ArmorSetFinderViewController,ArmorSetFinderModuleController}.swift`.
+  - Pure-Swift branch-and-bound solver (`ArmorSetFinder` + `TieredDecorationSolver`) for Rise/Sunbreak tiered slots (Lv1–4) and level-based skills, Max Rank (`Low`/`High`/`Master`) & Gender filters, talisman pool & armor/decoration blacklist with undo, live preview & one-click Open in Set Builder, and state restoration hooks.
 
 ### M5: Polish
 
@@ -112,5 +113,5 @@ Each phase is sized at about **1–2 days**. Build-check on macOS with Xcode 27+
 | M1 Foundation | 1 | ✅ Done 2026-12-22 |
 | M2 Core | 2–7 | ✅ Done 2026-12-22 |
 | M3 Secondary | 8–10 | ✅ Done 2026-12-22 |
-| M4 Set tools | 11–12 | Not started |
+| M4 Set tools | 11–12 | ✅ Done 2026-12-22 |
 | M5 Polish | 13 | Not started |

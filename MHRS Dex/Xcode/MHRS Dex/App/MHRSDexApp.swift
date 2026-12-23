@@ -134,6 +134,8 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
             return AwardModuleController(context: context)
         case .armorSetBuilder:
             return ArmorSetBuilderModuleController()
+        case .armorSetFinder:
+            return ArmorSetFinderModuleController(context: context)
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)
