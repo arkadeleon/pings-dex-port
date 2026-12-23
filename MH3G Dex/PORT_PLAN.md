@@ -49,7 +49,7 @@ Native macOS (AppKit, Swift 6, macOS 26.0+) port of Ping’s MH3G Dex v1.0 Build
 - [x] **Phase 5 — Armor (`Amr`)**: Armor list + gallery, wearer/part/rarity/slots/skill filters, detail (stats, skills, materials, equipment image).
 - [x] **Phase 6 — Weapon (`Wpn`) & Horn Melody (`HHSong`)**: 12-type weapon tree (`DB_Wpn.Child`), gallery, search/filters, detail (sharpness +1 toggle, bowgun ammo `DB_Wpn_Gun`, bow shots, GL shelling, SA phial, HH melodies, upgrade path, materials) and Horn Melody module.
 - [x] **Phase 7 — Item (`Itm`)**: Item list/filters/detail with full reverse lookups across monsters, quests, arena, locations, weapons, armor, decorations, combos, Argosy Captain, Hunting Fleet, Hunters for Hire, Villager Requests, and Veggie Elder.
-- [ ] **Phase 8 — Arena Quest (`Ara`) & Hunters for Hire (`Hfh`)**: Arena quests (target times, rewards, 5 preset loadouts with weapons/armor/item pouch) and Hunters for Hire (rank/location filters, rewards).
+- [x] **Phase 8 — Arena Quest (`Ara`) & Hunters for Hire (`Hfh`)**: Arena quests (target times, rewards, 5 preset loadouts with weapons/armor/item pouch) and Hunters for Hire (rank/location filters, rewards).
 - [ ] **Phase 9 — Village & Trade (`Act`, `Flt`, `VlgRqst`, `Vet`, `Cbo`, `Awd`)**: Argosy Captain, Hunting Fleet, Villager Requests, Veggie Elder, Combination List, and Awards.
 - [ ] **Phase 10 — Charm Tables (`Tls` & `RndTbl`)**: High-volume Talisman search (`DB_Tls`, 261k rows with SQL filtering & table filter) and Rnd Table / Charm Table lookup (`DB_Rnd`, 65k rows).
 - [ ] **Phase 11 — Localization, Accessibility & App Icon**: 9-language `Localizable.xcstrings`, VoiceOver labels, macOS AppIcon.
