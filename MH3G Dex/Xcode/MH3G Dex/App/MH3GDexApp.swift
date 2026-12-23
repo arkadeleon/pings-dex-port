@@ -147,6 +147,10 @@ final class MH3GDexConfiguration: NSObject, DexAppConfiguration {
             return VillagerRequestModuleController(context: context)
         case .veggieElder:
             return VeggieElderModuleController(context: context)
+        case .talisman:
+            return TalismanModuleController(context: context)
+        case .randomTable:
+            return RandomTableModuleController(context: context)
         case .armorSetBuilder:
             return ArmorSetBuilderModuleController()
         case .armorSetFinder:
