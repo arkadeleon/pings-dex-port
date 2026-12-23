@@ -10,7 +10,7 @@ import Foundation
 
 /// One of the 11 modules of Ping's PokéDex.
 /// Raw values are the exe's module codes, which also name the `Module_*` icons in `GameImages.xcassets`.
-enum PokeModule: String, CaseIterable, Codable, Sendable {
+enum PokeModule: String, CaseIterable, Codable, DexAppModule {
     case pokemon = "DexPM"
     case move = "DexMV"
     case ability = "DexAB"
@@ -22,14 +22,6 @@ enum PokeModule: String, CaseIterable, Codable, Sendable {
     case ivCalculator = "AppIVC"
     case catchRate = "AppCRC"
     case breedingChain = "AppBCC"
-
-    var moduleID: DexModuleID {
-        DexModuleID(rawValue: rawValue)
-    }
-
-    init?(moduleID: DexModuleID) {
-        self.init(rawValue: moduleID.rawValue)
-    }
 
     /// Localized title from the `Dex` string table.
     var title: String {
@@ -51,10 +43,6 @@ enum PokeModule: String, CaseIterable, Codable, Sendable {
     /// Module icon in `GameImages.xcassets` (`Modules/Module_<rawValue>`).
     var iconName: String {
         "Module_\(rawValue)"
-    }
-
-    var descriptor: DexModuleDescriptor {
-        DexModuleDescriptor(id: moduleID, title: title, iconName: iconName)
     }
 }
 

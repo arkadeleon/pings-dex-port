@@ -199,7 +199,7 @@ enum TalismanQueries {
                 "I.\(language.column("Itm_Name_")) LIKE ?",
             ]
             for _ in 0..<4 {
-                arguments.append(SQLValue(stringLiteral: pattern))
+                arguments.append(SQLValue(pattern))
             }
             if let number = Int(query) {
                 searchParts.append("R.Rnd_ID_Display = ?")
@@ -233,12 +233,7 @@ enum TalismanQueries {
                 """
         }
 
-        let totalCount: Int
-        if let row = try await database.rows(countSQL, arguments).first {
-            totalCount = try row.int("Total")
-        } else {
-            totalCount = 0
-        }
+        let totalCount = try await database.scalarInt(countSQL, arguments) ?? 0
 
         let orderSQL = clauses.isEmpty ? "ORDER BY A.Tls_ID" : "ORDER BY R.Rnd_Table, R.Rnd_ID_Display, A.Itm_ID"
         let selectSQL = """

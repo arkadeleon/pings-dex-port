@@ -16,7 +16,7 @@ typealias RGBColor = DexColor
 
 /// One of the 18 sections of MHRS Dex, matching the Windows launcher's buttons.
 /// Raw values are the exe's module codes, which also name the `Module_*` icons.
-enum Module: String, CaseIterable, Codable, Sendable {
+enum Module: String, CaseIterable, Codable, DexAppModule {
     case monster = "Mon"
     case quest = "Qst"
     case location = "Loc"
@@ -35,10 +35,6 @@ enum Module: String, CaseIterable, Codable, Sendable {
     case meowcenaries = "PaliTeam"
     case armorSetBuilder = "Asb"
     case armorSetFinder = "Asf"
-
-    var moduleID: DexModuleID {
-        DexModuleID(rawValue: rawValue)
-    }
 
     /// The name on the exe's button, from the `Dex` string table.
     var title: String {
@@ -67,14 +63,6 @@ enum Module: String, CaseIterable, Codable, Sendable {
     /// The exe's 16 px button icon in `GameImages.xcassets`.
     var iconName: String {
         "Module_\(rawValue)"
-    }
-
-    var descriptor: DexModuleDescriptor {
-        DexModuleDescriptor(id: moduleID, title: title, iconName: iconName)
-    }
-
-    init?(moduleID: DexModuleID) {
-        self.init(rawValue: moduleID.rawValue)
     }
 }
 

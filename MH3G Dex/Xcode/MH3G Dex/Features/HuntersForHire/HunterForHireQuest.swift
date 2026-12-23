@@ -100,15 +100,10 @@ enum HunterForHireQueries {
         }
 
         if quest.monsterID >= 0 {
-            let monsterName: String
-            if let row = try await database.rows(
+            let monsterName = try await database.scalarString(
                 "SELECT \(language.column("Mon_Name_")) AS Mon_Name FROM ID_Mon_Name WHERE Mon_ID = ?",
                 [SQLValue(quest.monsterID)]
-            ).first {
-                monsterName = try row.string("Mon_Name")
-            } else {
-                monsterName = ""
-            }
+            ) ?? ""
             detail.rows["Monsters"] = [
                 DetailRow(
                     index: 0,

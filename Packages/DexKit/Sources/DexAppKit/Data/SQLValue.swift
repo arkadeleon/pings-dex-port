@@ -38,4 +38,12 @@ extension SQLValue {
     public init(_ value: Int) {
         self = .integer(Int64(value))
     }
+
+    public init(_ value: Double) {
+        self = .real(value)
+    }
+
+    public init(_ value: String) {
+        self = .text(value)
+    }
 }

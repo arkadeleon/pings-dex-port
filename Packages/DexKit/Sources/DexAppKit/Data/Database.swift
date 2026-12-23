@@ -101,9 +101,30 @@ public actor Database {
         return result
     }
 
+    /// Runs `sql` and returns its first row, or `nil` when there are no rows.
+    public func firstRow(_ sql: String, _ arguments: [SQLValue] = []) throws(DatabaseError) -> Row? {
+        try rows(sql, arguments).first
+    }
+
+    /// Runs `sql` and returns the first column of its first row as `Int`, or `nil` when empty or `NULL`.
+    public func scalarInt(_ sql: String, _ arguments: [SQLValue] = []) throws(DatabaseError) -> Int? {
+        guard let row = try firstRow(sql, arguments), let column = row.columns.names.first else {
+            return nil
+        }
+        return try row.optionalInt(column)
+    }
+
+    /// Runs `sql` and returns the first column of its first row as `String`, or `nil` when empty or `NULL`.
+    public func scalarString(_ sql: String, _ arguments: [SQLValue] = []) throws(DatabaseError) -> String? {
+        guard let row = try firstRow(sql, arguments), let column = row.columns.names.first else {
+            return nil
+        }
+        return try row.optionalString(column)
+    }
+
     /// Runs `sql` and decodes its first row as `T`, or returns `nil` when there are no rows.
     public func fetchFirst<T: RowDecodable>(_ type: T.Type, _ sql: String, _ arguments: [SQLValue] = []) throws(DatabaseError) -> T? {
-        guard let row = try rows(sql, arguments).first else {
+        guard let row = try firstRow(sql, arguments) else {
             return nil
         }
         return try T(row: row)

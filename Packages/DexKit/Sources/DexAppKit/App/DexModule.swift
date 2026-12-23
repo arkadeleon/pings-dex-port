@@ -59,3 +59,26 @@ public struct DexDestination: Hashable, Codable, Sendable {
         self.itemFilter = itemFilter
     }
 }
+
+/// A strongly typed module enum defined by a Dex application.
+///
+/// Conforming a `String`-backed `RawRepresentable` module enum provides `moduleID`,
+/// `descriptor`, and `init?(moduleID:)` automatically.
+public protocol DexAppModule: RawRepresentable, Hashable, Sendable where RawValue == String {
+    var title: String { get }
+    var iconName: String { get }
+}
+
+public extension DexAppModule {
+    var moduleID: DexModuleID {
+        DexModuleID(rawValue: rawValue)
+    }
+
+    var descriptor: DexModuleDescriptor {
+        DexModuleDescriptor(id: moduleID, title: title, iconName: iconName)
+    }
+
+    init?(moduleID: DexModuleID) {
+        self.init(rawValue: moduleID.rawValue)
+    }
+}
