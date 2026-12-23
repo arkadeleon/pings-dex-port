@@ -42,7 +42,8 @@ Port of the Windows app `MH4 Dex.exe` (v1.0 Build 4, 2016-10-07) to a native **m
 
 - **Phase 2: Items (list & detail)** ✅ done 2026-12-23
   - `DB_Itm` (1,223 items), rarity `1–7`, 17 cross-link detail sections (same as MH4G minus Guild Quests; `Mon_S_%02d` two-digit icons).
-- **Phase 3: Monsters (hitzones, ailments, traps & drops)** — `ID_Mon_Name` (72 listed monsters `1…72`, plus `73 Unstable`, `74 Frenzy`), Low/High drops (`Rank_ID` 1–2), hitzones, ailments, traps, quest appearances.
+- **Phase 3: Monsters (hitzones, ailments, traps & drops)** ✅ done 2026-12-23
+  - `ID_Mon_Name` (72 listed monsters `1…72`, plus `73 Unstable`, `74 Frenzy`), two-digit icons (`Mon_S_%02d`/`Mon_B_%02d`/`MonPart_%02d`), MH4 trap item IDs (`62/73/74/63`), Low/High drops (`Rank_ID` 1–2), hitzones (509), ailments (504), traps (360), and 7-slot quest appearances (`Mon1_ID…Mon7_ID`).
 - **Phase 4: Weapons (tree, list, filters, detail)** — `DB_Wpn` (1,202 weapons), `DB_Wpn_Gun` (5,942 rows), `WeaponTree.json`, Sharpness + Handicraft `+0/+1`, `WpnImg` (617 pictures).
 - **Phase 5: Armor (list, filters, detail)** — `DB_Amr` (1,799 pieces), rarity `1–7`, `AmrImgM`/`AmrImgF`, skills, materials, same-set totals.
 - **Phase 6: Skills & Decorations** — `DB_Skl` (259 skills), `DB_CompSkl` (35 compound relations), `DB_Jew` (266 decorations, 48 relic-only `Price <= 0`).

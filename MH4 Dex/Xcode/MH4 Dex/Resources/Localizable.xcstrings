@@ -72,10 +72,22 @@
     "Arena Quest Rewards" : {
 
     },
+    "Bait Meat" : {
+
+    },
+    "Blast" : {
+
+    },
     "Can’t Load Item" : {
 
     },
     "Can’t Load Items" : {
+
+    },
+    "Can’t Load Monster" : {
+
+    },
+    "Can’t Load Monsters" : {
 
     },
     "Carry" : {
@@ -188,6 +200,15 @@
     "Combination" : {
 
     },
+    "Condition" : {
+
+    },
+    "Cut" : {
+
+    },
+    "Dragon" : {
+
+    },
     "Duplicate" : {
       "localizations" : {
         "de" : {
@@ -239,6 +260,9 @@
           }
         }
       }
+    },
+    "Effective" : {
+
     },
     "Equipment" : {
       "localizations" : {
@@ -297,6 +321,12 @@
           }
         }
       }
+    },
+    "Exhaust" : {
+
+    },
+    "Fire" : {
+
     },
     "Gathering" : {
 
@@ -361,6 +391,12 @@
           }
         }
       }
+    },
+    "Ice" : {
+
+    },
+    "Impact" : {
+
     },
     "Items" : {
       "localizations" : {
@@ -429,6 +465,9 @@
     "Monster Drops" : {
 
     },
+    "Mount" : {
+
+    },
     "New Armor Set" : {
       "localizations" : {
         "de" : {
@@ -482,6 +521,9 @@
       }
     },
     "No Matching Items" : {
+
+    },
+    "No Matching Monsters" : {
 
     },
     "No Selection" : {
@@ -648,6 +690,15 @@
           }
         }
       }
+    },
+    "Paralysis" : {
+
+    },
+    "Part Map" : {
+
+    },
+    "Poison" : {
+
     },
     "Quest Rewards" : {
 
@@ -817,6 +868,24 @@
         }
       }
     },
+    "Shot" : {
+
+    },
+    "Sleep" : {
+
+    },
+    "Status" : {
+
+    },
+    "Status %lld" : {
+
+    },
+    "Stun" : {
+
+    },
+    "Thunder" : {
+
+    },
     "Used for Armor" : {
 
     },
@@ -839,6 +908,9 @@
 
     },
     "Veggie Elder Trades This For" : {
+
+    },
+    "Water" : {
 
     },
     "Wyporium Trade (Give)" : {
