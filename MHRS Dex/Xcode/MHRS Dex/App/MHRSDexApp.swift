@@ -7,6 +7,7 @@
 
 import AppKit
 import DexAppKit
+import MHDexKit
 import Observation
 
 @main
@@ -45,8 +46,6 @@ final class MHRSSettings {
 final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
     let databaseResourceName = "mhrs"
     let defaultModuleID = Module.monster.moduleID
-
-    private lazy var talismansWindowController = TalismanWindowController()
 
     var sidebarSections: [DexSidebarSection] {
         Module.Section.allCases.map { section in
@@ -94,12 +93,24 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
     }
 
     func setupBeforeLaunch() {
-        _ = ArmorSetDocumentController()
+        RiseSetToolsConfiguration.configure(RiseSetToolsConfiguration(
+            documentFileType: "com.github.arkadeleon.mhrs-dex.armorset",
+            documentExtension: "mhrsset",
+            gameShortName: "MHRS",
+            defaultStorageFolder: "com.github.arkadeleon.MHRS-Dex",
+            builderTitle: Module.armorSetBuilder.title,
+            builderIconName: Module.armorSetBuilder.iconName,
+            maxSlotLevel: 4,
+            maxTalismanRarity: 10,
+            supportsMasterRank: true,
+            supportsRampageDecorations: true
+        ))
+        _ = RiseArmorSetDocumentController()
     }
 
     /// Window ▸ My Talisman.
     @objc func showTalismansWindow(_ sender: Any?) {
-        talismansWindowController.showWindow(sender)
+        RiseTalismanWindowController.shared.showWindow(sender)
     }
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
@@ -137,9 +148,9 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
         case .award:
             return AwardModuleController(context: context)
         case .armorSetBuilder:
-            return ArmorSetBuilderModuleController()
+            return RiseArmorSetBuilderModuleController()
         case .armorSetFinder:
-            return ArmorSetFinderModuleController(context: context)
+            return RiseArmorSetFinderModuleController(context: context)
         case nil:
             return PlaceholderModuleController(title: moduleID.rawValue)
         }

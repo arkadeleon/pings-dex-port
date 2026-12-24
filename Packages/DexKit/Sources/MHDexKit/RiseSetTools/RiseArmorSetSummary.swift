@@ -1,17 +1,16 @@
 //
-//  ArmorSetSummary.swift
-//  MHR Dex
+//  RiseArmorSetSummary.swift
+//  MHDexKit
 //
-//  Created by Leon Li on 2026/12/24.
+//  Created by Leon Li on 2026/12/22.
 //
 
 import DexAppKit
 import Foundation
-import MHDexKit
 
-/// Resolved equipment, level-based skill breakdown, defense/resistance totals,
-/// and combined crafting materials for an `ArmorSet`.
-struct ArmorSetSummary: Sendable {
+/// Resolved equipment, level-based skill breakdown, Rampage decoration, defense/resistance
+/// totals, and combined crafting materials for an `ArmorSet`.
+struct RiseArmorSetSummary: Sendable {
     struct MaterialRow: Hashable, Sendable {
         let itemID: Int
         let itemName: String
@@ -24,27 +23,31 @@ struct ArmorSetSummary: Sendable {
         }
     }
 
-    let armorByPart: [ArmorPart : Armor]
-    let decorationsByID: [Int : Decoration]
+    let armorByPart: [ArmorPart : RiseSetArmor]
+    let decorationsByID: [Int : RiseSetDecoration]
+    let rampageDecorationsByID: [Int : RiseSetRampageDecoration]
     let skillTreeNamesByID: [Int : String]
-    let skillBreakdowns: [SkillCalculator.Breakdown]
+    let skillBreakdowns: [RiseSkillCalculator.Breakdown]
+    let rampageDecoration: RiseSetRampageDecoration?
     let defenseTotal: Int
     let maxDefenseTotal: Int
     let resistancesTotal: [Int]
     let materials: [MaterialRow]
 
-    static let empty = ArmorSetSummary(
+    static let empty = RiseArmorSetSummary(
         armorByPart: [:],
         decorationsByID: [:],
+        rampageDecorationsByID: [:],
         skillTreeNamesByID: [:],
         skillBreakdowns: [],
+        rampageDecoration: nil,
         defenseTotal: 0,
         maxDefenseTotal: 0,
         resistancesTotal: Array(repeating: 0, count: 5),
         materials: []
     )
 
-    func slotLevels(for slot: EquipmentSlot, in set: ArmorSet) -> SlotLevels {
+    func slotLevels(for slot: RiseEquipmentSlot, in set: RiseArmorSet) -> SlotLevels {
         switch slot {
         case .weapon:
             set.weaponSlotLevels
@@ -56,23 +59,27 @@ struct ArmorSetSummary: Sendable {
     }
 }
 
-/// Async loader computing `ArmorSetSummary` from `mhr.sqlite`.
-enum ArmorSetSummaryQuery {
+/// Async loader computing `ArmorSetSummary` from `mhrs.sqlite`.
+enum RiseArmorSetSummaryQuery {
     static func load(
-        for set: ArmorSet,
+        for set: RiseArmorSet,
         in database: Database,
-        language: GameLanguage
-    ) async throws(DatabaseError) -> ArmorSetSummary {
-        let trees = try await SkillTreeQuery.all(in: database, language: language)
-        let decorations = try await DecorationQuery.all(in: database, language: language)
+        language: GameLanguage,
+        hasRankColumn: Bool,
+        supportsRampageDecorations: Bool
+    ) async throws(DatabaseError) -> RiseArmorSetSummary {
+        let trees = try await RiseSetSkillTreeQueries.all(in: database, language: language)
+        let decorations = try await RiseSetDecorationQueries.all(in: database, language: language)
+        let rampageDecorations = supportsRampageDecorations ? try await RiseSetRampageDecorationQueries.all(in: database, language: language) : []
         let treesByID = Dictionary(uniqueKeysWithValues: trees.map { ($0.id, $0) })
         let treeNamesByID = Dictionary(uniqueKeysWithValues: trees.map { ($0.id, $0.name) })
         let decorationsByID = Dictionary(uniqueKeysWithValues: decorations.map { ($0.id, $0) })
+        let rampageDecorationsByID = Dictionary(uniqueKeysWithValues: rampageDecorations.map { ($0.id, $0) })
 
-        var armorByPart: [ArmorPart : Armor] = [:]
+        var armorByPart: [ArmorPart : RiseSetArmor] = [:]
         var armorIDs: [Int] = []
         for part in ArmorPart.allCases {
-            if let id = set.armorID(for: part), id > 0, let armor = try await ArmorQuery.find(id, in: database, language: language) {
+            if let id = set.armorID(for: part), id > 0, let armor = try await RiseSetArmorQueries.find(id, in: database, language: language, hasRankColumn: hasRankColumn) {
                 armorByPart[part] = armor
                 armorIDs.append(id)
             }
@@ -96,7 +103,7 @@ enum ArmorSetSummaryQuery {
 
         // Build per-slot skill level contributions (0 = weapon … 6 = talisman).
         var slotContributions = Array(repeating: [Int : Int](), count: 7)
-        for slot in EquipmentSlot.allCases {
+        for slot in RiseEquipmentSlot.allCases {
             var map: [Int : Int] = [:]
             if let part = slot.armorPart, let armor = armorByPart[part] {
                 for (treeID, pt) in armorSkills[armor.id] ?? [:] {
@@ -118,7 +125,8 @@ enum ArmorSetSummaryQuery {
             slotContributions[slot.rawValue] = map
         }
 
-        let breakdowns = SkillCalculator.calculate(slotContributions: slotContributions, skillTrees: treesByID)
+        let breakdowns = RiseSkillCalculator.calculate(slotContributions: slotContributions, skillTrees: treesByID)
+        let rampageDecoration = set.weaponRampageDecorationID.flatMap { rampageDecorationsByID[$0] }
 
         var defTotal = 0
         var maxDefTotal = 0
@@ -133,10 +141,11 @@ enum ArmorSetSummaryQuery {
             }
         }
 
-        // Combined crafting materials across equipped armor and decorations.
-        let allDecorationIDs = EquipmentSlot.allCases.flatMap { set.decorations(for: $0).compactMap(\.self) }.filter { $0 > 0 }
-        var materials: [ArmorSetSummary.MaterialRow] = []
-        if !armorIDs.isEmpty || !allDecorationIDs.isEmpty {
+        // Combined crafting materials across equipped armor, decorations, and Rampage decoration.
+        let allDecorationIDs = RiseEquipmentSlot.allCases.flatMap { set.decorations(for: $0).compactMap(\.self) }.filter { $0 > 0 }
+        let rampageDcoID = supportsRampageDecorations ? set.weaponRampageDecorationID.flatMap { $0 > 0 ? $0 : nil } : nil
+        var materials: [RiseArmorSetSummary.MaterialRow] = []
+        if !armorIDs.isEmpty || !allDecorationIDs.isEmpty || rampageDcoID != nil {
             var subqueries: [String] = []
             var params: [SQLValue] = []
             for id in armorIDs {
@@ -147,6 +156,10 @@ enum ArmorSetSummaryQuery {
                 subqueries.append("SELECT Itm_ID, Qty FROM DB_ItmtoDco WHERE Dco_ID = ?")
                 params.append(SQLValue(id))
             }
+            if let rampageDcoID {
+                subqueries.append("SELECT Itm_ID, Qty FROM DB_ItmtoRampDco WHERE RampDco_ID = ?")
+                params.append(SQLValue(rampageDcoID))
+            }
             let unionSQL = subqueries.joined(separator: " UNION ALL ")
             let sql = """
                 SELECT A.Itm_ID, I.Icon, I.Color, B.\(language.column("Itm_Name_")) AS Itm_Name, A.Qty
@@ -156,7 +169,7 @@ enum ArmorSetSummaryQuery {
                 ORDER BY A.Itm_ID
                 """
             materials = try await database.rows(sql, params).map { row throws(DatabaseError) in
-                ArmorSetSummary.MaterialRow(
+                RiseArmorSetSummary.MaterialRow(
                     itemID: try row.int("Itm_ID"),
                     itemName: try row.string("Itm_Name"),
                     icon: try row.int("Icon"),
@@ -166,11 +179,13 @@ enum ArmorSetSummaryQuery {
             }
         }
 
-        return ArmorSetSummary(
+        return RiseArmorSetSummary(
             armorByPart: armorByPart,
             decorationsByID: decorationsByID,
+            rampageDecorationsByID: rampageDecorationsByID,
             skillTreeNamesByID: treeNamesByID,
             skillBreakdowns: breakdowns,
+            rampageDecoration: rampageDecoration,
             defenseTotal: defTotal,
             maxDefenseTotal: maxDefTotal,
             resistancesTotal: resTotal,

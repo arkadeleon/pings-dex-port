@@ -1,6 +1,6 @@
 //
-//  ArmorSetBuilderModuleController.swift
-//  MHRS Dex
+//  RiseArmorSetBuilderModuleController.swift
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/22.
 //
@@ -10,19 +10,21 @@ import DexAppKit
 
 /// Sidebar entry for Armor Set Builder (`Asb`): provides a launcher to create, open,
 /// and reopen `.mhrsset` `NSDocument` windows and manage My Talismans.
-final class ArmorSetBuilderModuleController: ModuleController {
+public final class RiseArmorSetBuilderModuleController: DexModuleController {
     private let contentViewController = ArmorSetBuilderLauncherViewController()
-    let listState: ListState? = nil
+    public let listState: ListState? = nil
 
-    var layout: DexModuleLayout {
+    public var layout: DexModuleLayout {
         .singlePane(content: contentViewController)
     }
+
+    public init() {}
 }
 
 private final class ArmorSetBuilderLauncherViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate {
     private let recentTable = NSTableView()
     private let recentScroll = NSScrollView()
-    private let emptyRecentLabel = NSTextField(labelWithString: String(localized: "No Recent Armor Sets"))
+    private let emptyRecentLabel = NSTextField(labelWithString: String(localized: "No Recent Armor Sets", bundle: .module))
     private var recentURLs: [URL] = []
 
     override func loadView() {
@@ -41,27 +43,27 @@ private final class ArmorSetBuilderLauncherViewController: NSViewController, NST
 
     private func configureUI() {
         let icon = PixelImageView()
-        icon.image = NSImage(named: Module.armorSetBuilder.iconName)
+        icon.image = NSImage(named: RiseSetToolsConfiguration.current.builderIconName)
         icon.translatesAutoresizingMaskIntoConstraints = false
 
-        let titleLabel = NSTextField(labelWithString: Module.armorSetBuilder.title)
+        let titleLabel = NSTextField(labelWithString: RiseSetToolsConfiguration.current.builderTitle)
         titleLabel.font = .systemFont(ofSize: 18, weight: .semibold)
 
-        let subtitleLabel = NSTextField(wrappingLabelWithString: String(localized: "Build armor sets in dedicated document windows (.mhrsset) with autosave, Versions, and undo."))
+        let subtitleLabel = NSTextField(wrappingLabelWithString: String(localized: "Build armor sets in dedicated document windows (.\(RiseSetToolsConfiguration.current.documentExtension)) with autosave, Versions, and undo.", bundle: .module))
         subtitleLabel.font = .systemFont(ofSize: 12)
         subtitleLabel.textColor = .secondaryLabelColor
         subtitleLabel.alignment = .center
 
-        let newButton = NSButton(title: String(localized: "New Armor Set…"), target: self, action: #selector(newSetPressed(_:)))
+        let newButton = NSButton(title: String(localized: "New Armor Set…", bundle: .module), target: self, action: #selector(newSetPressed(_:)))
         newButton.bezelStyle = .rounded
         newButton.controlSize = .large
         newButton.keyEquivalent = "\r"
 
-        let openButton = NSButton(title: String(localized: "Open Armor Set…"), target: self, action: #selector(openSetPressed(_:)))
+        let openButton = NSButton(title: String(localized: "Open Armor Set…", bundle: .module), target: self, action: #selector(openSetPressed(_:)))
         openButton.bezelStyle = .rounded
         openButton.controlSize = .large
 
-        let talismanButton = NSButton(title: String(localized: "My Talisman…"), target: self, action: #selector(talismanPressed(_:)))
+        let talismanButton = NSButton(title: String(localized: "My Talisman…", bundle: .module), target: self, action: #selector(talismanPressed(_:)))
         talismanButton.bezelStyle = .rounded
         talismanButton.controlSize = .regular
 
@@ -69,7 +71,7 @@ private final class ArmorSetBuilderLauncherViewController: NSViewController, NST
         buttonRow.orientation = .horizontal
         buttonRow.spacing = 10
 
-        let recentHeader = NSTextField(labelWithString: String(localized: "Recent Armor Sets"))
+        let recentHeader = NSTextField(labelWithString: String(localized: "Recent Armor Sets", bundle: .module))
         recentHeader.font = .systemFont(ofSize: 12, weight: .semibold)
         recentHeader.textColor = .secondaryLabelColor
 
@@ -146,7 +148,7 @@ private final class ArmorSetBuilderLauncherViewController: NSViewController, NST
     }
 
     @objc private func talismanPressed(_ sender: Any?) {
-        DexAppDelegate.shared?.showTalismansWindow(sender)
+        RiseTalismanWindowController.shared.showWindow(sender)
     }
 
     @objc private func recentDoubleClicked(_ sender: Any?) {

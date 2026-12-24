@@ -1,15 +1,14 @@
 //
-//  ArmorSet.swift
-//  MHRS Dex
+//  RiseArmorSet.swift
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/22.
 //
 
 import Foundation
-import MHDexKit
 
 /// One of the seven equipment slots in an MHRS armor set (weapon, five armor pieces, and talisman).
-enum EquipmentSlot: Int, CaseIterable, Codable, Sendable {
+enum RiseEquipmentSlot: Int, CaseIterable, Codable, Sendable {
     case weapon = 0
     case head = 1
     case chest = 2
@@ -45,7 +44,7 @@ enum EquipmentSlot: Int, CaseIterable, Codable, Sendable {
 
 /// A saved armor set for `.mhrsset` documents, supporting Rise / Sunbreak tiered slots (1–4)
 /// and weapon Rampage decoration slots (1–3).
-struct ArmorSet: Codable, Hashable, Sendable {
+struct RiseArmorSet: Codable, Hashable, Sendable {
     var weaponSlot1: Int = 0
     var weaponSlot2: Int = 0
     var weaponSlot3: Int = 0
@@ -57,7 +56,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
     var armsID: Int?
     var waistID: Int?
     var legsID: Int?
-    var talisman: Talisman?
+    var talisman: RiseTalisman?
 
     /// Up to 3 decoration IDs per slot, positional (`index 0…2` corresponds to `slot1…3`).
     var weaponDecorations: [Int?] = [nil, nil, nil]
@@ -92,7 +91,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
         }
     }
 
-    func decorations(for slot: EquipmentSlot) -> [Int?] {
+    func decorations(for slot: RiseEquipmentSlot) -> [Int?] {
         let raw: [Int?] = switch slot {
         case .weapon: weaponDecorations
         case .head: headDecorations
@@ -107,7 +106,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
         }
     }
 
-    mutating func setDecorations(_ ids: [Int?], for slot: EquipmentSlot) {
+    mutating func setDecorations(_ ids: [Int?], for slot: RiseEquipmentSlot) {
         let normalized = (0..<3).map { index in
             index < ids.count ? ids[index] : nil
         }
@@ -122,7 +121,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
         }
     }
 
-    mutating func setDecoration(_ id: Int?, at socketIndex: Int, in slot: EquipmentSlot) {
+    mutating func setDecoration(_ id: Int?, at socketIndex: Int, in slot: RiseEquipmentSlot) {
         guard (0..<3).contains(socketIndex) else { return }
         var current = decorations(for: slot)
         current[socketIndex] = id
@@ -153,7 +152,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
 
         for part in ArmorPart.allCases {
             values.append(armorID(for: part) ?? 0)
-            values.append(contentsOf: padded(decorations(for: EquipmentSlot(rawValue: part.rawValue)!)))
+            values.append(contentsOf: padded(decorations(for: RiseEquipmentSlot(rawValue: part.rawValue)!)))
         }
 
         if let talisman {
@@ -241,7 +240,7 @@ struct ArmorSet: Codable, Hashable, Sendable {
             let tree1Lv = talT1 > 0 ? talL1 : (talT2 > 0 ? talL2 : 0)
             let tree2ID: Int? = (talT1 > 0 && talT2 > 0 && talT2 != talT1) ? talT2 : nil
             let tree2Lv = tree2ID != nil ? talL2 : 0
-            talisman = Talisman(
+            talisman = RiseTalisman(
                 rarity: 10,
                 slot1: talS1,
                 slot2: talS2,

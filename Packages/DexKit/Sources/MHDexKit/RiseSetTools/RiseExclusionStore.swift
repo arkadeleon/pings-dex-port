@@ -1,8 +1,8 @@
 //
-//  ExclusionStore.swift
-//  MHR Dex
+//  RiseExclusionStore.swift
+//  MHDexKit
 //
-//  Created by Leon Li on 2026/12/24.
+//  Created by Leon Li on 2026/12/22.
 //
 
 import Foundation
@@ -12,8 +12,8 @@ import Observation
 /// Stored in Application Support with undo support.
 @MainActor
 @Observable
-final class ExclusionStore {
-    static let shared = ExclusionStore()
+final class RiseExclusionStore {
+    static let shared = RiseExclusionStore()
 
     nonisolated struct Snapshot: Codable, Equatable, Sendable {
         var excludedArmorIDs: Set<Int> = []
@@ -29,7 +29,7 @@ final class ExclusionStore {
     static var defaultFileURL: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        let folder = Bundle.main.bundleIdentifier ?? "com.github.arkadeleon.MHR-Dex"
+        let folder = Bundle.main.bundleIdentifier ?? RiseSetToolsConfiguration.current.defaultStorageFolder
         return base.appendingPathComponent(folder, isDirectory: true)
             .appendingPathComponent("exclusions.json", isDirectory: false)
     }
@@ -38,7 +38,7 @@ final class ExclusionStore {
         Snapshot(excludedArmorIDs: excludedArmorIDs, excludedDecorationIDs: excludedDecorationIDs)
     }
 
-    init(fileURL: URL = ExclusionStore.defaultFileURL) {
+    init(fileURL: URL = RiseExclusionStore.defaultFileURL) {
         self.fileURL = fileURL
         load()
     }
@@ -82,7 +82,7 @@ final class ExclusionStore {
     }
 
     func clearAll(undoManager: UndoManager?) {
-        apply(Snapshot(), actionName: String(localized: "Clear Blacklist"), undoManager: undoManager)
+        apply(Snapshot(), actionName: String(localized: "Clear Blacklist", bundle: .module), undoManager: undoManager)
     }
 
     private func apply(_ next: Snapshot, actionName: String, undoManager: UndoManager?) {

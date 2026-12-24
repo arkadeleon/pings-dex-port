@@ -1,14 +1,14 @@
 //
-//  SkillCalculator.swift
-//  MHR Dex
+//  RiseSkillCalculator.swift
+//  MHDexKit
 //
-//  Created by Leon Li on 2026/12/24.
+//  Created by Leon Li on 2026/12/22.
 //
 
 import Foundation
 
-/// Pure-Swift level-based skill aggregator for a Rise armor set.
-enum SkillCalculator {
+/// Pure-Swift level-based skill aggregator for a Rise / Sunbreak armor set.
+enum RiseSkillCalculator {
     struct Breakdown: Hashable, Sendable {
         let treeID: Int
         let treeName: String
@@ -44,7 +44,7 @@ enum SkillCalculator {
     /// (`slotContributions.count == 7`, ordered by `EquipmentSlot.rawValue`).
     static func calculate(
         slotContributions: [[Int : Int]],
-        skillTrees: [Int : SkillTree]
+        skillTrees: [Int : RiseSetSkillTree]
     ) -> [Breakdown] {
         var levelsByTree: [Int : [Int]] = [:]
         for slotIndex in 0..<min(slotContributions.count, 7) {
@@ -61,7 +61,7 @@ enum SkillCalculator {
         for (treeID, rawSlots) in levelsByTree {
             let rawTotal = rawSlots.reduce(0, +)
             let tree = skillTrees[treeID]
-            let treeName = tree?.name ?? String(localized: "Skill Tree #\(treeID)")
+            let treeName = tree?.name ?? String(localized: "Skill Tree #\(treeID)", bundle: .module)
             let maxLevel = tree?.maxLevel ?? rawTotal
             let activeLevel = min(rawTotal, maxLevel)
             let activeDescription = tree?.levels.first(where: { $0.level == activeLevel })?.description ?? ""

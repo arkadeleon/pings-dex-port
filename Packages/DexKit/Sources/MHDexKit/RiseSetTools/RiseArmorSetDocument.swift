@@ -1,8 +1,8 @@
 //
-//  ArmorSetDocument.swift
-//  MHR Dex
+//  RiseArmorSetDocument.swift
+//  MHDexKit
 //
-//  Created by Leon Li on 2026/12/24.
+//  Created by Leon Li on 2026/12/22.
 //
 
 import AppKit
@@ -12,46 +12,46 @@ import Observation
 /// changes via `Observations`.
 @MainActor
 @Observable
-final class ArmorSetModel {
-    var armorSet: ArmorSet
+final class RiseArmorSetModel {
+    var armorSet: RiseArmorSet
 
-    init(armorSet: ArmorSet = ArmorSet()) {
+    init(armorSet: RiseArmorSet = RiseArmorSet()) {
         self.armorSet = armorSet
     }
 }
 
-/// An `.mhrset` document representing a custom MHR armor set, supporting autosave,
+/// An `.mhrsset` document representing a custom MHRS armor set, supporting autosave,
 /// Versions, Open Recent, and full `UndoManager` undo/redo.
-final class ArmorSetDocument: NSDocument {
-    static let fileType = "com.github.arkadeleon.mhr-dex.armorset"
+public final class RiseArmorSetDocument: NSDocument {
+    public static var fileType: String { RiseSetToolsConfiguration.current.documentFileType }
 
-    let model = ArmorSetModel()
+    let model = RiseArmorSetModel()
 
-    override nonisolated class var autosavesInPlace: Bool {
+    public override nonisolated class var autosavesInPlace: Bool {
         true
     }
 
-    override func makeWindowControllers() {
-        let controller = ArmorSetWindowController(document: self)
+    public override func makeWindowControllers() {
+        let controller = RiseArmorSetWindowController(document: self)
         addWindowController(controller)
     }
 
-    override nonisolated func data(ofType typeName: String) throws -> Data {
+    public override nonisolated func data(ofType typeName: String) throws -> Data {
         let snapshot = MainActor.assumeIsolated { model.armorSet }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(snapshot)
     }
 
-    override nonisolated func read(from data: Data, ofType typeName: String) throws {
-        let decoded = try JSONDecoder().decode(ArmorSet.self, from: data)
+    public override nonisolated func read(from data: Data, ofType typeName: String) throws {
+        let decoded = try JSONDecoder().decode(RiseArmorSet.self, from: data)
         MainActor.assumeIsolated {
             model.armorSet = decoded
         }
     }
 
     /// Applies `mutation` to `model.armorSet` and registers an undo/redo step.
-    func updateSet(actionName: String, _ mutation: (inout ArmorSet) -> Void) {
+    func updateSet(actionName: String, _ mutation: (inout RiseArmorSet) -> Void) {
         let previous = model.armorSet
         var next = previous
         mutation(&next)
@@ -59,7 +59,7 @@ final class ArmorSetDocument: NSDocument {
         applySet(next, previous: previous, actionName: actionName)
     }
 
-    private func applySet(_ newSet: ArmorSet, previous: ArmorSet, actionName: String) {
+    private func applySet(_ newSet: RiseArmorSet, previous: RiseArmorSet, actionName: String) {
         model.armorSet = newSet
         undoManager?.registerUndo(withTarget: self) { target in
             target.applySet(previous, previous: newSet, actionName: actionName)
@@ -70,16 +70,16 @@ final class ArmorSetDocument: NSDocument {
     }
 }
 
-/// Custom `NSDocumentController` so `.mhrset` documents integrate with Open, Open Recent,
+/// Custom `NSDocumentController` so `.mhrsset` documents integrate with Open, Open Recent,
 /// and File ▸ New Armor Set without launching a blank document on app startup.
-final class ArmorSetDocumentController: NSDocumentController {
-    override var defaultType: String? {
-        ArmorSetDocument.fileType
+public final class RiseArmorSetDocumentController: NSDocumentController {
+    public override var defaultType: String? {
+        RiseArmorSetDocument.fileType
     }
 
-    override func newDocument(_ sender: Any?) {
+    public override func newDocument(_ sender: Any?) {
         do {
-            let document = try makeUntitledDocument(ofType: ArmorSetDocument.fileType)
+            let document = try makeUntitledDocument(ofType: RiseArmorSetDocument.fileType)
             addDocument(document)
             document.makeWindowControllers()
             document.showWindows()
@@ -88,11 +88,11 @@ final class ArmorSetDocumentController: NSDocumentController {
         }
     }
 
-    /// Creates and displays a new untitled `.mhrset` document pre-populated with `armorSet`.
-    func openNewDocument(with armorSet: ArmorSet) {
+    /// Creates and displays a new untitled `.mhrsset` document pre-populated with `armorSet`.
+    func openNewDocument(with armorSet: RiseArmorSet) {
         do {
-            let document = try makeUntitledDocument(ofType: ArmorSetDocument.fileType)
-            if let setDocument = document as? ArmorSetDocument {
+            let document = try makeUntitledDocument(ofType: RiseArmorSetDocument.fileType)
+            if let setDocument = document as? RiseArmorSetDocument {
                 setDocument.model.armorSet = armorSet
             }
             addDocument(document)

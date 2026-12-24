@@ -1,6 +1,6 @@
 //
-//  ArmorSetFinderModuleController.swift
-//  MHRS Dex
+//  RiseArmorSetFinderModuleController.swift
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/22.
 //
@@ -10,33 +10,33 @@ import DexAppKit
 
 /// Sidebar module for Armor Set Finder (`Asf`): criteria & target skill picker in
 /// the content list column, and sortable results + live preview in the detail column.
-final class ArmorSetFinderModuleController: ModuleController {
-    private let state = ArmorSetFinderState()
-    private let criteriaViewController: ArmorSetFinderCriteriaViewController
+public final class RiseArmorSetFinderModuleController: DexModuleController {
+    private let state = RiseArmorSetFinderState()
+    private let criteriaViewController: RiseArmorSetFinderCriteriaViewController
 
     var listViewController: NSViewController { criteriaViewController }
     let detailViewController: NSViewController
-    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
-    let listState: ListState? = nil
+    public var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
+    public let listState: ListState? = nil
 
-    init(context: DexWindowContext) {
-        criteriaViewController = ArmorSetFinderCriteriaViewController(
+    public init(context: DexWindowContext) {
+        criteriaViewController = RiseArmorSetFinderCriteriaViewController(
             state: state,
             database: context.database,
             settings: context.settings
         )
-        detailViewController = ArmorSetFinderResultsViewController(
+        detailViewController = RiseArmorSetFinderResultsViewController(
             state: state,
             database: context.database,
             settings: context.settings
         )
     }
 
-    func encodeRestorableState() -> Data? {
+    public func encodeRestorableState() -> Data? {
         criteriaViewController.encodeRestorableState()
     }
 
-    func restoreState(from data: Data) {
+    public func restoreState(from data: Data) {
         criteriaViewController.restoreState(from: data)
     }
 }

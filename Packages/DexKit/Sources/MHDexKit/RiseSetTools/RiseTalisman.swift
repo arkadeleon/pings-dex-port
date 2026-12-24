@@ -1,17 +1,16 @@
 //
-//  Talisman.swift
-//  MHRS Dex
+//  RiseTalisman.swift
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/22.
 //
 
 import DexAppKit
 import Foundation
-import MHDexKit
 
 /// A user-owned Rise / Sunbreak talisman with tiered decoration slots (`0…4` × 3)
 /// and up to two level-based skills.
-struct Talisman: Identifiable, Hashable, Codable, Sendable {
+struct RiseTalisman: Identifiable, Hashable, Codable, Sendable {
     static let rarityRange = 1...10
     static let slotLevelRange = 0...4
     static let skillLevelRange = 1...7
@@ -93,7 +92,7 @@ struct Talisman: Identifiable, Hashable, Codable, Sendable {
 
 /// CSV import/export for `MyTalisman.csv`:
 /// `Rare,Slot1,Slot2,Slot3,SklTree1_ID,SklTree1_Lv,SklTree2_ID,SklTree2_Lv`.
-enum TalismanCSV {
+enum RiseTalismanCSV {
     enum ParseError: LocalizedError, Equatable, Sendable {
         case invalidFormat(line: Int)
         case outOfRange(line: Int)
@@ -102,16 +101,16 @@ enum TalismanCSV {
         var errorDescription: String? {
             switch self {
             case .invalidFormat(let line):
-                String(localized: "Line \(line) does not have 8 comma-separated integers.")
+                String(localized: "Line \(line) does not have 8 comma-separated integers.", bundle: .module)
             case .outOfRange(let line):
-                String(localized: "Line \(line) has a rarity, slot level, or skill level out of range.")
+                String(localized: "Line \(line) has a rarity, slot level, or skill level out of range.", bundle: .module)
             case .unknownSkillTree(let line, let id):
-                String(localized: "Line \(line) references an unknown skill tree (\(id)).")
+                String(localized: "Line \(line) references an unknown skill tree (\(id)).", bundle: .module)
             }
         }
     }
 
-    static func parse(_ text: String, validSkillTreeIDs: Set<Int>? = nil) throws(ParseError) -> [Talisman] {
+    static func parse(_ text: String, validSkillTreeIDs: Set<Int>? = nil) throws(ParseError) -> [RiseTalisman] {
         var cleaned = text
         if cleaned.hasPrefix("\u{FEFF}") {
             cleaned.removeFirst()
@@ -120,7 +119,7 @@ enum TalismanCSV {
             .replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
 
-        var result: [Talisman] = []
+        var result: [RiseTalisman] = []
         for (index, rawLine) in normalized.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
             if line.isEmpty { continue }
@@ -145,12 +144,12 @@ enum TalismanCSV {
             let tree2ID: Int? = rawTree2ID > 0 ? rawTree2ID : nil
             let tree2Lv = tree2ID != nil ? rawTree2Lv : 0
 
-            guard Talisman.rarityRange.contains(rarity),
-                  Talisman.slotLevelRange.contains(slot1),
-                  Talisman.slotLevelRange.contains(slot2),
-                  Talisman.slotLevelRange.contains(slot3),
-                  tree1ID == 0 || Talisman.skillLevelRange.contains(tree1Lv),
-                  tree2ID == nil || Talisman.skillLevelRange.contains(tree2Lv) else {
+            guard RiseTalisman.rarityRange.contains(rarity),
+                  RiseTalisman.slotLevelRange.contains(slot1),
+                  RiseTalisman.slotLevelRange.contains(slot2),
+                  RiseTalisman.slotLevelRange.contains(slot3),
+                  tree1ID == 0 || RiseTalisman.skillLevelRange.contains(tree1Lv),
+                  tree2ID == nil || RiseTalisman.skillLevelRange.contains(tree2Lv) else {
                 throw .outOfRange(line: lineNumber)
             }
 
@@ -163,7 +162,7 @@ enum TalismanCSV {
                 }
             }
 
-            result.append(Talisman(
+            result.append(RiseTalisman(
                 rarity: rarity,
                 slot1: slot1,
                 slot2: slot2,
@@ -177,7 +176,7 @@ enum TalismanCSV {
         return result
     }
 
-    static func format(_ talismans: [Talisman]) -> String {
+    static func format(_ talismans: [RiseTalisman]) -> String {
         guard !talismans.isEmpty else { return "" }
         return talismans.map { talisman in
             let s = talisman.slotLevels
@@ -191,7 +190,7 @@ enum TalismanCSV {
 }
 
 /// A skill tree option for talisman editors and pickers.
-struct TalismanSkillTreeOption: Hashable, Sendable {
+struct RiseTalismanSkillTreeOption: Hashable, Sendable {
     let id: Int
     let name: String
     let maxLevel: Int
@@ -203,7 +202,7 @@ struct TalismanSkillTreeOption: Hashable, Sendable {
 }
 
 enum TalismanSkillTreeQuery {
-    static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [TalismanSkillTreeOption] {
+    static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [RiseTalismanSkillTreeOption] {
         try await database.rows("""
             SELECT T.SklTree_ID, N.\(language.column("SklTree_Name_")) AS SklTree_Name, T.MaxLv, T.Color
             FROM DB_SklTree AS T
@@ -211,7 +210,7 @@ enum TalismanSkillTreeQuery {
             WHERE T.SklTree_ID > 0
             ORDER BY T.SklTree_ID
             """).map { row throws(DatabaseError) in
-            TalismanSkillTreeOption(
+            RiseTalismanSkillTreeOption(
                 id: try row.int("SklTree_ID"),
                 name: try row.string("SklTree_Name"),
                 maxLevel: try row.int("MaxLv"),

@@ -1,18 +1,17 @@
 //
-//  ExclusionSheetViewController.swift
-//  MHRS Dex
+//  RiseExclusionSheetViewController.swift
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/22.
 //
 
 import AppKit
 import DexAppKit
-import MHDexKit
 import Observation
 
 /// Sheet for managing excluded armor pieces and decorations for the Armor Set Finder.
-final class ExclusionSheetViewController: NSViewController {
-    private let store = ExclusionStore.shared
+final class RiseExclusionSheetViewController: NSViewController {
+    private let store = RiseExclusionStore.shared
     private let appContext: DexAppContext
 
     init(appContext: DexAppContext = .current) {
@@ -31,10 +30,10 @@ final class ExclusionSheetViewController: NSViewController {
     }
 
     private var mode: Mode = .armor
-    private var allArmor: [Armor] = []
-    private var allDecorations: [Decoration] = []
-    private var filteredArmor: [Armor] = []
-    private var filteredDecorations: [Decoration] = []
+    private var allArmor: [RiseSetArmor] = []
+    private var allDecorations: [RiseSetDecoration] = []
+    private var filteredArmor: [RiseSetArmor] = []
+    private var filteredDecorations: [RiseSetDecoration] = []
 
     private let modeControl = NSSegmentedControl(
         labels: [String(localized: "Armor", table: "Dex"), String(localized: "Jewel", table: "Dex")],
@@ -43,7 +42,7 @@ final class ExclusionSheetViewController: NSViewController {
         action: nil
     )
     private let searchField = NSSearchField()
-    private let onlyExcludedCheckbox = NSButton(checkboxWithTitle: String(localized: "Excluded Only"), target: nil, action: nil)
+    private let onlyExcludedCheckbox = NSButton(checkboxWithTitle: String(localized: "Excluded Only", bundle: .module), target: nil, action: nil)
     private let countLabel = NSTextField(labelWithString: "")
 
     private let tableScrollView = NSScrollView()
@@ -95,7 +94,7 @@ final class ExclusionSheetViewController: NSViewController {
         modeControl.target = self
         modeControl.action = #selector(modeChanged(_:))
 
-        searchField.placeholderString = String(localized: "Search")
+        searchField.placeholderString = String(localized: "Search", bundle: .module)
         searchField.sendsSearchStringImmediately = true
         searchField.target = self
         searchField.action = #selector(filterChanged(_:))
@@ -116,13 +115,13 @@ final class ExclusionSheetViewController: NSViewController {
         tableView.addTableColumn(checkCol)
 
         let nameCol = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("Name"))
-        nameCol.title = String(localized: "Name")
+        nameCol.title = String(localized: "Name", bundle: .module)
         nameCol.width = 330
         nameCol.resizingMask = .autoresizingMask
         tableView.addTableColumn(nameCol)
 
         let infoCol = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("Info"))
-        infoCol.title = String(localized: "Details")
+        infoCol.title = String(localized: "Details", bundle: .module)
         infoCol.width = 160
         tableView.addTableColumn(infoCol)
 
@@ -150,11 +149,11 @@ final class ExclusionSheetViewController: NSViewController {
         invertBtn.bezelStyle = .rounded
         invertBtn.controlSize = .small
 
-        let clearBtn = NSButton(title: String(localized: "Clear All"), target: self, action: #selector(clearAllPressed(_:)))
+        let clearBtn = NSButton(title: String(localized: "Clear All", bundle: .module), target: self, action: #selector(clearAllPressed(_:)))
         clearBtn.bezelStyle = .rounded
         clearBtn.controlSize = .small
 
-        let doneBtn = NSButton(title: String(localized: "Done"), target: self, action: #selector(donePressed(_:)))
+        let doneBtn = NSButton(title: String(localized: "Done", bundle: .module), target: self, action: #selector(donePressed(_:)))
         doneBtn.bezelStyle = .rounded
         doneBtn.keyEquivalent = "\r"
 
@@ -195,8 +194,8 @@ final class ExclusionSheetViewController: NSViewController {
             guard let self else { return }
             guard case .success(let database) = self.appContext.database else { return }
             do {
-                let loadedArmor = try await ArmorQuery.all(in: database, language: language)
-                let loadedDecorations = try await DecorationQuery.all(in: database, language: language)
+                let loadedArmor = try await RiseSetArmorQueries.all(in: database, language: language, hasRankColumn: RiseSetToolsConfiguration.current.supportsMasterRank)
+                let loadedDecorations = try await RiseSetDecorationQueries.all(in: database, language: language)
                 guard !Task.isCancelled else { return }
                 self.allArmor = loadedArmor
                 self.allDecorations = loadedDecorations
@@ -232,7 +231,7 @@ final class ExclusionSheetViewController: NSViewController {
 
         let armorCount = store.excludedArmorIDs.count
         let decorationCount = store.excludedDecorationIDs.count
-        countLabel.stringValue = String(localized: "Excluded: \(armorCount) Armor · \(decorationCount) Decorations")
+        countLabel.stringValue = String(localized: "Excluded: \(armorCount) Armor · \(decorationCount) Decorations", bundle: .module)
         tableView.reloadData()
     }
 
@@ -330,7 +329,7 @@ final class ExclusionSheetViewController: NSViewController {
 
 // MARK: - NSTableViewDataSource & NSTableViewDelegate
 
-extension ExclusionSheetViewController: NSTableViewDataSource, NSTableViewDelegate {
+extension RiseExclusionSheetViewController: NSTableViewDataSource, NSTableViewDelegate {
     func numberOfRows(in tableView: NSTableView) -> Int {
         switch mode {
         case .armor: filteredArmor.count

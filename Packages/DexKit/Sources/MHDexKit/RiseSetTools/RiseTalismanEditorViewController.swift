@@ -1,23 +1,22 @@
 //
-//  TalismanEditorViewController.swift
-//  MHRS Dex
+//  RiseTalismanEditorViewController.swift
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/22.
 //
 
 import AppKit
 import DexAppKit
-import MHDexKit
 
 /// Sheet for adding or editing a Rise / Sunbreak talisman: rarity, three tiered slots (`0…4`),
 /// and up to two level-based skills.
-final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate {
-    private let skillTrees: [TalismanSkillTreeOption]
+final class RiseTalismanEditorViewController: NSViewController, NSTextFieldDelegate {
+    private let skillTrees: [RiseTalismanSkillTreeOption]
     private let maxLevelByTreeID: [Int : Int]
     private let isEditingExisting: Bool
-    private let onSave: (Talisman) -> Void
+    private let onSave: (RiseTalisman) -> Void
 
-    private var draft: Talisman
+    private var draft: RiseTalisman
 
     private let rarityPopUp = NSPopUpButton()
     private let slotPopUps = [NSPopUpButton(), NSPopUpButton(), NSPopUpButton()]
@@ -32,10 +31,10 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
     private let saveButton = NSButton(title: "", target: nil, action: nil)
 
     init(
-        talisman: Talisman? = nil,
-        skillTrees: [TalismanSkillTreeOption],
+        talisman: RiseTalisman? = nil,
+        skillTrees: [RiseTalismanSkillTreeOption],
         sortByName: Bool,
-        onSave: @escaping (Talisman) -> Void
+        onSave: @escaping (RiseTalisman) -> Void
     ) {
         self.skillTrees = sortByName
             ? skillTrees.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -44,7 +43,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
         self.isEditingExisting = talisman != nil
         self.onSave = onSave
         let defaultSkillID = self.skillTrees.first?.id ?? 1
-        self.draft = talisman ?? Talisman(rarity: 10, slot1: 2, slot2: 0, slot3: 0, skillTree1ID: defaultSkillID, skillTree1Level: 1)
+        self.draft = talisman ?? RiseTalisman(rarity: RiseSetToolsConfiguration.current.maxTalismanRarity, slot1: 2, slot2: 0, slot3: 0, skillTree1ID: defaultSkillID, skillTree1Level: 1)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -57,7 +56,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
         configureControls()
 
         let titleLabel = NSTextField(labelWithString: isEditingExisting
-            ? String(localized: "Edit Talisman")
+            ? String(localized: "Edit Talisman", bundle: .module)
             : String(localized: "AddTalisman", table: "Dex"))
         titleLabel.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
 
@@ -85,10 +84,10 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
         validationLabel.lineBreakMode = .byWordWrapping
         validationLabel.preferredMaxLayoutWidth = 360
 
-        let cancelButton = NSButton(title: String(localized: "Cancel"), target: self, action: #selector(cancel(_:)))
+        let cancelButton = NSButton(title: String(localized: "Cancel", bundle: .module), target: self, action: #selector(cancel(_:)))
         cancelButton.keyEquivalent = "\u{1b}"
 
-        saveButton.title = isEditingExisting ? String(localized: "Save") : String(localized: "Add", table: "Dex")
+        saveButton.title = isEditingExisting ? String(localized: "Save", bundle: .module) : String(localized: "Add", table: "Dex")
         saveButton.target = self
         saveButton.action = #selector(save(_:))
         saveButton.keyEquivalent = "\r"
@@ -118,7 +117,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
     }
 
     private func configureControls() {
-        for rarity in Talisman.rarityRange {
+        for rarity in 1...RiseSetToolsConfiguration.current.maxTalismanRarity {
             let item = NSMenuItem(title: String(rarity), action: nil, keyEquivalent: "")
             item.tag = rarity
             item.image = NSImage.pixelArt(named: String(format: "Amr_06%02d", rarity))
@@ -129,7 +128,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
 
         for (index, popUp) in slotPopUps.enumerated() {
             popUp.tag = index
-            for level in Talisman.slotLevelRange {
+            for level in RiseTalisman.slotLevelRange {
                 let title = level == 0 ? "–" : "Lv\(level)"
                 let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
                 item.tag = level
@@ -139,7 +138,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
             popUp.action = #selector(slotChanged(_:))
         }
 
-        let none1 = NSMenuItem(title: String(localized: "None"), action: nil, keyEquivalent: "")
+        let none1 = NSMenuItem(title: String(localized: "None", bundle: .module), action: nil, keyEquivalent: "")
         none1.tag = 0
         skill1PopUp.menu?.addItem(none1)
         skill1PopUp.menu?.addItem(.separator())
@@ -151,7 +150,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
         skill1PopUp.target = self
         skill1PopUp.action = #selector(skill1Changed(_:))
 
-        let none2 = NSMenuItem(title: String(localized: "None"), action: nil, keyEquivalent: "")
+        let none2 = NSMenuItem(title: String(localized: "None", bundle: .module), action: nil, keyEquivalent: "")
         none2.tag = -1
         skill2PopUp.menu?.addItem(none2)
         skill2PopUp.menu?.addItem(.separator())
@@ -173,8 +172,8 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
         let formatter = NumberFormatter()
         formatter.numberStyle = .none
         formatter.allowsFloats = false
-        formatter.minimum = NSNumber(value: Talisman.skillLevelRange.lowerBound)
-        formatter.maximum = NSNumber(value: Talisman.skillLevelRange.upperBound)
+        formatter.minimum = NSNumber(value: RiseTalisman.skillLevelRange.lowerBound)
+        formatter.maximum = NSNumber(value: RiseTalisman.skillLevelRange.upperBound)
         field.formatter = formatter
         field.alignment = .right
         field.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
@@ -184,8 +183,8 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
     }
 
     private func configureStepper(_ stepper: NSStepper, action: Selector) {
-        stepper.minValue = Double(Talisman.skillLevelRange.lowerBound)
-        stepper.maxValue = Double(Talisman.skillLevelRange.upperBound)
+        stepper.minValue = Double(RiseTalisman.skillLevelRange.lowerBound)
+        stepper.maxValue = Double(RiseTalisman.skillLevelRange.upperBound)
         stepper.increment = 1
         stepper.valueWraps = false
         stepper.target = self
@@ -203,7 +202,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
     }
 
     private func maxLevel(for treeID: Int) -> Int {
-        maxLevelByTreeID[treeID] ?? Talisman.skillLevelRange.upperBound
+        maxLevelByTreeID[treeID] ?? RiseTalisman.skillLevelRange.upperBound
     }
 
     private func syncControls() {
@@ -221,7 +220,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
             draft.skillTree1Level = 0
         }
         let hasSkill1 = draft.skillTree1ID > 0
-        let max1 = hasSkill1 ? maxLevel(for: draft.skillTree1ID) : Talisman.skillLevelRange.upperBound
+        let max1 = hasSkill1 ? maxLevel(for: draft.skillTree1ID) : RiseTalisman.skillLevelRange.upperBound
         skill1Stepper.maxValue = Double(max1)
         if hasSkill1 {
             draft.skillTree1Level = min(max(draft.skillTree1Level, 1), max1)
@@ -239,7 +238,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
         }
         skill2PopUp.isEnabled = hasSkill1
         let hasSkill2 = hasSkill1 && draft.skillTree2ID != nil
-        let max2 = draft.skillTree2ID.map { maxLevel(for: $0) } ?? Talisman.skillLevelRange.upperBound
+        let max2 = draft.skillTree2ID.map { maxLevel(for: $0) } ?? RiseTalisman.skillLevelRange.upperBound
         skill2Stepper.maxValue = Double(max2)
         if hasSkill2 {
             draft.skillTree2Level = min(max(draft.skillTree2Level, 1), max2)
@@ -254,9 +253,9 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
 
     private func updateValidation() {
         if let id2 = draft.skillTree2ID, draft.skillTree1ID > 0, id2 == draft.skillTree1ID {
-            validationLabel.stringValue = String(localized: "Skill Tree A and Skill Tree B must be different.")
+            validationLabel.stringValue = String(localized: "Skill Tree A and Skill Tree B must be different.", bundle: .module)
         } else if draft.skillTree1ID == 0 && draft.slotLevels.isEmpty {
-            validationLabel.stringValue = String(localized: "Choose at least one skill or decoration slot.")
+            validationLabel.stringValue = String(localized: "Choose at least one skill or decoration slot.", bundle: .module)
         } else {
             validationLabel.stringValue = ""
         }
@@ -348,7 +347,7 @@ final class TalismanEditorViewController: NSViewController, NSTextFieldDelegate 
     }
 
     @objc private func save(_ sender: Any?) {
-        let normalized = Talisman(
+        let normalized = RiseTalisman(
             id: draft.id,
             rarity: draft.rarity,
             slot1: draft.slot1,

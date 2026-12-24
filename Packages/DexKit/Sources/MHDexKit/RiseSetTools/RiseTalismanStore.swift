@@ -1,6 +1,6 @@
 //
-//  TalismanStore.swift
-//  MHRS Dex
+//  RiseTalismanStore.swift
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/22.
 //
@@ -12,10 +12,10 @@ import Observation
 /// window, set builder, and set finder. Mutations record undo on the caller's `UndoManager`.
 @MainActor
 @Observable
-final class TalismanStore {
-    static let shared = TalismanStore()
+final class RiseTalismanStore {
+    static let shared = RiseTalismanStore()
 
-    private(set) var talismans: [Talisman] = []
+    private(set) var talismans: [RiseTalisman] = []
     private(set) var lastSaveError: (any Error)?
 
     let fileURL: URL
@@ -23,47 +23,47 @@ final class TalismanStore {
     static var defaultFileURL: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        let folder = Bundle.main.bundleIdentifier ?? "com.github.arkadeleon.MHRS-Dex"
+        let folder = Bundle.main.bundleIdentifier ?? RiseSetToolsConfiguration.current.defaultStorageFolder
         return base.appendingPathComponent(folder, isDirectory: true)
             .appendingPathComponent("talismans.json", isDirectory: false)
     }
 
-    init(fileURL: URL = TalismanStore.defaultFileURL) {
+    init(fileURL: URL = RiseTalismanStore.defaultFileURL) {
         self.fileURL = fileURL
         load()
     }
 
     // MARK: Mutations
 
-    func add(_ talisman: Talisman, undoManager: UndoManager?) {
+    func add(_ talisman: RiseTalisman, undoManager: UndoManager?) {
         var next = talismans
         next.append(talisman)
         replaceAll(with: next, actionName: String(localized: "AddTalisman", table: "Dex"), undoManager: undoManager)
     }
 
-    func update(_ talisman: Talisman, undoManager: UndoManager?) {
+    func update(_ talisman: RiseTalisman, undoManager: UndoManager?) {
         guard let index = talismans.firstIndex(where: { $0.id == talisman.id }),
               talismans[index] != talisman else {
             return
         }
         var next = talismans
         next[index] = talisman
-        replaceAll(with: next, actionName: String(localized: "Edit Talisman"), undoManager: undoManager)
+        replaceAll(with: next, actionName: String(localized: "Edit Talisman", bundle: .module), undoManager: undoManager)
     }
 
     func delete(ids: Set<UUID>, undoManager: UndoManager?) {
         let next = talismans.filter { !ids.contains($0.id) }
         guard next.count != talismans.count else { return }
-        replaceAll(with: next, actionName: String(localized: "Delete Talisman"), undoManager: undoManager)
+        replaceAll(with: next, actionName: String(localized: "Delete Talisman", bundle: .module), undoManager: undoManager)
     }
 
-    func importTalismans(_ imported: [Talisman], replacing: Bool, undoManager: UndoManager?) {
+    func importTalismans(_ imported: [RiseTalisman], replacing: Bool, undoManager: UndoManager?) {
         let next = replacing ? imported : talismans + imported
         guard next != talismans else { return }
-        replaceAll(with: next, actionName: String(localized: "Import Talismans"), undoManager: undoManager)
+        replaceAll(with: next, actionName: String(localized: "Import Talismans", bundle: .module), undoManager: undoManager)
     }
 
-    private func replaceAll(with newTalismans: [Talisman], actionName: String, undoManager: UndoManager?) {
+    private func replaceAll(with newTalismans: [RiseTalisman], actionName: String, undoManager: UndoManager?) {
         let previous = talismans
         talismans = newTalismans
         save()
@@ -82,7 +82,7 @@ final class TalismanStore {
         }
         do {
             let data = try Data(contentsOf: fileURL)
-            talismans = try JSONDecoder().decode([Talisman].self, from: data)
+            talismans = try JSONDecoder().decode([RiseTalisman].self, from: data)
         } catch {
             talismans = []
             lastSaveError = error

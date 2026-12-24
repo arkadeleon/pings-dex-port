@@ -1,31 +1,30 @@
 //
-//  ArmorSetFinderViewController.swift
-//  MHRS Dex
+//  RiseArmorSetFinderViewController.swift
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/22.
 //
 
 import AppKit
 import DexAppKit
-import MHDexKit
 import Observation
 
 /// Shared observable state between the Set Finder criteria pane and results pane.
 @MainActor
 @Observable
-final class ArmorSetFinderState {
-    var results: [ArmorSetSearchResult] = []
+final class RiseArmorSetFinderState {
+    var results: [RiseArmorSetSearchResult] = []
     var isSearching = false
-    var progress: ArmorSetSearchProgress?
+    var progress: RiseArmorSetSearchProgress?
     var statusText = ""
     var searchRevision = 0
 }
 
 // MARK: - Left / Middle Pane: Criteria & Skill Picker
 
-final class ArmorSetFinderCriteriaViewController: NSViewController {
+final class RiseArmorSetFinderCriteriaViewController: NSViewController {
     private struct SelectedTarget: Hashable {
-        var tree: TalismanSkillTreeOption
+        var tree: RiseTalismanSkillTreeOption
         var level: Int
     }
 
@@ -36,37 +35,39 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         let weaponSlot2: Int
         let weaponSlot3: Int
         let maxResults: Int
-        let targets: [SkillTarget]
+        let targets: [RiseSkillTarget]
         let skillSearchQuery: String
     }
 
-    private let state: ArmorSetFinderState
+    private let state: RiseArmorSetFinderState
     private let database: Result<Database, DatabaseError>
     private let settings: DexSettings
-    private let talismanStore = TalismanStore.shared
-    private let exclusionStore = ExclusionStore.shared
+    private let talismanStore = RiseTalismanStore.shared
+    private let exclusionStore = RiseExclusionStore.shared
 
-    private var allSkillTrees: [TalismanSkillTreeOption] = []
-    private var filteredSkillTrees: [TalismanSkillTreeOption] = []
+    private var allSkillTrees: [RiseTalismanSkillTreeOption] = []
+    private var filteredSkillTrees: [RiseTalismanSkillTreeOption] = []
     private var selectedTargets: [SelectedTarget] = []
     private var pendingRestoredState: RestorableState?
-    private var pendingTargets: [SkillTarget]?
+    private var pendingTargets: [RiseSkillTarget]?
 
-    private var cachedDataset: ArmorSetFinderDataset?
+    private var cachedDataset: RiseArmorSetFinderDataset?
     private var loadTask: Task<Void, Never>?
     private var searchTask: Task<Void, Never>?
     private var observeTask: Task<Void, Never>?
     private var countsObserveTask: Task<Void, Never>?
 
     // Criteria controls
-    private let maxRankControl = NSSegmentedControl(
-        labels: [FinderMaxRank.low.title, FinderMaxRank.high.title, FinderMaxRank.master.title],
+    private lazy var maxRankControl = NSSegmentedControl(
+        labels: RiseSetToolsConfiguration.current.supportsMasterRank
+            ? [RiseFinderMaxRank.low.title, RiseFinderMaxRank.high.title, RiseFinderMaxRank.master.title]
+            : [RiseFinderMaxRank.low.title, RiseFinderMaxRank.high.title],
         trackingMode: .selectOne,
         target: nil,
         action: nil
     )
     private let genderControl = NSSegmentedControl(
-        labels: [FinderHunterGender.male.title, FinderHunterGender.female.title],
+        labels: [RiseFinderHunterGender.male.title, RiseFinderHunterGender.female.title],
         trackingMode: .selectOne,
         target: nil,
         action: nil
@@ -81,10 +82,10 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     private let blacklistButton = NSButton(title: "", target: nil, action: nil)
 
     // Selected targets table
-    private let clearTargetsButton = NSButton(title: String(localized: "Clear"), target: nil, action: nil)
+    private let clearTargetsButton = NSButton(title: String(localized: "Clear", bundle: .module), target: nil, action: nil)
     private let targetsTable = NSTableView()
     private let targetsScroll = NSScrollView()
-    private let targetsEmptyLabel = NSTextField(labelWithString: String(localized: "Click + below to add target skills"))
+    private let targetsEmptyLabel = NSTextField(labelWithString: String(localized: "Click + below to add target skills", bundle: .module))
 
     // Available skills search & table
     private let skillSearchField = NSSearchField()
@@ -96,7 +97,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     private let progressBar = NSProgressIndicator()
     private let statusLabel = NSTextField(labelWithString: "")
 
-    init(state: ArmorSetFinderState, database: Result<Database, DatabaseError>, settings: DexSettings) {
+    init(state: RiseArmorSetFinderState, database: Result<Database, DatabaseError>, settings: DexSettings) {
         self.state = state
         self.database = database
         self.settings = settings
@@ -158,11 +159,11 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     // MARK: - UI Setup
 
     private func configureUI() {
-        maxRankControl.selectedSegment = 2
+        maxRankControl.selectedSegment = RiseSetToolsConfiguration.current.supportsMasterRank ? 2 : 1
         maxRankControl.controlSize = .small
         maxRankControl.target = self
         maxRankControl.action = #selector(criteriaChanged(_:))
-        maxRankControl.setAccessibilityLabel(String(localized: "Rank"))
+        maxRankControl.setAccessibilityLabel(String(localized: "Rank", bundle: .module))
 
         genderControl.selectedSegment = 0
         genderControl.controlSize = .small
@@ -174,9 +175,9 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
             popup.controlSize = .small
             popup.target = self
             popup.action = #selector(criteriaChanged(_:))
-            popup.setAccessibilityLabel("\(String(localized: "Weapon Slots")) \(index + 1)")
-            popup.toolTip = "\(String(localized: "Weapon Slots")) \(index + 1)"
-            for lv in 0...4 {
+            popup.setAccessibilityLabel("\(String(localized: "Weapon Slots", bundle: .module)) \(index + 1)")
+            popup.toolTip = "\(String(localized: "Weapon Slots", bundle: .module)) \(index + 1)"
+            for lv in 0...RiseSetToolsConfiguration.current.maxSlotLevel {
                 let item = NSMenuItem(title: lv == 0 ? "–" : "\(lv)", action: nil, keyEquivalent: "")
                 item.tag = lv
                 popup.menu?.addItem(item)
@@ -189,7 +190,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         maxResultsPopUp.target = self
         maxResultsPopUp.action = #selector(criteriaChanged(_:))
         for limit in [50, 100, 200] {
-            let item = NSMenuItem(title: String(localized: "Top \(limit)"), action: nil, keyEquivalent: "")
+            let item = NSMenuItem(title: String(localized: "Top \(limit)", bundle: .module), action: nil, keyEquivalent: "")
             item.tag = limit
             maxResultsPopUp.menu?.addItem(item)
         }
@@ -210,7 +211,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         row1.alignment = .centerY
         row1.spacing = 6
 
-        let slotLabel = NSTextField(labelWithString: String(localized: "Weapon Slots"))
+        let slotLabel = NSTextField(labelWithString: String(localized: "Weapon Slots", bundle: .module))
         slotLabel.font = .systemFont(ofSize: 11)
         slotLabel.textColor = .secondaryLabelColor
         let row2 = NSStackView(views: [
@@ -235,7 +236,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         criteriaBox.spacing = 8
 
         // Selected targets header & table
-        let targetsHeaderLabel = NSTextField(labelWithString: String(localized: "Target Skills"))
+        let targetsHeaderLabel = NSTextField(labelWithString: String(localized: "Target Skills", bundle: .module))
         targetsHeaderLabel.font = .systemFont(ofSize: 12, weight: .semibold)
         clearTargetsButton.bezelStyle = .rounded
         clearTargetsButton.controlSize = .mini
@@ -269,7 +270,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         let availHeaderLabel = NSTextField(labelWithString: String(localized: "Skill", table: "Dex"))
         availHeaderLabel.font = .systemFont(ofSize: 12, weight: .semibold)
 
-        skillSearchField.placeholderString = String(localized: "Search Skills…")
+        skillSearchField.placeholderString = String(localized: "Search Skills…", bundle: .module)
         skillSearchField.controlSize = .small
         skillSearchField.sendsSearchStringImmediately = true
         skillSearchField.target = self
@@ -306,7 +307,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         statusLabel.font = .systemFont(ofSize: 11)
         statusLabel.textColor = .secondaryLabelColor
         statusLabel.lineBreakMode = .byTruncatingTail
-        statusLabel.stringValue = String(localized: "Add target skills and click Run.")
+        statusLabel.stringValue = String(localized: "Add target skills and click Run.", bundle: .module)
 
         let footerTopRow = NSStackView(views: [statusLabel, NSView(), runButton])
         footerTopRow.orientation = .horizontal
@@ -374,7 +375,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
             return try? JSONEncoder().encode(pending)
         }
         let targets = pendingTargets ?? selectedTargets.map {
-            SkillTarget(treeID: $0.tree.id, requiredLevel: $0.level)
+            RiseSkillTarget(treeID: $0.tree.id, requiredLevel: $0.level)
         }
         let snapshot = RestorableState(
             gender: genderControl.selectedSegment,
@@ -490,7 +491,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         targetsEmptyLabel.isHidden = !selectedTargets.isEmpty
         clearTargetsButton.isEnabled = !selectedTargets.isEmpty && !state.isSearching
         if state.isSearching {
-            runButton.title = String(localized: "Cancel")
+            runButton.title = String(localized: "Cancel", bundle: .module)
             runButton.isEnabled = true
             progressBar.isHidden = false
         } else {
@@ -503,11 +504,11 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     // MARK: - Actions
 
     @objc private func openTalismansPressed(_ sender: Any?) {
-        DexAppDelegate.shared?.showTalismansWindow(sender)
+        RiseTalismanWindowController.shared.showWindow(sender)
     }
 
     @objc private func openBlacklistPressed(_ sender: Any?) {
-        let sheet = ExclusionSheetViewController()
+        let sheet = RiseExclusionSheetViewController()
         presentAsSheet(sheet)
     }
 
@@ -561,7 +562,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         view.window?.invalidateRestorableState()
     }
 
-    private func addTargetSkill(_ tree: TalismanSkillTreeOption) {
+    private func addTargetSkill(_ tree: RiseTalismanSkillTreeOption) {
         pendingTargets = nil
         if let existingIdx = selectedTargets.firstIndex(where: { $0.tree.id == tree.id }) {
             selectedTargets[existingIdx].level = tree.maxLevel
@@ -586,7 +587,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
             searchTask?.cancel()
             searchTask = nil
             state.isSearching = false
-            state.statusText = String(localized: "Search cancelled.")
+            state.statusText = String(localized: "Search cancelled.", bundle: .module)
             statusLabel.stringValue = state.statusText
             updateButtonsState()
             return
@@ -599,14 +600,14 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     private func startSearch() {
         searchTask?.cancel()
 
-        let maxRank = FinderMaxRank(rawValue: maxRankControl.selectedSegment + 1) ?? .master
-        let query = ArmorSetSearchQuery(
+        let maxRank = RiseFinderMaxRank(rawValue: maxRankControl.selectedSegment + 1) ?? (RiseSetToolsConfiguration.current.supportsMasterRank ? .master : .high)
+        let query = RiseArmorSetSearchQuery(
             gender: genderControl.selectedSegment == 1 ? .female : .male,
             maxRank: maxRank,
             weaponSlot1: weaponSlotPopUps[0].selectedTag(),
             weaponSlot2: weaponSlotPopUps[1].selectedTag(),
             weaponSlot3: weaponSlotPopUps[2].selectedTag(),
-            targets: selectedTargets.map { SkillTarget(treeID: $0.tree.id, requiredLevel: $0.level) },
+            targets: selectedTargets.map { RiseSkillTarget(treeID: $0.tree.id, requiredLevel: $0.level) },
             talismans: talismanStore.talismans,
             excludedArmorIDs: exclusionStore.excludedArmorIDs,
             excludedDecorationIDs: exclusionStore.excludedDecorationIDs,
@@ -615,7 +616,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
 
         state.isSearching = true
         state.progress = nil
-        state.statusText = String(localized: "Searching…")
+        state.statusText = String(localized: "Searching…", bundle: .module)
         statusLabel.stringValue = state.statusText
         progressBar.doubleValue = 0
         updateButtonsState()
@@ -623,12 +624,12 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
         let existingDataset = cachedDataset
         searchTask = Task { [weak self] in
             guard let self else { return }
-            let dataset: ArmorSetFinderDataset
+            let dataset: RiseArmorSetFinderDataset
             if let existingDataset {
                 dataset = existingDataset
             } else {
                 guard case .success(let database) = self.database else {
-                    self.finishSearch(results: [], message: String(localized: "Database unavailable."))
+                    self.finishSearch(results: [], message: String(localized: "Database unavailable.", bundle: .module))
                     return
                 }
                 do {
@@ -644,26 +645,26 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
             guard !Task.isCancelled else { return }
 
             let startTime = Date()
-            let onProgress: @Sendable (ArmorSetSearchProgress) -> Void = { [weak self] progress in
+            let onProgress: @Sendable (RiseArmorSetSearchProgress) -> Void = { [weak self] progress in
                 Task { @MainActor in
                     guard let self, self.state.isSearching else { return }
                     self.state.progress = progress
                     self.progressBar.doubleValue = progress.fractionCompleted
-                    self.statusLabel.stringValue = String(localized: "Found \(progress.resultsFound) sets…")
+                    self.statusLabel.stringValue = String(localized: "Found \(progress.resultsFound) sets…", bundle: .module)
                 }
             }
             let results = await Task.detached(priority: .userInitiated) {
-                await ArmorSetFinder.search(query: query, dataset: dataset, onProgress: onProgress)
+                await RiseArmorSetFinder.search(query: query, dataset: dataset, onProgress: onProgress)
             }.value
 
             guard !Task.isCancelled else { return }
             let elapsedMs = Int(Date().timeIntervalSince(startTime) * 1000)
-            let msg = String(localized: "Found \(results.count) sets (\(elapsedMs) ms)")
+            let msg = String(localized: "Found \(results.count) sets (\(elapsedMs) ms)", bundle: .module)
             self.finishSearch(results: results, message: msg)
         }
     }
 
-    private func finishSearch(results: [ArmorSetSearchResult], message: String) {
+    private func finishSearch(results: [RiseArmorSetSearchResult], message: String) {
         state.results = results
         state.searchRevision += 1
         state.isSearching = false
@@ -673,7 +674,7 @@ final class ArmorSetFinderCriteriaViewController: NSViewController {
     }
 }
 
-extension ArmorSetFinderCriteriaViewController: NSTableViewDataSource, NSTableViewDelegate {
+extension RiseArmorSetFinderCriteriaViewController: NSTableViewDataSource, NSTableViewDelegate {
     func numberOfRows(in tableView: NSTableView) -> Int {
         tableView === targetsTable ? selectedTargets.count : filteredSkillTrees.count
     }
@@ -742,9 +743,9 @@ private final class FinderTargetSkillCellView: NSTableCellView {
         levelPopUp.controlSize = .mini
         levelPopUp.target = target
         levelPopUp.action = levelAction
-        levelPopUp.setAccessibilityLabel(String(localized: "Level"))
+        levelPopUp.setAccessibilityLabel(String(localized: "Level", bundle: .module))
 
-        let removeTitle = String(localized: "Remove")
+        let removeTitle = String(localized: "Remove", bundle: .module)
         removeButton.image = NSImage(systemSymbolName: "minus.circle.fill", accessibilityDescription: removeTitle)
         removeButton.toolTip = removeTitle
         removeButton.isBordered = false
@@ -808,7 +809,7 @@ private final class FinderAvailableSkillCellView: NSTableCellView {
         subtitleLabel.lineBreakMode = .byTruncatingTail
         subtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        let addTitle = String(localized: "Add")
+        let addTitle = String(localized: "Add", bundle: .module)
         actionButton.image = NSImage(systemSymbolName: "plus.circle.fill", accessibilityDescription: addTitle)
         actionButton.toolTip = addTitle
         actionButton.isBordered = false
@@ -846,24 +847,24 @@ private final class FinderAvailableSkillCellView: NSTableCellView {
 
 // MARK: - Right Pane: Results Table & Live Set Preview
 
-final class ArmorSetFinderResultsViewController: NSViewController {
-    private let state: ArmorSetFinderState
+final class RiseArmorSetFinderResultsViewController: NSViewController {
+    private let state: RiseArmorSetFinderState
     private let database: Result<Database, DatabaseError>
     private let settings: DexSettings
 
-    private var armorByID: [Int : Armor] = [:]
+    private var armorByID: [Int : RiseSetArmor] = [:]
     private var skillTreeNamesByID: [Int : String] = [:]
     private var catalogLanguage: GameLanguage?
 
     private let headerTitleLabel = NSTextField(labelWithString: "")
-    private let copyCodeButton = NSButton(title: String(localized: "Copy Set Code"), target: nil, action: nil)
-    private let openInBuilderButton = NSButton(title: String(localized: "Open in Set Builder"), target: nil, action: nil)
+    private let copyCodeButton = NSButton(title: String(localized: "Copy Set Code", bundle: .module), target: nil, action: nil)
+    private let openInBuilderButton = NSButton(title: String(localized: "Open in Set Builder", bundle: .module), target: nil, action: nil)
 
     private let splitView = NSSplitView()
     private var resultsTable: ListTable<FinderResultRow>!
     private let emptyStateView = EmptyStateView(
-        title: String(localized: "No Search Results"),
-        message: String(localized: "Choose target skills on the left and click Run to find matching armor sets.")
+        title: String(localized: "No Search Results", bundle: .module),
+        message: String(localized: "Choose target skills on the left and click Run to find matching armor sets.", bundle: .module)
     )
 
     // Bottom preview area
@@ -874,7 +875,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
     private var catalogTask: Task<Void, Never>?
     private var previewTask: Task<Void, Never>?
 
-    init(state: ArmorSetFinderState, database: Result<Database, DatabaseError>, settings: DexSettings) {
+    init(state: RiseArmorSetFinderState, database: Result<Database, DatabaseError>, settings: DexSettings) {
         self.state = state
         self.database = database
         self.settings = settings
@@ -1009,7 +1010,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
             .text("Talisman", title: String(localized: "Talisman", table: "Dex"), width: 150) { $0.talismanText },
             .number("MaxDef", title: String(localized: "MaxDefense", table: "Dex"), width: 64) { $0.result.maxDefense },
             .number("Def", title: String(localized: "Defense", table: "Dex"), width: 54) { $0.result.defense },
-            .number("Free", title: String(localized: "Free Slots"), width: 64) { $0.result.unusedSockets },
+            .number("Free", title: String(localized: "Free Slots", bundle: .module), width: 64) { $0.result.unusedSockets },
         ]
 
         resultsTable = ListTable(autosaveName: "ArmorSetFinderResultsTable", columns: cols, id: \.id)
@@ -1024,12 +1025,12 @@ final class ArmorSetFinderResultsViewController: NSViewController {
             guard let self, rowIndex >= 0 && rowIndex < self.resultsTable.rows.count else { return nil }
             let set = self.resultsTable.rows[rowIndex].result.armorSet
             let menu = NSMenu()
-            let openItem = NSMenuItem(title: String(localized: "Open in Set Builder"), action: #selector(self.contextOpenInBuilder(_:)), keyEquivalent: "")
+            let openItem = NSMenuItem(title: String(localized: "Open in Set Builder", bundle: .module), action: #selector(self.contextOpenInBuilder(_:)), keyEquivalent: "")
             openItem.target = self
             openItem.representedObject = set
             menu.addItem(openItem)
 
-            let copyItem = NSMenuItem(title: String(localized: "Copy Set Code"), action: #selector(self.contextCopySetCode(_:)), keyEquivalent: "")
+            let copyItem = NSMenuItem(title: String(localized: "Copy Set Code", bundle: .module), action: #selector(self.contextCopySetCode(_:)), keyEquivalent: "")
             copyItem.target = self
             copyItem.representedObject = set
             menu.addItem(copyItem)
@@ -1063,7 +1064,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
             guard let self else { return }
             guard case .success(let database) = self.database else { return }
             do {
-                let loadedArmor = try await ArmorQuery.all(in: database, language: language)
+                let loadedArmor = try await RiseSetArmorQueries.all(in: database, language: language, hasRankColumn: RiseSetToolsConfiguration.current.supportsMasterRank)
                 let loadedTrees = try await TalismanSkillTreeQuery.all(in: database, language: language)
                 guard !Task.isCancelled else { return }
                 self.armorByID = Dictionary(uniqueKeysWithValues: loadedArmor.map { ($0.id, $0) })
@@ -1080,7 +1081,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
         let results = state.results
         headerTitleLabel.stringValue = results.isEmpty
             ? String(localized: "Result", table: "Dex")
-            : String(localized: "Results (\(results.count))")
+            : String(localized: "Results (\(results.count))", bundle: .module)
         emptyStateView.isHidden = !results.isEmpty
         resultsTable.scrollView.isHidden = results.isEmpty
 
@@ -1118,7 +1119,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
         }
     }
 
-    private func formatTalisman(_ talisman: Talisman?) -> String {
+    private func formatTalisman(_ talisman: RiseTalisman?) -> String {
         guard let talisman else { return "–" }
         var parts: [String] = []
         if talisman.skillTree1ID > 0 {
@@ -1151,7 +1152,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
             guard let self else { return }
             guard case .success(let database) = self.database else { return }
             do {
-                let summary = try await ArmorSetSummaryQuery.load(for: set, in: database, language: language)
+                let summary = try await RiseArmorSetSummaryQuery.load(for: set, in: database, language: language, hasRankColumn: RiseSetToolsConfiguration.current.supportsMasterRank, supportsRampageDecorations: RiseSetToolsConfiguration.current.supportsRampageDecorations)
                 guard !Task.isCancelled else { return }
                 self.renderPreview(set: set, summary: summary, unusedSockets: row.result.unusedSockets)
             } catch {
@@ -1160,7 +1161,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
         }
     }
 
-    private func renderPreview(set: ArmorSet, summary: ArmorSetSummary, unusedSockets: Int) {
+    private func renderPreview(set: RiseArmorSet, summary: RiseArmorSetSummary, unusedSockets: Int) {
         let out = NSMutableAttributedString()
         let headingAttrs: [NSAttributedString.Key : Any] = [
             .font: NSFont.systemFont(ofSize: 12, weight: .semibold),
@@ -1184,13 +1185,13 @@ final class ArmorSetFinderResultsViewController: NSViewController {
             .map { "\($0.0) \(NumberText.signedOrDash($0.1))" }
             .joined(separator: " · ")
         out.append(NSAttributedString(
-            string: String(localized: "Defense: \(summary.defenseTotal)–\(summary.maxDefenseTotal)  ·  Free Slots: \(unusedSockets)\n"),
+            string: String(localized: "Defense: \(summary.defenseTotal)–\(summary.maxDefenseTotal)  ·  Free Slots: \(unusedSockets)\n", bundle: .module),
             attributes: headingAttrs
         ))
         out.append(NSAttributedString(string: "\(resText)\n\n", attributes: mutedAttrs))
 
         // 2. Active Skills
-        out.append(NSAttributedString(string: String(localized: "Active Skills\n"), attributes: headingAttrs))
+        out.append(NSAttributedString(string: String(localized: "Active Skills\n", bundle: .module), attributes: headingAttrs))
         for bd in summary.skillBreakdowns {
             let attrs = bd.isMaxed ? maxedAttrs : bodyAttrs
             out.append(NSAttributedString(string: "• \(bd.treeName) Lv \(bd.levelText)", attributes: attrs))
@@ -1202,14 +1203,14 @@ final class ArmorSetFinderResultsViewController: NSViewController {
         out.append(NSAttributedString(string: "\n", attributes: bodyAttrs))
 
         // 3. Equipment & Decorations
-        out.append(NSAttributedString(string: String(localized: "Equipment & Decorations\n"), attributes: headingAttrs))
-        for slot in EquipmentSlot.allCases {
+        out.append(NSAttributedString(string: String(localized: "Equipment & Decorations\n", bundle: .module), attributes: headingAttrs))
+        for slot in RiseEquipmentSlot.allCases {
             let decoNames = set.decorations(for: slot).compactMap(\.self).compactMap { summary.decorationsByID[$0]?.name }
             let decoSuffix = decoNames.isEmpty ? "" : "  [\(decoNames.joined(separator: ", "))]"
             let pieceName: String
             switch slot {
             case .weapon:
-                pieceName = String(localized: "Weapon (\(set.weaponSlotLevels.text))")
+                pieceName = String(localized: "Weapon (\(set.weaponSlotLevels.text))", bundle: .module)
             case .head, .chest, .arms, .waist, .legs:
                 let part = slot.armorPart!
                 pieceName = summary.armorByPart[part]?.name ?? "–"
@@ -1240,22 +1241,22 @@ final class ArmorSetFinderResultsViewController: NSViewController {
     }
 
     @objc private func contextOpenInBuilder(_ sender: NSMenuItem) {
-        guard let set = sender.representedObject as? ArmorSet else { return }
+        guard let set = sender.representedObject as? RiseArmorSet else { return }
         openInSetBuilder(set)
     }
 
     @objc private func contextCopySetCode(_ sender: NSMenuItem) {
-        guard let set = sender.representedObject as? ArmorSet else { return }
+        guard let set = sender.representedObject as? RiseArmorSet else { return }
         copySetCode(set)
     }
 
-    private func openInSetBuilder(_ armorSet: ArmorSet) {
-        if let docController = NSDocumentController.shared as? ArmorSetDocumentController {
+    private func openInSetBuilder(_ armorSet: RiseArmorSet) {
+        if let docController = NSDocumentController.shared as? RiseArmorSetDocumentController {
             docController.openNewDocument(with: armorSet)
         }
     }
 
-    private func copySetCode(_ armorSet: ArmorSet) {
+    private func copySetCode(_ armorSet: RiseArmorSet) {
         let code = armorSet.exportSetCode()
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(code, forType: .string)
@@ -1267,7 +1268,7 @@ final class ArmorSetFinderResultsViewController: NSViewController {
 private struct FinderResultRow {
     let id: Int
     let rank: Int
-    let result: ArmorSetSearchResult
+    let result: RiseArmorSetSearchResult
     let headIcon: String
     let headName: String
     let chestIcon: String

@@ -1,55 +1,56 @@
 //
-//  ArmorSetFinder.swift
-//  MHR Dex
+//  RiseArmorSetFinder.swift
+//  MHDexKit
 //
-//  Created by Leon Li on 2026/12/24.
+//  Created by Leon Li on 2026/12/22.
 //
 
 import DexAppKit
 import Foundation
-import MHDexKit
 
 /// Hunter gender filter for the Armor Set Finder (`MorF`).
-enum FinderHunterGender: Int, CaseIterable, Codable, Sendable {
+enum RiseFinderHunterGender: Int, CaseIterable, Codable, Sendable {
     case male = 1
     case female = 2
 
     var title: String {
         switch self {
-        case .male: String(localized: "Male")
-        case .female: String(localized: "Female")
+        case .male: String(localized: "Male", bundle: .module)
+        case .female: String(localized: "Female", bundle: .module)
         }
     }
 }
 
-/// Maximum armor rank filter (derived from `DB_Amr.Rare`: 1 Low `Rare <= 3`, 2 High `Rare >= 4`).
-enum FinderMaxRank: Int, CaseIterable, Codable, Sendable {
+/// Maximum armor rank filter (`DB_Amr.Rank`: 1 Low, 2 High, 3 Master).
+enum RiseFinderMaxRank: Int, CaseIterable, Codable, Sendable {
     case low = 1
     case high = 2
+    case master = 3
 
     var title: String {
         switch self {
-        case .low: String(localized: "Low Rank")
-        case .high: String(localized: "High Rank")
+        case .low: String(localized: "Low Rank", bundle: .module)
+        case .high: String(localized: "High Rank", bundle: .module)
+        case .master: String(localized: "Master Rank", bundle: .module)
         }
     }
 }
 
 /// A desired skill level target (`SklTree_ID` and required level `1…MaxLv`).
-struct SkillTarget: Hashable, Codable, Sendable {
+struct RiseSkillTarget: Hashable, Codable, Sendable {
     let treeID: Int
     let requiredLevel: Int
 }
 
-/// Complete search parameters for the Rise Armor Set Finder.
-struct ArmorSetSearchQuery: Equatable, Sendable {
-    var gender: FinderHunterGender = .male
-    var maxRank: FinderMaxRank = .high
+/// Complete search parameters for the Rise / Sunbreak Armor Set Finder.
+struct RiseArmorSetSearchQuery: Equatable, Sendable {
+    var gender: RiseFinderHunterGender = .male
+    var maxRank: RiseFinderMaxRank = .master
     var weaponSlot1: Int = 0
     var weaponSlot2: Int = 0
     var weaponSlot3: Int = 0
-    var targets: [SkillTarget] = []
-    var talismans: [Talisman] = []
+    var targets: [RiseSkillTarget] = []
+    var talismans: [RiseTalisman] = []
     var excludedArmorIDs: Set<Int> = []
     var excludedDecorationIDs: Set<Int> = []
     var maxResults: Int = 100
@@ -61,7 +62,7 @@ struct ArmorSetSearchQuery: Equatable, Sendable {
 }
 
 /// Periodic progress update emitted by `ArmorSetFinder.search`.
-struct ArmorSetSearchProgress: Sendable {
+struct RiseArmorSetSearchProgress: Sendable {
     let completedBranches: Int
     let totalBranches: Int
     let resultsFound: Int
@@ -73,21 +74,21 @@ struct ArmorSetSearchProgress: Sendable {
 }
 
 /// A concrete armor set returned by `ArmorSetFinder`, ready to display or open in `ArmorSetDocument`.
-struct ArmorSetSearchResult: Hashable, Sendable {
-    let armorSet: ArmorSet
+struct RiseArmorSetSearchResult: Hashable, Sendable {
+    let armorSet: RiseArmorSet
     let defense: Int
     let maxDefense: Int
     let resistances: [Int]
     /// Count of remaining empty sockets across the entire set.
     let unusedSockets: Int
-    /// Sum of slot levels of remaining empty sockets (e.g. an empty Lv3 socket = 3).
+    /// Sum of slot levels of remaining empty sockets (e.g. an empty Lv4 socket = 4).
     let unusedSlotWeight: Int
 }
 
 // MARK: - Preloaded Dataset
 
-/// Immutable in-memory snapshot of valid MHR armor pieces and decorations loaded from `mhr.sqlite`.
-struct ArmorSetFinderDataset: Sendable {
+/// Immutable in-memory snapshot of valid MHRS armor pieces and decorations loaded from `mhrs.sqlite`.
+struct RiseArmorSetFinderDataset: Sendable {
     struct ArmorRecord: Sendable {
         let id: Int
         let part: ArmorPart
@@ -102,8 +103,8 @@ struct ArmorSetFinderDataset: Sendable {
         let resistances: [Int]
         let skills: [(treeID: Int, level: Int)]
 
-        var slotHistogram: SlotHistogram {
-            SlotHistogram(slot1, slot2, slot3)
+        var slotHistogram: RiseSlotHistogram {
+            RiseSlotHistogram(slot1, slot2, slot3)
         }
     }
 
@@ -119,15 +120,15 @@ struct ArmorSetFinderDataset: Sendable {
 }
 
 enum ArmorSetFinderDatasetQuery {
-    static func load(from database: Database) async throws(DatabaseError) -> ArmorSetFinderDataset {
+    static func load(from database: Database) async throws(DatabaseError) -> RiseArmorSetFinderDataset {
         let decoRows = try await database.rows("""
             SELECT Dco_ID, Slot, SklTree1_ID, SklTree1_Pt
             FROM DB_Dco
             WHERE Valid = 1
             ORDER BY Dco_ID
             """)
-        let decorations: [ArmorSetFinderDataset.DecorationRecord] = try decoRows.map { row throws(DatabaseError) in
-            ArmorSetFinderDataset.DecorationRecord(
+        let decorations: [RiseArmorSetFinderDataset.DecorationRecord] = try decoRows.map { row throws(DatabaseError) in
+            RiseArmorSetFinderDataset.DecorationRecord(
                 id: try row.int("Dco_ID"),
                 slot: try row.int("Slot"),
                 skillTreeID: try row.int("SklTree1_ID"),
@@ -146,14 +147,13 @@ enum ArmorSetFinderDatasetQuery {
         }
 
         let armorRows = try await database.rows("""
-            SELECT Amr_ID, Part, CASE WHEN Rare <= 3 THEN 1 ELSE 2 END AS Rank, Rare, MorF,
-                   Slot1, Slot2, Slot3, Def, MaxDef,
+            SELECT Amr_ID, Part, Rank, Rare, MorF, Slot1, Slot2, Slot3, Def, MaxDef,
                    Res_Fire, Res_Water, Res_Thunder, Res_Ice, Res_Dragon
             FROM DB_Amr
             WHERE Valid = 1
             ORDER BY Amr_ID
             """)
-        var byPart: [ArmorPart : [ArmorSetFinderDataset.ArmorRecord]] = [:]
+        var byPart: [ArmorPart : [RiseArmorSetFinderDataset.ArmorRecord]] = [:]
         for part in ArmorPart.allCases {
             byPart[part] = []
         }
@@ -169,7 +169,7 @@ enum ArmorSetFinderDatasetQuery {
                 row.int("Res_Ice"),
                 row.int("Res_Dragon"),
             ]
-            byPart[part, default: []].append(ArmorSetFinderDataset.ArmorRecord(
+            byPart[part, default: []].append(RiseArmorSetFinderDataset.ArmorRecord(
                 id: id,
                 part: part,
                 rankID: try row.int("Rank"),
@@ -185,95 +185,103 @@ enum ArmorSetFinderDatasetQuery {
             ))
         }
 
-        return ArmorSetFinderDataset(armorByPart: byPart, decorations: decorations)
+        return RiseArmorSetFinderDataset(armorByPart: byPart, decorations: decorations)
     }
 }
 
-// MARK: - Tiered Slot Histogram (Lv1…Lv3)
+// MARK: - Tiered Slot Histogram (Lv1…Lv4)
 
-/// Counts of available Lv1, Lv2, and Lv3 decoration sockets.
-struct SlotHistogram: Hashable, Sendable {
+/// Counts of available Lv1, Lv2, Lv3, and Lv4 decoration sockets.
+struct RiseSlotHistogram: Hashable, Sendable {
     var lv1: Int
     var lv2: Int
     var lv3: Int
+    var lv4: Int
 
     var totalSockets: Int {
-        lv1 + lv2 + lv3
+        lv1 + lv2 + lv3 + lv4
     }
 
     var totalWeight: Int {
-        lv1 + lv2 * 2 + lv3 * 3
+        lv1 + lv2 * 2 + lv3 * 3 + lv4 * 4
     }
 
-    /// Number of sockets capable of holding a decoration of size `minLevel` (`1…3`).
+    /// Number of sockets capable of holding a decoration of size `minLevel` (`1…4`).
     func countAtLeast(_ minLevel: Int) -> Int {
         switch minLevel {
-        case 1: lv1 + lv2 + lv3
-        case 2: lv2 + lv3
-        case 3: lv3
+        case 1: lv1 + lv2 + lv3 + lv4
+        case 2: lv2 + lv3 + lv4
+        case 3: lv3 + lv4
+        case 4: lv4
         default: 0
         }
     }
 
     /// True if every cumulative tail count `countAtLeast(k)` is `>= other.countAtLeast(k)`.
-    func dominates(_ other: SlotHistogram) -> Bool {
-        lv3 >= other.lv3
-            && (lv2 + lv3) >= (other.lv2 + other.lv3)
+    func dominates(_ other: RiseSlotHistogram) -> Bool {
+        lv4 >= other.lv4
+            && (lv3 + lv4) >= (other.lv3 + other.lv4)
+            && (lv2 + lv3 + lv4) >= (other.lv2 + other.lv3 + other.lv4)
             && totalSockets >= other.totalSockets
     }
 
-    mutating func add(_ other: SlotHistogram) {
+    mutating func add(_ other: RiseSlotHistogram) {
         lv1 += other.lv1
         lv2 += other.lv2
         lv3 += other.lv3
+        lv4 += other.lv4
     }
 
-    static func + (lhs: SlotHistogram, rhs: SlotHistogram) -> SlotHistogram {
-        SlotHistogram(lv1: lhs.lv1 + rhs.lv1, lv2: lhs.lv2 + rhs.lv2, lv3: lhs.lv3 + rhs.lv3)
+    static func + (lhs: RiseSlotHistogram, rhs: RiseSlotHistogram) -> RiseSlotHistogram {
+        RiseSlotHistogram(lv1: lhs.lv1 + rhs.lv1, lv2: lhs.lv2 + rhs.lv2, lv3: lhs.lv3 + rhs.lv3, lv4: lhs.lv4 + rhs.lv4)
     }
 
     /// Componentwise maximum of two histograms (used for optimistic upper bounds).
-    static func maxComponentwise(_ lhs: SlotHistogram, _ rhs: SlotHistogram) -> SlotHistogram {
-        SlotHistogram(
+    static func maxComponentwise(_ lhs: RiseSlotHistogram, _ rhs: RiseSlotHistogram) -> RiseSlotHistogram {
+        RiseSlotHistogram(
             lv1: max(lhs.lv1, rhs.lv1),
             lv2: max(lhs.lv2, rhs.lv2),
-            lv3: max(lhs.lv3, rhs.lv3)
+            lv3: max(lhs.lv3, rhs.lv3),
+            lv4: max(lhs.lv4, rhs.lv4)
         )
     }
 
-    init(lv1: Int = 0, lv2: Int = 0, lv3: Int = 0) {
+    init(lv1: Int = 0, lv2: Int = 0, lv3: Int = 0, lv4: Int = 0) {
         self.lv1 = lv1
         self.lv2 = lv2
         self.lv3 = lv3
+        self.lv4 = lv4
     }
 
     init(_ s1: Int, _ s2: Int, _ s3: Int) {
-        var c1 = 0, c2 = 0, c3 = 0
+        var c1 = 0, c2 = 0, c3 = 0, c4 = 0
         for s in [s1, s2, s3] {
             switch s {
             case 1: c1 += 1
             case 2: c2 += 1
             case 3: c3 += 1
+            case 4: c4 += 1
             default: break
             }
         }
         self.lv1 = c1
         self.lv2 = c2
         self.lv3 = c3
+        self.lv4 = c4
     }
 }
 
 // MARK: - Search Engine
 
-/// Pure-Swift branch-and-bound armor set finder for Rise tiered slots (Lv1–3)
+/// Pure-Swift branch-and-bound armor set finder for Rise / Sunbreak tiered slots (Lv1–4)
 /// and level-based skills. Supports talisman pools, armor/decoration blacklists, and
 /// cooperative `Task.isCancelled` cancellation.
-enum ArmorSetFinder {
+enum RiseArmorSetFinder {
     static func search(
-        query: ArmorSetSearchQuery,
-        dataset: ArmorSetFinderDataset,
-        onProgress: (@Sendable (ArmorSetSearchProgress) -> Void)? = nil
-    ) async -> [ArmorSetSearchResult] {
+        query: RiseArmorSetSearchQuery,
+        dataset: RiseArmorSetFinderDataset,
+        onProgress: (@Sendable (RiseArmorSetSearchProgress) -> Void)? = nil
+    ) async -> [RiseArmorSetSearchResult] {
         var mergedTargets: [Int : Int] = [:]
         for target in query.targets where target.treeID > 0 && target.requiredLevel > 0 {
             mergedTargets[target.treeID] = max(mergedTargets[target.treeID] ?? 0, target.requiredLevel)
@@ -303,28 +311,28 @@ nonisolated private final class SearchContext {
 
     struct EquivalenceGroup {
         let levels: [Int]
-        let slots: SlotHistogram
+        let slots: RiseSlotHistogram
         /// Concrete armor pieces sorted by `maxDefense` descending.
-        let pieces: [ArmorSetFinderDataset.ArmorRecord]
+        let pieces: [RiseArmorSetFinderDataset.ArmorRecord]
         let bestMaxDefense: Int
     }
 
     struct GroupKey: Hashable {
         let levels: [Int]
-        let slots: SlotHistogram
+        let slots: RiseSlotHistogram
     }
 
     struct CharmCandidate {
-        let talisman: Talisman?
+        let talisman: RiseTalisman?
         let levels: [Int]
-        let slots: SlotHistogram
+        let slots: RiseSlotHistogram
     }
 
-    let query: ArmorSetSearchQuery
+    let query: RiseArmorSetSearchQuery
     let targetTreeIDs: [Int]
     let requiredLevels: [Int]
     let targetCount: Int
-    let onProgress: (@Sendable (ArmorSetSearchProgress) -> Void)?
+    let onProgress: (@Sendable (RiseArmorSetSearchProgress) -> Void)?
 
     let groupsByStep: [[EquivalenceGroup]]
     let charmCandidates: [CharmCandidate]
@@ -333,14 +341,14 @@ nonisolated private final class SearchContext {
     // Suffix upper bounds indexed by step 0...5
     let suffixMaxDef: [Int]
     let suffixMaxLevels: [[Int]]
-    /// Optimistic upper bound on remaining sockets at each tier `1…3` for `step..<5`.
-    let suffixMaxSlots: [SlotHistogram]
+    /// Optimistic upper bound on remaining sockets at each tier `1…4` for `step..<5`.
+    let suffixMaxSlots: [RiseSlotHistogram]
 
-    var results: [ArmorSetSearchResult] = []
-    var seenSetKeys: Set<ArmorSet> = []
+    var results: [RiseArmorSetSearchResult] = []
+    var seenSetKeys: Set<RiseArmorSet> = []
     var worstTopKMaxDefense: Int = Int.min
     var chosenGroups: [EquivalenceGroup?] = Array(repeating: nil, count: 5)
-    var currentCharm = CharmCandidate(talisman: nil, levels: [], slots: SlotHistogram())
+    var currentCharm = CharmCandidate(talisman: nil, levels: [], slots: RiseSlotHistogram())
 
     var totalBranches = 0
     var completedBranches = 0
@@ -348,12 +356,12 @@ nonisolated private final class SearchContext {
     var cancelled = false
 
     init(
-        query: ArmorSetSearchQuery,
-        dataset: ArmorSetFinderDataset,
+        query: RiseArmorSetSearchQuery,
+        dataset: RiseArmorSetFinderDataset,
         targetTreeIDs: [Int],
         requiredLevels: [Int],
         targetIndexByTreeID: [Int : Int],
-        onProgress: (@Sendable (ArmorSetSearchProgress) -> Void)?
+        onProgress: (@Sendable (RiseArmorSetSearchProgress) -> Void)?
     ) {
         self.query = query
         self.targetTreeIDs = targetTreeIDs
@@ -379,7 +387,7 @@ nonisolated private final class SearchContext {
                 return true
             }
 
-            var buckets: [GroupKey : [ArmorSetFinderDataset.ArmorRecord]] = [:]
+            var buckets: [GroupKey : [RiseArmorSetFinderDataset.ArmorRecord]] = [:]
             for piece in rawPieces {
                 var levels = Array(repeating: 0, count: targetTreeIDs.count)
                 for (treeID, lv) in piece.skills {
@@ -434,7 +442,7 @@ nonisolated private final class SearchContext {
         // 2. Prepare deduplicated talisman candidates (+ no-talisman fallback)
         struct CharmKey: Hashable {
             let levels: [Int]
-            let slots: SlotHistogram
+            let slots: RiseSlotHistogram
         }
         var charms: [CharmCandidate] = []
         var seenCharms: Set<CharmKey> = []
@@ -448,7 +456,7 @@ nonisolated private final class SearchContext {
                 levels[idx] += talisman.skillTree2Level
             }
             let s = talisman.slotLevels
-            let hist = SlotHistogram(s.slot1, s.slot2, s.slot3)
+            let hist = RiseSlotHistogram(s.slot1, s.slot2, s.slot3)
             let key = CharmKey(levels: levels, slots: hist)
             if seenCharms.insert(key).inserted {
                 charms.append(CharmCandidate(talisman: talisman, levels: levels, slots: hist))
@@ -456,9 +464,9 @@ nonisolated private final class SearchContext {
         }
 
         let emptyLevels = Array(repeating: 0, count: targetTreeIDs.count)
-        let emptyKey = CharmKey(levels: emptyLevels, slots: SlotHistogram())
+        let emptyKey = CharmKey(levels: emptyLevels, slots: RiseSlotHistogram())
         if seenCharms.insert(emptyKey).inserted {
-            charms.append(CharmCandidate(talisman: nil, levels: emptyLevels, slots: SlotHistogram()))
+            charms.append(CharmCandidate(talisman: nil, levels: emptyLevels, slots: RiseSlotHistogram()))
         }
 
         charms.sort { lhs, rhs in
@@ -471,7 +479,7 @@ nonisolated private final class SearchContext {
         // 3. Precompute suffix upper bounds for steps 0...5
         var sMaxDef = Array(repeating: 0, count: 6)
         var sMaxLevels = Array(repeating: Array(repeating: 0, count: targetTreeIDs.count), count: 6)
-        var sMaxSlots = Array(repeating: SlotHistogram(), count: 6)
+        var sMaxSlots = Array(repeating: RiseSlotHistogram(), count: 6)
 
         for step in (0..<5).reversed() {
             let groups = builtGroups[step]
@@ -485,13 +493,15 @@ nonisolated private final class SearchContext {
 
             // Optimistic per-part slot counts: take componentwise max of cumulative slot counts
             // so `countAtLeast(k)` is guaranteed >= every group in this part.
-            let maxL3 = groups.map { $0.slots.lv3 }.max() ?? 0
-            let maxL2Plus = groups.map { $0.slots.lv2 + $0.slots.lv3 }.max() ?? 0
+            let maxL4 = groups.map { $0.slots.lv4 }.max() ?? 0
+            let maxL3Plus = groups.map { $0.slots.lv3 + $0.slots.lv4 }.max() ?? 0
+            let maxL2Plus = groups.map { $0.slots.lv2 + $0.slots.lv3 + $0.slots.lv4 }.max() ?? 0
             let maxTotal = groups.map { $0.slots.totalSockets }.max() ?? 0
-            let partBound = SlotHistogram(
+            let partBound = RiseSlotHistogram(
                 lv1: max(0, maxTotal - maxL2Plus),
-                lv2: max(0, maxL2Plus - maxL3),
-                lv3: maxL3
+                lv2: max(0, maxL2Plus - maxL3Plus),
+                lv3: max(0, maxL3Plus - maxL4),
+                lv4: maxL4
             )
             sMaxSlots[step] = sMaxSlots[step + 1] + partBound
         }
@@ -501,13 +511,13 @@ nonisolated private final class SearchContext {
         self.suffixMaxSlots = sMaxSlots
     }
 
-    func run() -> [ArmorSetSearchResult] {
+    func run() -> [RiseArmorSetSearchResult] {
         let firstCount = max(1, groupsByStep[0].count)
         totalBranches = charmCandidates.count * firstCount
         completedBranches = 0
 
         let weaponSlots = query.weaponSlotLevels
-        let weaponHist = SlotHistogram(weaponSlots.slot1, weaponSlots.slot2, weaponSlots.slot3)
+        let weaponHist = RiseSlotHistogram(weaponSlots.slot1, weaponSlots.slot2, weaponSlots.slot3)
 
         for charm in charmCandidates {
             if checkCancelled() { break }
@@ -557,7 +567,7 @@ nonisolated private final class SearchContext {
     private func dfs(
         step: Int,
         curLevels: [Int],
-        curSlots: SlotHistogram,
+        curSlots: RiseSlotHistogram,
         curMaxDef: Int
     ) {
         nodesVisited += 1
@@ -617,7 +627,7 @@ nonisolated private final class SearchContext {
         }
     }
 
-    private func evaluateLeaf(curLevels: [Int], curSlots: SlotHistogram) {
+    private func evaluateLeaf(curLevels: [Int], curSlots: RiseSlotHistogram) {
         var deficits = Array(repeating: 0, count: targetCount)
         var needsDecos = false
         for i in 0..<targetCount {
@@ -628,8 +638,8 @@ nonisolated private final class SearchContext {
             }
         }
 
-        let placedDecos: [ArmorSetFinderDataset.DecorationRecord]
-        let remainingSlots: SlotHistogram
+        let placedDecos: [RiseArmorSetFinderDataset.DecorationRecord]
+        let remainingSlots: RiseSlotHistogram
         if needsDecos {
             guard let solved = decoSolver.solve(deficits: deficits, available: curSlots) else {
                 return
@@ -645,10 +655,10 @@ nonisolated private final class SearchContext {
     }
 
     private func expandConcreteSets(
-        placedDecorations: [ArmorSetFinderDataset.DecorationRecord],
-        remainingSlots: SlotHistogram
+        placedDecorations: [RiseArmorSetFinderDataset.DecorationRecord],
+        remainingSlots: RiseSlotHistogram
     ) {
-        let pieceLists: [[ArmorSetFinderDataset.ArmorRecord?]] = (0..<5).map { step in
+        let pieceLists: [[RiseArmorSetFinderDataset.ArmorRecord?]] = (0..<5).map { step in
             if let group = chosenGroups[step] {
                 return group.pieces.map { Optional($0) }
             }
@@ -657,7 +667,7 @@ nonisolated private final class SearchContext {
 
         let unusedSockets = remainingSlots.totalSockets
         let unusedSlotWeight = remainingSlots.totalWeight
-        var chosenPieces: [ArmorSetFinderDataset.ArmorRecord?] = Array(repeating: nil, count: 5)
+        var chosenPieces: [RiseArmorSetFinderDataset.ArmorRecord?] = Array(repeating: nil, count: 5)
 
         func recurse(_ step: Int, _ curMaxDef: Int) {
             if cancelled { return }
@@ -667,7 +677,7 @@ nonisolated private final class SearchContext {
                 }
 
                 let weaponSlots = query.weaponSlotLevels
-                var armorSet = ArmorSet()
+                var armorSet = RiseArmorSet()
                 armorSet.weaponSlot1 = weaponSlots.slot1
                 armorSet.weaponSlot2 = weaponSlots.slot2
                 armorSet.weaponSlot3 = weaponSlots.slot3
@@ -693,7 +703,7 @@ nonisolated private final class SearchContext {
                     }
                 }
 
-                insertResult(ArmorSetSearchResult(
+                insertResult(RiseArmorSetSearchResult(
                     armorSet: armorSet,
                     defense: def,
                     maxDefense: maxDef,
@@ -727,14 +737,14 @@ nonisolated private final class SearchContext {
     /// Maps solved decorations (sorted largest-slot first) onto the smallest fitting concrete sockets
     /// across weapon, armor pieces, and talisman.
     private func assignDecorations(
-        _ decorations: [ArmorSetFinderDataset.DecorationRecord],
-        to armorSet: inout ArmorSet,
-        pieces: [ArmorSetFinderDataset.ArmorRecord?]
+        _ decorations: [RiseArmorSetFinderDataset.DecorationRecord],
+        to armorSet: inout RiseArmorSet,
+        pieces: [RiseArmorSetFinderDataset.ArmorRecord?]
     ) {
         guard !decorations.isEmpty else { return }
 
         struct SocketRef {
-            let slot: EquipmentSlot
+            let slot: RiseEquipmentSlot
             let socketIndex: Int
             let capacity: Int
         }
@@ -744,7 +754,7 @@ nonisolated private final class SearchContext {
         for i in 0..<3 where wSlots[i] > 0 {
             availableSockets.append(SocketRef(slot: .weapon, socketIndex: i, capacity: wSlots[i]))
         }
-        let partSlots: [(Int, EquipmentSlot)] = [(0, .head), (1, .chest), (2, .arms), (3, .waist), (4, .legs)]
+        let partSlots: [(Int, RiseEquipmentSlot)] = [(0, .head), (1, .chest), (2, .arms), (3, .waist), (4, .legs)]
         for (idx, equipSlot) in partSlots {
             if let piece = pieces[idx] {
                 let caps = [piece.slot1, piece.slot2, piece.slot3]
@@ -783,7 +793,7 @@ nonisolated private final class SearchContext {
         }
     }
 
-    private func insertResult(_ candidate: ArmorSetSearchResult) {
+    private func insertResult(_ candidate: RiseArmorSetSearchResult) {
         let insertIndex = results.firstIndex { existing in
             if candidate.maxDefense != existing.maxDefense {
                 return candidate.maxDefense > existing.maxDefense
@@ -817,7 +827,7 @@ nonisolated private final class SearchContext {
     }
 
     private func reportProgress() {
-        onProgress?(ArmorSetSearchProgress(
+        onProgress?(RiseArmorSetSearchProgress(
             completedBranches: completedBranches,
             totalBranches: totalBranches,
             resultsFound: results.count
@@ -825,18 +835,18 @@ nonisolated private final class SearchContext {
     }
 }
 
-// MARK: - Tiered Decoration Solver (Lv1–3)
+// MARK: - Tiered Decoration Solver (Lv1–4)
 
 nonisolated private struct TieredDecorationSolver {
     struct Solution {
-        let decorations: [ArmorSetFinderDataset.DecorationRecord]
-        let remaining: SlotHistogram
+        let decorations: [RiseArmorSetFinderDataset.DecorationRecord]
+        let remaining: RiseSlotHistogram
     }
 
     let targetCount: Int
     /// Dominance-pruned decorations for each target skill `i`, sorted by `skillLevel` desc then `slot` asc.
-    let decosForSkill: [[ArmorSetFinderDataset.DecorationRecord]]
-    /// Maximum single-decoration level for target skill `i` achievable in a socket of size `1…3`.
+    let decosForSkill: [[RiseArmorSetFinderDataset.DecorationRecord]]
+    /// Maximum single-decoration level for target skill `i` achievable in a socket of size `1…4`.
     let maxGainByTier: [[Int]]
     /// Smallest decoration slot size available for target skill `i` (or `Int.max` if none).
     let minSlotForSkill: [Int]
@@ -844,17 +854,17 @@ nonisolated private struct TieredDecorationSolver {
     let maxGainAnySkill: [Int]
 
     init(
-        allDecorations: [ArmorSetFinderDataset.DecorationRecord],
+        allDecorations: [RiseArmorSetFinderDataset.DecorationRecord],
         excludedDecorationIDs: Set<Int>,
         targetIndexByTreeID: [Int : Int],
         targetCount: Int
     ) {
         self.targetCount = targetCount
 
-        var grouped = Array(repeating: [ArmorSetFinderDataset.DecorationRecord](), count: targetCount)
+        var grouped = Array(repeating: [RiseArmorSetFinderDataset.DecorationRecord](), count: targetCount)
         for deco in allDecorations {
             guard !excludedDecorationIDs.contains(deco.id),
-                  (1...3).contains(deco.slot),
+                  (1...4).contains(deco.slot),
                   deco.skillLevel > 0,
                   let idx = targetIndexByTreeID[deco.skillTreeID] else {
                 continue
@@ -862,10 +872,10 @@ nonisolated private struct TieredDecorationSolver {
             grouped[idx].append(deco)
         }
 
-        var pruned = Array(repeating: [ArmorSetFinderDataset.DecorationRecord](), count: targetCount)
-        var gains = Array(repeating: Array(repeating: 0, count: 4), count: targetCount)
+        var pruned = Array(repeating: [RiseArmorSetFinderDataset.DecorationRecord](), count: targetCount)
+        var gains = Array(repeating: Array(repeating: 0, count: 5), count: targetCount)
         var minSlots = Array(repeating: Int.max, count: targetCount)
-        var anyGain = Array(repeating: 0, count: 4)
+        var anyGain = Array(repeating: 0, count: 5)
 
         for i in 0..<targetCount {
             let list = grouped[i]
@@ -885,7 +895,7 @@ nonisolated private struct TieredDecorationSolver {
 
             for deco in kept {
                 minSlots[i] = min(minSlots[i], deco.slot)
-                for tier in deco.slot...3 {
+                for tier in deco.slot...4 {
                     gains[i][tier] = max(gains[i][tier], deco.skillLevel)
                     anyGain[tier] = max(anyGain[tier], deco.skillLevel)
                 }
@@ -899,11 +909,12 @@ nonisolated private struct TieredDecorationSolver {
     }
 
     /// Fast necessary condition: can `available` sockets possibly cover `deficits`?
-    func canCoverOptimistically(deficits: [Int], available: SlotHistogram) -> Bool {
+    func canCoverOptimistically(deficits: [Int], available: RiseSlotHistogram) -> Bool {
         var totalDeficit = 0
         var minSocketsNeeded = 0
         var minAtLeast2 = 0
         var minAtLeast3 = 0
+        var minAtLeast4 = 0
 
         for i in 0..<targetCount where deficits[i] > 0 {
             let need = deficits[i]
@@ -911,35 +922,38 @@ nonisolated private struct TieredDecorationSolver {
             if minSlot == Int.max { return false }
 
             let g = maxGainByTier[i]
-            let maxPossible = available.lv1 * g[1] + available.lv2 * g[2] + available.lv3 * g[3]
+            let maxPossible = available.lv1 * g[1] + available.lv2 * g[2] + available.lv3 * g[3] + available.lv4 * g[4]
             if need > maxPossible { return false }
 
-            let maxSingle = g[3]
+            let maxSingle = g[4]
             guard maxSingle > 0 else { return false }
             let minCount = (need + maxSingle - 1) / maxSingle
             minSocketsNeeded += minCount
             if minSlot >= 2 { minAtLeast2 += minCount }
             if minSlot >= 3 { minAtLeast3 += minCount }
+            if minSlot >= 4 { minAtLeast4 += minCount }
             totalDeficit += need
         }
 
         if minSocketsNeeded > available.totalSockets { return false }
         if minAtLeast2 > available.countAtLeast(2) { return false }
         if minAtLeast3 > available.countAtLeast(3) { return false }
+        if minAtLeast4 > available.countAtLeast(4) { return false }
 
         let maxAggregate = available.lv1 * maxGainAnySkill[1]
             + available.lv2 * maxGainAnySkill[2]
             + available.lv3 * maxGainAnySkill[3]
+            + available.lv4 * maxGainAnySkill[4]
         return totalDeficit <= maxAggregate
     }
 
     /// Exact tiered-slot decoration solver minimizing wasted socket weight.
-    func solve(deficits: [Int], available: SlotHistogram) -> Solution? {
+    func solve(deficits: [Int], available: RiseSlotHistogram) -> Solution? {
         guard canCoverOptimistically(deficits: deficits, available: available) else { return nil }
 
         var remDeficits = deficits
         var remSlots = available
-        var placed: [ArmorSetFinderDataset.DecorationRecord] = []
+        var placed: [RiseArmorSetFinderDataset.DecorationRecord] = []
 
         func backtrack() -> Bool {
             // Pick the unsatisfied skill with highest minimum slot requirement (hardest first),
@@ -965,6 +979,8 @@ nonisolated private struct TieredDecorationSolver {
             }
 
             let need = remDeficits[chosenSkill]
+            // Prefer decorations that cover `need` cleanly without unnecessary overshooting,
+            // trying largest-gain first when `need` is large and smallest-slot first when `need` is small.
             let candidates = decosForSkill[chosenSkill].sorted { lhs, rhs in
                 let lEff = min(lhs.skillLevel, need)
                 let rEff = min(rhs.skillLevel, need)
@@ -995,27 +1011,30 @@ nonisolated private struct TieredDecorationSolver {
         return Solution(decorations: placed, remaining: remSlots)
     }
 
-    private func smallestAvailableTier(atLeast minSlot: Int, in slots: SlotHistogram) -> Int? {
+    private func smallestAvailableTier(atLeast minSlot: Int, in slots: RiseSlotHistogram) -> Int? {
         if minSlot <= 1 && slots.lv1 > 0 { return 1 }
         if minSlot <= 2 && slots.lv2 > 0 { return 2 }
         if minSlot <= 3 && slots.lv3 > 0 { return 3 }
+        if minSlot <= 4 && slots.lv4 > 0 { return 4 }
         return nil
     }
 
-    private func decrementTier(_ tier: Int, in slots: inout SlotHistogram) {
+    private func decrementTier(_ tier: Int, in slots: inout RiseSlotHistogram) {
         switch tier {
         case 1: slots.lv1 -= 1
         case 2: slots.lv2 -= 1
         case 3: slots.lv3 -= 1
+        case 4: slots.lv4 -= 1
         default: break
         }
     }
 
-    private func incrementTier(_ tier: Int, in slots: inout SlotHistogram) {
+    private func incrementTier(_ tier: Int, in slots: inout RiseSlotHistogram) {
         switch tier {
         case 1: slots.lv1 += 1
         case 2: slots.lv2 += 1
         case 3: slots.lv3 += 1
+        case 4: slots.lv4 += 1
         default: break
         }
     }

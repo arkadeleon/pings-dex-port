@@ -1,31 +1,30 @@
 //
-//  ArmorSetViewController.swift
-//  MHRS Dex
+//  RiseArmorSetViewController.swift
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/22.
 //
 
 import AppKit
 import DexAppKit
-import MHDexKit
 import Observation
 
 /// Split view controller for an `.mhrsset` document window: equipment slots + live
 /// skills/stats/materials on the left, and a collapsible picker panel on the right.
-final class ArmorSetSplitViewController: NSSplitViewController {
-    let document: ArmorSetDocument
-    let mainViewController: ArmorSetMainViewController
-    let pickerViewController: ArmorSetPickerViewController
+final class RiseArmorSetSplitViewController: NSSplitViewController {
+    let document: RiseArmorSetDocument
+    let mainViewController: RiseArmorSetMainViewController
+    let pickerViewController: RiseArmorSetPickerViewController
     private var pickerItem: NSSplitViewItem!
 
     var isPickerCollapsed: Bool {
         pickerItem.isCollapsed
     }
 
-    init(document: ArmorSetDocument, appContext: DexAppContext = .current) {
+    init(document: RiseArmorSetDocument, appContext: DexAppContext = .current) {
         self.document = document
-        self.mainViewController = ArmorSetMainViewController(document: document, appContext: appContext)
-        self.pickerViewController = ArmorSetPickerViewController(appContext: appContext)
+        self.mainViewController = RiseArmorSetMainViewController(document: document, appContext: appContext)
+        self.pickerViewController = RiseArmorSetPickerViewController(appContext: appContext)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -71,7 +70,7 @@ final class ArmorSetSplitViewController: NSSplitViewController {
             self?.applyTalisman(talisman)
         }
         pickerViewController.onManageTalismans = {
-            DexAppDelegate.shared?.showTalismansWindow(nil)
+            RiseTalismanWindowController.shared.showWindow(nil)
         }
     }
 
@@ -81,11 +80,11 @@ final class ArmorSetSplitViewController: NSSplitViewController {
 
     // MARK: - Document Mutations
 
-    private func applyArmor(_ armor: Armor?, for part: ArmorPart) {
+    private func applyArmor(_ armor: RiseSetArmor?, for part: ArmorPart) {
         let actionName = armor != nil
-            ? String(localized: "Equip \(armor!.name)")
-            : String(localized: "Clear \(part.title)")
-        let slot = EquipmentSlot(rawValue: part.rawValue)!
+            ? String(localized: "Equip \(armor!.name)", bundle: .module)
+            : String(localized: "Clear \(part.title)", bundle: .module)
+        let slot = RiseEquipmentSlot(rawValue: part.rawValue)!
         document.updateSet(actionName: actionName) { set in
             set.setArmorID(armor?.id, for: part)
             let newSlots = armor?.slotLevels ?? SlotLevels(0, 0, 0)
@@ -93,28 +92,28 @@ final class ArmorSetSplitViewController: NSSplitViewController {
         }
     }
 
-    private func applyDecoration(_ decoration: Decoration?, at socketIndex: Int, in slot: EquipmentSlot) {
+    private func applyDecoration(_ decoration: RiseSetDecoration?, at socketIndex: Int, in slot: RiseEquipmentSlot) {
         let actionName = decoration != nil
-            ? String(localized: "Socket \(decoration!.name)")
-            : String(localized: "Remove Decoration")
+            ? String(localized: "Socket \(decoration!.name)", bundle: .module)
+            : String(localized: "Remove Decoration", bundle: .module)
         document.updateSet(actionName: actionName) { set in
             set.setDecoration(decoration?.id, at: socketIndex, in: slot)
         }
     }
 
-    private func applyRampageDecoration(_ decoration: RampageDecoration?) {
+    private func applyRampageDecoration(_ decoration: RiseSetRampageDecoration?) {
         let actionName = decoration != nil
-            ? String(localized: "Socket \(decoration!.name)")
-            : String(localized: "Remove Rampage Decoration")
+            ? String(localized: "Socket \(decoration!.name)", bundle: .module)
+            : String(localized: "Remove Rampage Decoration", bundle: .module)
         document.updateSet(actionName: actionName) { set in
             set.weaponRampageDecorationID = decoration?.id
         }
     }
 
-    private func applyTalisman(_ talisman: Talisman?) {
+    private func applyTalisman(_ talisman: RiseTalisman?) {
         let actionName = talisman != nil
-            ? String(localized: "Set Talisman")
-            : String(localized: "Remove Talisman")
+            ? String(localized: "Set Talisman", bundle: .module)
+            : String(localized: "Remove Talisman", bundle: .module)
         document.updateSet(actionName: actionName) { set in
             set.talisman = talisman
             let newSlots = talisman?.slotLevels ?? SlotLevels(0, 0, 0)
@@ -135,19 +134,19 @@ final class ArmorSetSplitViewController: NSSplitViewController {
 
 // MARK: - Left Main Pane
 
-final class ArmorSetMainViewController: NSViewController {
-    private let document: ArmorSetDocument
+final class RiseArmorSetMainViewController: NSViewController {
+    private let document: RiseArmorSetDocument
     private let appContext: DexAppContext
 
-    var onRequestPicker: ((ArmorSetPickerTarget) -> Void)?
-    private(set) var summary: ArmorSetSummary = .empty
+    var onRequestPicker: ((RiseArmorSetPickerTarget) -> Void)?
+    private(set) var summary: RiseArmorSetSummary = .empty
 
-    private var slotRows: [EquipmentSlot : EquipmentSlotRowView] = [:]
+    private var slotRows: [RiseEquipmentSlot : EquipmentSlotRowView] = [:]
     private let detailTabs = NSSegmentedControl(
         labels: [
             String(localized: "Skill", table: "Dex"),
-            String(localized: "Stats"),
-            String(localized: "Materials"),
+            String(localized: "Stats", bundle: .module),
+            String(localized: "Materials", bundle: .module),
         ],
         trackingMode: .selectOne,
         target: nil,
@@ -163,7 +162,7 @@ final class ArmorSetMainViewController: NSViewController {
     private var observeTask: Task<Void, Never>?
     private var loadTask: Task<Void, Never>?
 
-    init(document: ArmorSetDocument, appContext: DexAppContext = .current) {
+    init(document: RiseArmorSetDocument, appContext: DexAppContext = .current) {
         self.document = document
         self.appContext = appContext
         super.init(nibName: nil, bundle: nil)
@@ -212,7 +211,7 @@ final class ArmorSetMainViewController: NSViewController {
         slotsStack.spacing = 6
         slotsStack.translatesAutoresizingMaskIntoConstraints = false
 
-        for slot in EquipmentSlot.allCases {
+        for slot in RiseEquipmentSlot.allCases {
             let row = EquipmentSlotRowView(slot: slot)
             row.onSelectSlot = { [weak self] in
                 self?.handleSlotClicked(slot)
@@ -284,13 +283,13 @@ final class ArmorSetMainViewController: NSViewController {
 
     private func configureTables() {
         let slotTitles = [
-            String(localized: "Wpn"),
-            String(localized: "Head"),
-            String(localized: "Body"),
-            String(localized: "Arms"),
-            String(localized: "Waist"),
-            String(localized: "Legs"),
-            String(localized: "Charm"),
+            String(localized: "Wpn", bundle: .module),
+            String(localized: "Head", bundle: .module),
+            String(localized: "Body", bundle: .module),
+            String(localized: "Arms", bundle: .module),
+            String(localized: "Waist", bundle: .module),
+            String(localized: "Legs", bundle: .module),
+            String(localized: "Charm", bundle: .module),
         ]
 
         var skillCols: [TableColumnSpec<SkillBreakdownRow>] = [
@@ -311,23 +310,23 @@ final class ArmorSetMainViewController: NSViewController {
         }
         var totalCol = TableColumnSpec<SkillBreakdownRow>.formattedNumber(
             "Total",
-            title: String(localized: "Level"),
+            title: String(localized: "Level", bundle: .module),
             width: 68,
             value: { Double($0.breakdown.activeLevel) },
             text: { $0.breakdown.levelText }
         )
         totalCol.style = { row in
             if row.breakdown.isOvercapped {
-                return TableCellStyle(textColor: RGBColor(210, 115, 20), isBold: true)
+                return TableCellStyle(textColor: DexColor(210, 115, 20), isBold: true)
             }
             if row.breakdown.isMaxed {
-                return TableCellStyle(textColor: RGBColor(30, 145, 50), isBold: true)
+                return TableCellStyle(textColor: DexColor(30, 145, 50), isBold: true)
             }
             return TableCellStyle(isBold: true)
         }
         skillCols.append(totalCol)
 
-        skillCols.append(.text("Effect", title: String(localized: "Description"), width: 200) {
+        skillCols.append(.text("Effect", title: String(localized: "Description", bundle: .module), width: 200) {
             $0.breakdown.activeDescription
         })
 
@@ -335,17 +334,17 @@ final class ArmorSetMainViewController: NSViewController {
         skillsTable.linkAction = { [appContext] row, colID in
             guard colID == "Tree" else { return nil }
             return {
-                appContext.show(destination: Destination(module: .skill, entryID: row.id))
+                appContext.show(destination: DexDestination(moduleID: RiseSetToolsConfiguration.current.skillModuleID, entryID: row.id))
             }
         }
         skillsTable.tableView.onOpen = { [weak self] _ in
             guard let self, let row = self.skillsTable.selectedRow else { return }
-            self.appContext.show(destination: Destination(module: .skill, entryID: row.id))
+            self.appContext.show(destination: DexDestination(moduleID: RiseSetToolsConfiguration.current.skillModuleID, entryID: row.id))
         }
 
         // Stats table
         var statCols: [TableColumnSpec<ArmorSetStatRow>] = [
-            .text("Part", title: String(localized: "Part"), width: 54) { $0.partTitle },
+            .text("Part", title: String(localized: "Part", bundle: .module), width: 54) { $0.partTitle },
             TableColumnSpec(
                 id: "Armor",
                 title: String(localized: "Armor", table: "Dex"),
@@ -384,12 +383,12 @@ final class ArmorSetMainViewController: NSViewController {
         statsTable.linkAction = { [appContext] row, colID in
             guard colID == "Armor", let armorID = row.armorID else { return nil }
             return {
-                appContext.show(destination: Destination(module: .armor, entryID: armorID))
+                appContext.show(destination: DexDestination(moduleID: RiseSetToolsConfiguration.current.armorModuleID, entryID: armorID))
             }
         }
         statsTable.tableView.onOpen = { [weak self] _ in
             guard let self, let row = self.statsTable.selectedRow, let armorID = row.armorID else { return }
-            self.appContext.show(destination: Destination(module: .armor, entryID: armorID))
+            self.appContext.show(destination: DexDestination(moduleID: RiseSetToolsConfiguration.current.armorModuleID, entryID: armorID))
         }
 
         // Materials table
@@ -403,12 +402,12 @@ final class ArmorSetMainViewController: NSViewController {
         materialsTable.linkAction = { [appContext] row, colID in
             guard colID == "Item" else { return nil }
             return {
-                appContext.show(destination: Destination(module: .item, entryID: row.id))
+                appContext.show(destination: DexDestination(moduleID: RiseSetToolsConfiguration.current.itemModuleID, entryID: row.id))
             }
         }
         materialsTable.tableView.onOpen = { [weak self] _ in
             guard let self, let row = self.materialsTable.selectedRow else { return }
-            self.appContext.show(destination: Destination(module: .item, entryID: row.id))
+            self.appContext.show(destination: DexDestination(moduleID: RiseSetToolsConfiguration.current.itemModuleID, entryID: row.id))
         }
 
         for scroll in [skillsTable.scrollView, statsTable.scrollView, materialsTable.scrollView] {
@@ -433,7 +432,7 @@ final class ArmorSetMainViewController: NSViewController {
             guard let self else { return }
             guard case .success(let database) = self.appContext.database else { return }
             do {
-                let loaded = try await ArmorSetSummaryQuery.load(for: currentSet, in: database, language: language)
+                let loaded = try await RiseArmorSetSummaryQuery.load(for: currentSet, in: database, language: language, hasRankColumn: RiseSetToolsConfiguration.current.supportsMasterRank, supportsRampageDecorations: RiseSetToolsConfiguration.current.supportsRampageDecorations)
                 guard !Task.isCancelled else { return }
                 self.summary = loaded
                 self.applySummaryToUI(set: currentSet, summary: loaded)
@@ -443,8 +442,8 @@ final class ArmorSetMainViewController: NSViewController {
         }
     }
 
-    private func applySummaryToUI(set: ArmorSet, summary: ArmorSetSummary) {
-        for slot in EquipmentSlot.allCases {
+    private func applySummaryToUI(set: RiseArmorSet, summary: RiseArmorSetSummary) {
+        for slot in RiseEquipmentSlot.allCases {
             slotRows[slot]?.update(set: set, summary: summary)
         }
 
@@ -479,7 +478,7 @@ final class ArmorSetMainViewController: NSViewController {
         }
         statRows.append(ArmorSetStatRow(
             id: 99,
-            partTitle: String(localized: "Total"),
+            partTitle: String(localized: "Total", bundle: .module),
             armorID: nil,
             iconName: nil,
             armorName: "",
@@ -493,8 +492,8 @@ final class ArmorSetMainViewController: NSViewController {
         materialsTable.setRows(summary.materials.map { ArmorSetMaterialRow(material: $0) })
 
         var parts = [
-            String(localized: "Skills: \(summary.skillBreakdowns.count)"),
-            String(localized: "Def: \(summary.defenseTotal)–\(summary.maxDefenseTotal)"),
+            String(localized: "Skills: \(summary.skillBreakdowns.count)", bundle: .module),
+            String(localized: "Def: \(summary.defenseTotal)–\(summary.maxDefenseTotal)", bundle: .module),
         ]
         if let rampage = summary.rampageDecoration {
             parts.append(rampage.rampageSkillName)
@@ -515,7 +514,7 @@ final class ArmorSetMainViewController: NSViewController {
         materialsTable.scrollView.isHidden = idx != 2
     }
 
-    private func handleSlotClicked(_ slot: EquipmentSlot) {
+    private func handleSlotClicked(_ slot: RiseEquipmentSlot) {
         if let part = slot.armorPart {
             onRequestPicker?(.armor(part))
         } else if slot == .talisman {
@@ -523,14 +522,14 @@ final class ArmorSetMainViewController: NSViewController {
         }
     }
 
-    private func handleClearSlot(_ slot: EquipmentSlot) {
+    private func handleClearSlot(_ slot: RiseEquipmentSlot) {
         if let part = slot.armorPart {
-            document.updateSet(actionName: String(localized: "Clear \(part.title)")) { set in
+            document.updateSet(actionName: String(localized: "Clear \(part.title)", bundle: .module)) { set in
                 set.setArmorID(nil, for: part)
                 set.setDecorations([nil, nil, nil], for: slot)
             }
         } else if slot == .talisman {
-            document.updateSet(actionName: String(localized: "Remove Talisman")) { set in
+            document.updateSet(actionName: String(localized: "Remove Talisman", bundle: .module)) { set in
                 set.talisman = nil
                 set.setDecorations([nil, nil, nil], for: .talisman)
             }
@@ -538,7 +537,7 @@ final class ArmorSetMainViewController: NSViewController {
     }
 
     private func handleWeaponSlotChanged(index: Int, level: Int) {
-        document.updateSet(actionName: String(localized: "Change Weapon Slots")) { set in
+        document.updateSet(actionName: String(localized: "Change Weapon Slots", bundle: .module)) { set in
             switch index {
             case 0: set.weaponSlot1 = level
             case 1: set.weaponSlot2 = level
@@ -555,7 +554,7 @@ final class ArmorSetMainViewController: NSViewController {
     }
 
     private func handleWeaponRampageSlotChanged(level: Int) {
-        document.updateSet(actionName: String(localized: "Change Rampage Slot")) { set in
+        document.updateSet(actionName: String(localized: "Change Rampage Slot", bundle: .module)) { set in
             set.weaponRampageSlot = level
             if let rampageID = set.weaponRampageDecorationID {
                 let required = summary.rampageDecorationsByID[rampageID]?.slot ?? 1
@@ -566,14 +565,14 @@ final class ArmorSetMainViewController: NSViewController {
         }
     }
 
-    private func handleRemoveDecoration(at socketIndex: Int, in slot: EquipmentSlot) {
-        document.updateSet(actionName: String(localized: "Remove Decoration")) { set in
+    private func handleRemoveDecoration(at socketIndex: Int, in slot: RiseEquipmentSlot) {
+        document.updateSet(actionName: String(localized: "Remove Decoration", bundle: .module)) { set in
             set.setDecoration(nil, at: socketIndex, in: slot)
         }
     }
 
     private func handleRemoveRampageDecoration() {
-        document.updateSet(actionName: String(localized: "Remove Rampage Decoration")) { set in
+        document.updateSet(actionName: String(localized: "Remove Rampage Decoration", bundle: .module)) { set in
             set.weaponRampageDecorationID = nil
         }
     }
@@ -582,7 +581,7 @@ final class ArmorSetMainViewController: NSViewController {
 // MARK: - Table Row Wrappers
 
 private struct SkillBreakdownRow {
-    let breakdown: SkillCalculator.Breakdown
+    let breakdown: RiseSkillCalculator.Breakdown
     var id: Int { breakdown.treeID }
 }
 
@@ -599,14 +598,14 @@ private struct ArmorSetStatRow {
 }
 
 private struct ArmorSetMaterialRow {
-    let material: ArmorSetSummary.MaterialRow
+    let material: RiseArmorSetSummary.MaterialRow
     var id: Int { material.itemID }
 }
 
 // MARK: - Equipment Slot Row View
 
 private final class EquipmentSlotRowView: NSView {
-    let slot: EquipmentSlot
+    let slot: RiseEquipmentSlot
 
     var onSelectSlot: (() -> Void)?
     var onClearSlot: (() -> Void)?
@@ -626,7 +625,7 @@ private final class EquipmentSlotRowView: NSView {
 
     private var currentSlotLevels = SlotLevels(0, 0, 0)
 
-    init(slot: EquipmentSlot) {
+    init(slot: RiseEquipmentSlot) {
         self.slot = slot
         super.init(frame: .zero)
         configureUI()
@@ -675,9 +674,9 @@ private final class EquipmentSlotRowView: NSView {
         }
         weaponRampagePopUp.target = self
         weaponRampagePopUp.action = #selector(weaponRampageChanged(_:))
-        weaponRampagePopUp.isHidden = slot != .weapon
+        weaponRampagePopUp.isHidden = slot != .weapon || !RiseSetToolsConfiguration.current.supportsRampageDecorations
 
-        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: String(localized: "Clear"))
+        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: String(localized: "Clear", bundle: .module))
         clearButton.isBordered = false
         clearButton.controlSize = .small
         clearButton.contentTintColor = .tertiaryLabelColor
@@ -692,7 +691,9 @@ private final class EquipmentSlotRowView: NSView {
         var leftViews: [NSView] = [iconView, selectButton]
         if slot == .weapon {
             leftViews.append(contentsOf: weaponSlotPopUps)
-            leftViews.append(weaponRampagePopUp)
+            if RiseSetToolsConfiguration.current.supportsRampageDecorations {
+                leftViews.append(weaponRampagePopUp)
+            }
         } else {
             leftViews.append(clearButton)
         }
@@ -719,7 +720,7 @@ private final class EquipmentSlotRowView: NSView {
         ])
     }
 
-    func update(set: ArmorSet, summary: ArmorSetSummary) {
+    func update(set: RiseArmorSet, summary: RiseArmorSetSummary) {
         currentSlotLevels = summary.slotLevels(for: slot, in: set)
 
         switch slot {
@@ -742,7 +743,7 @@ private final class EquipmentSlotRowView: NSView {
                 clearButton.isHidden = false
             } else {
                 iconView.image = NSImage(named: slot.iconName)
-                selectButton.title = "\(part.title): \(String(localized: "None"))"
+                selectButton.title = "\(part.title): \(String(localized: "None", bundle: .module))"
                 selectButton.contentTintColor = .secondaryLabelColor
                 clearButton.isHidden = true
             }
@@ -755,7 +756,7 @@ private final class EquipmentSlotRowView: NSView {
                 clearButton.isHidden = false
             } else {
                 iconView.image = NSImage(named: slot.iconName)
-                selectButton.title = "\(slot.title): \(String(localized: "None"))"
+                selectButton.title = "\(slot.title): \(String(localized: "None", bundle: .module))"
                 selectButton.contentTintColor = .secondaryLabelColor
                 clearButton.isHidden = true
             }
@@ -764,7 +765,7 @@ private final class EquipmentSlotRowView: NSView {
         rebuildSockets(set: set, summary: summary)
     }
 
-    private func talismanLabel(_ talisman: Talisman, summary: ArmorSetSummary) -> String {
+    private func talismanLabel(_ talisman: RiseTalisman, summary: RiseArmorSetSummary) -> String {
         var parts: [String] = []
         if talisman.skillTree1ID > 0 {
             let name = summary.skillTreeNamesByID[talisman.skillTree1ID] ?? "#\(talisman.skillTree1ID)"
@@ -780,7 +781,7 @@ private final class EquipmentSlotRowView: NSView {
         return parts.joined(separator: ", ")
     }
 
-    private func rebuildSockets(set: ArmorSet, summary: ArmorSetSummary) {
+    private func rebuildSockets(set: RiseArmorSet, summary: RiseArmorSetSummary) {
         socketsStack.arrangedSubviews.forEach {
             socketsStack.removeArrangedSubview($0)
             $0.removeFromSuperview()
@@ -807,12 +808,12 @@ private final class EquipmentSlotRowView: NSView {
                 addBtn.tag = index
                 addBtn.bezelStyle = .rounded
                 addBtn.controlSize = .small
-                addBtn.toolTip = String(localized: "Socket Decoration (Lv\(capacity) slot)")
+                addBtn.toolTip = String(localized: "Socket Decoration (Lv\(capacity) slot)", bundle: .module)
                 socketsStack.addArrangedSubview(addBtn)
             }
         }
 
-        if slot == .weapon && set.weaponRampageSlot > 0 {
+        if slot == .weapon && RiseSetToolsConfiguration.current.supportsRampageDecorations && set.weaponRampageSlot > 0 {
             if let rampageID = set.weaponRampageDecorationID, let rampage = summary.rampageDecorationsByID[rampageID] {
                 let pill = makeSocketPill(
                     title: rampage.name,
@@ -827,7 +828,7 @@ private final class EquipmentSlotRowView: NSView {
                 addBtn.bezelStyle = .rounded
                 addBtn.controlSize = .small
                 addBtn.contentTintColor = .systemPurple
-                addBtn.toolTip = String(localized: "Socket Rampage Decoration (Lv\(set.weaponRampageSlot) slot)")
+                addBtn.toolTip = String(localized: "Socket Rampage Decoration (Lv\(set.weaponRampageSlot) slot)", bundle: .module)
                 socketsStack.addArrangedSubview(addBtn)
             }
         }
@@ -856,7 +857,7 @@ private final class EquipmentSlotRowView: NSView {
         }
 
         let del = NSButton(
-            image: NSImage(systemSymbolName: "xmark", accessibilityDescription: String(localized: "Remove"))!,
+            image: NSImage(systemSymbolName: "xmark", accessibilityDescription: String(localized: "Remove", bundle: .module))!,
             target: self,
             action: removeAction
         )
@@ -909,6 +910,6 @@ private final class EquipmentSlotRowView: NSView {
 }
 
 nonisolated private struct SetObservation: Equatable, Sendable {
-    let set: ArmorSet
+    let set: RiseArmorSet
     let language: GameLanguage
 }

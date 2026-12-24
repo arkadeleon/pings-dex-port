@@ -1,19 +1,20 @@
 //
-//  TalismanWindowController.swift
-//  MHRS Dex
+//  RiseTalismanWindowController.swift
+//  MHDexKit
 //
 //  Created by Leon Li on 2026/12/22.
 //
 
 import AppKit
 import DexAppKit
-import MHDexKit
 import UniformTypeIdentifiers
 
 /// Singleton window for managing the user's Rise / Sunbreak talismans, opened from the Window
 /// menu and shared across main windows and set tools.
-final class TalismanWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate, NSToolbarItemValidation {
-    private let listViewController: TalismanListViewController
+public final class RiseTalismanWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate, NSToolbarItemValidation {
+    public static let shared = RiseTalismanWindowController()
+
+    private let listViewController: RiseTalismanListViewController
 
     private enum ToolbarID {
         static let add = NSToolbarItem.Identifier("AddTalisman")
@@ -23,8 +24,8 @@ final class TalismanWindowController: NSWindowController, NSWindowDelegate, NSTo
         static let exportCSV = NSToolbarItem.Identifier("ExportTalismans")
     }
 
-    init(store: TalismanStore? = nil, appContext: DexAppContext = .current) {
-        listViewController = TalismanListViewController(
+    init(store: RiseTalismanStore? = nil, appContext: DexAppContext = .current) {
+        listViewController = RiseTalismanListViewController(
             store: store ?? .shared,
             appContext: appContext
         )
@@ -55,32 +56,32 @@ final class TalismanWindowController: NSWindowController, NSWindowDelegate, NSTo
         fatalError("init(coder:) has not been implemented")
     }
 
-    func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? {
+    public func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? {
         listViewController.talismanUndoManager
     }
 
     // MARK: NSToolbarDelegate
 
-    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+    public func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         [ToolbarID.add, ToolbarID.edit, ToolbarID.delete, .flexibleSpace, ToolbarID.importCSV, ToolbarID.exportCSV]
     }
 
-    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+    public func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         toolbarDefaultItemIdentifiers(toolbar)
     }
 
-    func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+    public func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
         switch itemIdentifier {
         case ToolbarID.add:
-            makeButton(itemIdentifier, label: String(localized: "AddTalisman", table: "Dex"), symbol: "plus", action: #selector(TalismanListViewController.addTalisman(_:)))
+            makeButton(itemIdentifier, label: String(localized: "AddTalisman", table: "Dex"), symbol: "plus", action: #selector(RiseTalismanListViewController.addTalisman(_:)))
         case ToolbarID.edit:
-            makeButton(itemIdentifier, label: String(localized: "Edit Talisman"), symbol: "pencil", action: #selector(TalismanListViewController.editSelectedTalisman(_:)))
+            makeButton(itemIdentifier, label: String(localized: "Edit Talisman", bundle: .module), symbol: "pencil", action: #selector(RiseTalismanListViewController.editSelectedTalisman(_:)))
         case ToolbarID.delete:
-            makeButton(itemIdentifier, label: String(localized: "Delete", table: "Dex"), symbol: "minus", action: #selector(TalismanListViewController.deleteSelectedTalismans(_:)))
+            makeButton(itemIdentifier, label: String(localized: "Delete", table: "Dex"), symbol: "minus", action: #selector(RiseTalismanListViewController.deleteSelectedTalismans(_:)))
         case ToolbarID.importCSV:
-            makeButton(itemIdentifier, label: String(localized: "Import CSV…"), symbol: "square.and.arrow.down", action: #selector(TalismanListViewController.importCSV(_:)))
+            makeButton(itemIdentifier, label: String(localized: "Import CSV…", bundle: .module), symbol: "square.and.arrow.down", action: #selector(RiseTalismanListViewController.importCSV(_:)))
         case ToolbarID.exportCSV:
-            makeButton(itemIdentifier, label: String(localized: "Export CSV…"), symbol: "square.and.arrow.up", action: #selector(TalismanListViewController.exportCSV(_:)))
+            makeButton(itemIdentifier, label: String(localized: "Export CSV…", bundle: .module), symbol: "square.and.arrow.up", action: #selector(RiseTalismanListViewController.exportCSV(_:)))
         default:
             nil
         }
@@ -96,38 +97,38 @@ final class TalismanWindowController: NSWindowController, NSWindowDelegate, NSTo
         return item
     }
 
-    func validateToolbarItem(_ item: NSToolbarItem) -> Bool {
+    public func validateToolbarItem(_ item: NSToolbarItem) -> Bool {
         listViewController.validateToolbarAction(item.action)
     }
 }
 
 private struct TalismanRow {
     let rowID: Int
-    let talisman: Talisman
+    let talisman: RiseTalisman
     let skillTree1Name: String?
     let skillTree2Name: String?
 }
 
 /// Lists the user's talismans with sorting, editing, undo, skill-tree links, and CSV import/export.
-final class TalismanListViewController: NSViewController, NSMenuItemValidation {
+final class RiseTalismanListViewController: NSViewController, NSMenuItemValidation {
     let talismanUndoManager = UndoManager()
 
-    private let store: TalismanStore
+    private let store: RiseTalismanStore
     private let appContext: DexAppContext
     private let table: ListTable<TalismanRow>
     private let emptyState = EmptyStateView(
-        title: String(localized: "No Talismans"),
-        message: String(localized: "Click + to add a talisman, or import a MyTalisman.csv file.")
+        title: String(localized: "No Talismans", bundle: .module),
+        message: String(localized: "Click + to add a talisman, or import a MyTalisman.csv file.", bundle: .module)
     )
 
-    private var skillTrees: [TalismanSkillTreeOption] = []
+    private var skillTrees: [RiseTalismanSkillTreeOption] = []
     private var skillTreeNames: [Int : String] = [:]
     private var rowIDs: [UUID : Int] = [:]
     private var nextRowID = 1
     private var loadTask: Task<Void, Never>?
     private var observationTasks: [Task<Void, Never>] = []
 
-    init(store: TalismanStore, appContext: DexAppContext = .current) {
+    init(store: RiseTalismanStore, appContext: DexAppContext = .current) {
         self.store = store
         self.appContext = appContext
         let columns: [TableColumnSpec<TalismanRow>] = [
@@ -152,7 +153,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
             .text("SkillTreeA", title: String(localized: "SkillTreeA", table: "Dex"), width: 160) { $0.skillTree1Name ?? "–" },
             .formattedNumber(
                 "LvA",
-                title: String(localized: "Level"),
+                title: String(localized: "Level", bundle: .module),
                 width: 52,
                 value: { Double($0.talisman.skillTree1Level) },
                 text: { $0.talisman.skillTree1ID > 0 ? "Lv\($0.talisman.skillTree1Level)" : "–" }
@@ -160,7 +161,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
             .text("SkillTreeB", title: String(localized: "SkillTreeB", table: "Dex"), width: 160) { $0.skillTree2Name ?? "–" },
             .formattedNumber(
                 "LvB",
-                title: String(localized: "Level"),
+                title: String(localized: "Level", bundle: .module),
                 width: 52,
                 value: { Double($0.talisman.skillTree2ID == nil ? 0 : $0.talisman.skillTree2Level) },
                 text: { $0.talisman.skillTree2ID == nil ? "–" : "Lv\($0.talisman.skillTree2Level)" }
@@ -325,9 +326,9 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
         openSkillTree(sender.tag)
     }
 
-    private func presentEditor(for talisman: Talisman?) {
+    private func presentEditor(for talisman: RiseTalisman?) {
         guard !skillTrees.isEmpty else { return }
-        let editor = TalismanEditorViewController(
+        let editor = RiseTalismanEditorViewController(
             talisman: talisman,
             skillTrees: skillTrees,
             sortByName: appContext.settings.sortsFilterOptionsByName
@@ -344,7 +345,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
     }
 
     private func openSkillTree(_ id: Int) {
-        appContext.show(destination: Destination(module: .skill, entryID: id))
+        appContext.show(destination: DexDestination(moduleID: RiseSetToolsConfiguration.current.skillModuleID, entryID: id))
     }
 
     // MARK: CSV Import & Export
@@ -355,7 +356,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
         panel.allowedContentTypes = [.commaSeparatedText]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.title = String(localized: "Import MyTalisman.csv")
+        panel.title = String(localized: "Import MyTalisman.csv", bundle: .module)
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, let url = panel.url else { return }
             self?.importCSV(from: url)
@@ -366,7 +367,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
         do {
             let text = try String(contentsOf: url, encoding: .utf8)
             let validIDs = skillTrees.isEmpty ? nil : Set(skillTrees.map(\.id))
-            let imported = try TalismanCSV.parse(text, validSkillTreeIDs: validIDs)
+            let imported = try RiseTalismanCSV.parse(text, validSkillTreeIDs: validIDs)
             guard !imported.isEmpty else { return }
 
             if store.talismans.isEmpty {
@@ -375,11 +376,11 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
             }
 
             let alert = NSAlert()
-            alert.messageText = String(localized: "Import \(imported.count) Talismans?")
-            alert.informativeText = String(localized: "Choose whether to append these talismans to your current list or replace it.")
-            alert.addButton(withTitle: String(localized: "Append"))
-            alert.addButton(withTitle: String(localized: "Replace"))
-            alert.addButton(withTitle: String(localized: "Cancel"))
+            alert.messageText = String(localized: "Import \(imported.count) Talismans?", bundle: .module)
+            alert.informativeText = String(localized: "Choose whether to append these talismans to your current list or replace it.", bundle: .module)
+            alert.addButton(withTitle: String(localized: "Append", bundle: .module))
+            alert.addButton(withTitle: String(localized: "Replace", bundle: .module))
+            alert.addButton(withTitle: String(localized: "Cancel", bundle: .module))
             guard let window = view.window else {
                 store.importTalismans(imported, replacing: false, undoManager: talismanUndoManager)
                 return
@@ -405,11 +406,11 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.commaSeparatedText]
         panel.nameFieldStringValue = "MyTalisman.csv"
-        panel.title = String(localized: "Export MyTalisman.csv")
+        panel.title = String(localized: "Export MyTalisman.csv", bundle: .module)
         panel.beginSheetModal(for: window) { [weak self] response in
             guard let self, response == .OK, let url = panel.url else { return }
             do {
-                let csv = TalismanCSV.format(self.store.talismans)
+                let csv = RiseTalismanCSV.format(self.store.talismans)
                 try csv.write(to: url, atomically: true, encoding: .utf8)
             } catch {
                 self.presentError(error)
@@ -424,7 +425,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
         let row = table.rows[rowIndex]
         let menu = NSMenu()
 
-        let editItem = NSMenuItem(title: String(localized: "Edit…"), action: #selector(editFromMenu(_:)), keyEquivalent: "")
+        let editItem = NSMenuItem(title: String(localized: "Edit…", bundle: .module), action: #selector(editFromMenu(_:)), keyEquivalent: "")
         editItem.target = self
         editItem.representedObject = row.talisman.id
         menu.addItem(editItem)
@@ -436,13 +437,13 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
         if row.talisman.skillTree1ID > 0 || row.talisman.skillTree2ID != nil {
             menu.addItem(.separator())
             if row.talisman.skillTree1ID > 0, let name1 = row.skillTree1Name {
-                let skill1Item = NSMenuItem(title: String(localized: "Show \(name1)"), action: #selector(openSkillTreeFromMenu(_:)), keyEquivalent: "")
+                let skill1Item = NSMenuItem(title: String(localized: "Show \(name1)", bundle: .module), action: #selector(openSkillTreeFromMenu(_:)), keyEquivalent: "")
                 skill1Item.target = self
                 skill1Item.tag = row.talisman.skillTree1ID
                 menu.addItem(skill1Item)
             }
             if let id2 = row.talisman.skillTree2ID, let name2 = row.skillTree2Name {
-                let skill2Item = NSMenuItem(title: String(localized: "Show \(name2)"), action: #selector(openSkillTreeFromMenu(_:)), keyEquivalent: "")
+                let skill2Item = NSMenuItem(title: String(localized: "Show \(name2)", bundle: .module), action: #selector(openSkillTreeFromMenu(_:)), keyEquivalent: "")
                 skill2Item.target = self
                 skill2Item.tag = id2
                 menu.addItem(skill2Item)
@@ -450,7 +451,7 @@ final class TalismanListViewController: NSViewController, NSMenuItemValidation {
         }
 
         menu.addItem(.separator())
-        let copyItem = NSMenuItem(title: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "")
+        let copyItem = NSMenuItem(title: String(localized: "Copy", bundle: .module), action: #selector(NSText.copy(_:)), keyEquivalent: "")
         copyItem.target = table.tableView
         menu.addItem(copyItem)
         return menu
