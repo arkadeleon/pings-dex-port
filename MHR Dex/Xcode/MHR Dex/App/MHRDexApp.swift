@@ -96,6 +96,12 @@ final class MHRDexConfiguration: NSObject, DexAppConfiguration {
             return WeaponModuleController(context: context)
         case .armor:
             return ArmorModuleController(context: context)
+        case .skill:
+            return SkillModuleController(context: context)
+        case .decoration:
+            return DecorationModuleController(context: context)
+        case .rampageSkill:
+            return RampageSkillModuleController(context: context)
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)

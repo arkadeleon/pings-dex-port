@@ -49,7 +49,8 @@ Port of the Windows app `MHR Dex.exe` (Monster Hunter Rise) to a native **macOS*
   - `DB_Wpn` (1,860 weapons, rarity `1–7`, tiered `Slot1..3`, no `SlotR`), `WeaponTree.json`, Handicraft `+0…+5`, Rampage skills, Horn melodies, bowgun ammo, bow coatings.
 - **Phase 5: Armor (list, filters, detail)** ✅ done 2026-12-24
   - `DB_Amr` (668 valid pieces, rarity `1–7`, Low/High derived from rarity), tiered slots, `ResistanceShade`, `Series`-grouped set totals.
-- **Phase 6: Skills, Decorations & Rampage Skills** — `DB_Skl` (362 skill levels), `DB_Dco` (101 valid decorations, Lv1–3), and `DB_RampSkl` (246 valid Rampage skills).
+- **Phase 6: Skills, Decorations & Rampage Skills** ✅ done 2026-12-24
+  - `DB_Skl` (362 skill levels), `DB_Dco` (101 valid decorations, Lv1–3), and `DB_RampSkl` (246 valid Rampage skills).
 - **Phase 7: Quests (list, filters, detail)** — `DB_Qst` (246 quests), category/rank/location/monster filters, monster icons, and `DB_ItmtoQst` rewards.
 
 ### M3: Secondary Modules
