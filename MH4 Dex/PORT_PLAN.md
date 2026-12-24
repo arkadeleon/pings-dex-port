@@ -64,4 +64,5 @@ Port of the Windows app `MH4 Dex.exe` (v1.0 Build 4, 2016-10-07) to a native **m
 
 ### M4: Polish
 
-- **Phase 11: 9-language localization, accessibility & App Icon** — complete 9-language `Localizable.xcstrings`, accessibility audit, 10-size macOS `AppIcon.appiconset` from `MH4 Dex.exe`, and final Swift 6 `-warnings-as-errors` audit.
+- **Phase 11: 9-language localization, accessibility & App Icon** ✅ done 2026-12-23
+  - Completed 9-language `Localizable.xcstrings` (`de`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `zh-Hans`, `zh-Hant`; 158 keys, 100% translated), audited accessibility across all interactive controls, extracted the 256×256 RGBA Gore Magala icon from `Windows/MH4 Dex.exe` into the 10-size macOS `AppIcon.appiconset`, and passed final Swift 6 `-warnings-as-errors` typecheck across all 52 Swift files.
