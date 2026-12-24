@@ -42,7 +42,8 @@ Port of the Windows app `MHX Dex.exe` (v1.1 Build 7, 2017-01-06) to a native **m
 
 ### M2: Core Modules
 
-- **Phase 2: Items (list & detail)** — `DB_Itm` (1,897 items, rarity `1–7`) with full cross-link detail sections.
+- **Phase 2: Items (list & detail)** ✅ done 2026-12-24
+  - `DB_Itm` (1,856 listed items `Itm_ID <= 1856` + 41 internal bowgun ammo `1857–1897`, rarity `1–7`), 16 cross-link detail sections with `Mon_S_%03d` and `Itm_%04d` icons.
 - **Phase 3: Monsters (hitzones, ailments, traps & drops)** — `ID_Mon_Name` (108 rows), hitzones, ailments, traps, Low/High/Deviant drops, and quest appearances.
 - **Phase 4: Weapons (tree, list, filters, detail)** — `DB_Wpn` (6,156 weapons, rarity `1–8`), `WeaponTree.json`, Handicraft `+0/+1/+2` sharpness, gunner/bow tables, Horn melodies, and `WpnImg` (1,240 pictures).
 - **Phase 5: Armor (list, filters, detail)** — `DB_Amr` (3,181 pieces, rarity `1–8`), skill filters A/B, same-set piece totals, and `AmrImgM`/`AmrImgF`.
