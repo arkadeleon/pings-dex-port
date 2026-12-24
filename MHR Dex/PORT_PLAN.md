@@ -67,7 +67,8 @@ Port of the Windows app `MHR Dex.exe` (Monster Hunter Rise) to a native **macOS*
 
 - **Phase 11: Armor Set Builder (`Asb`)** ✅ done 2026-12-24
   - `.mhrset` `NSDocument`, level-based `SkillCalculator`, tiered `Slot1..3` (no `SlotR`), `TalismanStore` (`1…7` rarity, `0…3` slots), 38-number Set Code import/export, defense/resistance totals, crafting materials.
-- **Phase 12: Armor Set Finder (`Asf`)** — branch-and-bound solver for Rise tiered slots (`Lv1–3`) & level-based skills, Low/High max rank & gender filters, talisman pool & blacklist, Open in Set Builder.
+- **Phase 12: Armor Set Finder (`Asf`)** ✅ done 2026-12-24
+  - Branch-and-bound solver for Rise tiered slots (`Lv1–3`) & level-based skills, Low/High max rank (`Rare <= 3` / `Rare >= 4`) & gender filters, talisman pool & blacklist, Open in Set Builder.
 
 ### M5: Polish
 
