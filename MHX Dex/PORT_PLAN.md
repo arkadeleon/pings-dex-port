@@ -50,7 +50,8 @@ Port of the Windows app `MHX Dex.exe` (v1.1 Build 7, 2017-01-06) to a native **m
   - `DB_Wpn` (6,156 weapons, rarity `1–8`), `WeaponTree.json` (4,910 parents / 5,586 links), Handicraft `+0/+1/+2` sharpness via `MHXSettings`, bowgun ammo filter (`Itm_ID 98–129`), gunner/bow tables, Horn melodies, and `WpnImg` (1,240 pictures).
 - **Phase 5: Armor (list, filters, detail)** ✅ done 2026-12-24
   - `DB_Amr` (3,181 pieces, rarity `1–8`), part/class/gender/rarity/slot/skill-tree A&B filters, same-set piece totals, and `AmrImgM`/`AmrImgF` (0 missing).
-- **Phase 6: Skills & Decorations** — `DB_Skl` (269 skills across 149 trees), `DB_CompSkl` (37 rows), and `DB_Jew` (252 decorations).
+- **Phase 6: Skills & Decorations** ✅ done 2026-12-24
+  - `DB_Skl` (269 skills across 148 active trees) with Decoration/Armor cross-links, and `DB_Jew` (252 decoration recipes, 33 dual-recipe) with slot filter and material links.
 - **Phase 7: Quests (list, filters, detail)** — `DB_Qst` (726 quests) and reward lines.
 
 ### M3: Secondary Modules
