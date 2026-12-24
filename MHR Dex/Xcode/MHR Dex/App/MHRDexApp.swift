@@ -46,6 +46,8 @@ final class MHRDexConfiguration: NSObject, DexAppConfiguration {
     let databaseResourceName = "mhr"
     let defaultModuleID = Module.monster.moduleID
 
+    private lazy var talismansWindowController = TalismanWindowController()
+
     var sidebarSections: [DexSidebarSection] {
         Module.Section.allCases.map { section in
             DexSidebarSection(
@@ -74,6 +76,11 @@ final class MHRDexConfiguration: NSObject, DexAppConfiguration {
                     DexMainMenu.item(String(localized: "Duplicate"), #selector(NSDocument.duplicate(_:)), "s", [.command, .shift]),
                     DexMainMenu.item(String(localized: "Revert to Saved"), #selector(NSDocument.revertToSaved(_:))),
                 ]
+            },
+            windowMenuItems: { [weak self] in
+                let item = DexMainMenu.item(String(localized: "MyTalisman", table: "Dex"), #selector(MHRDexConfiguration.showTalismansWindow(_:)))
+                item.target = self
+                return [item]
             }
         )
     }
@@ -84,6 +91,15 @@ final class MHRDexConfiguration: NSObject, DexAppConfiguration {
             copyrightHeading: String(localized: "Copyright", table: "Dex"),
             copyrightText: "Copyright © 2021 CAPCOM CO., LTD.\nAll Rights Reserved."
         )
+    }
+
+    func setupBeforeLaunch() {
+        _ = ArmorSetDocumentController()
+    }
+
+    /// Window ▸ My Talisman.
+    @objc func showTalismansWindow(_ sender: Any?) {
+        talismansWindowController.showWindow(sender)
     }
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
@@ -118,9 +134,21 @@ final class MHRDexConfiguration: NSObject, DexAppConfiguration {
             return CombinationModuleController(context: context)
         case .award:
             return AwardModuleController(context: context)
+        case .armorSetBuilder:
+            return ArmorSetBuilderModuleController()
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)
         }
+    }
+}
+
+extension DexAppDelegate {
+    var mhrConfiguration: MHRDexConfiguration? {
+        configuration as? MHRDexConfiguration
+    }
+
+    func showTalismansWindow(_ sender: Any?) {
+        mhrConfiguration?.showTalismansWindow(sender)
     }
 }
