@@ -141,6 +141,7 @@ final class MHXDexConfiguration: NSObject, DexAppConfiguration {
         switch Module(moduleID: moduleID) {
         case .item: ItemModuleController(context: context)
         case .monster: MonsterModuleController(context: context)
+        case .quest: QuestModuleController(context: context)
         case .weapon: WeaponModuleController(context: context)
         case .armor: ArmorModuleController(context: context)
         case .skill: SkillModuleController(context: context)

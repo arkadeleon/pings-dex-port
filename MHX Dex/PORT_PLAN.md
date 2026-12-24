@@ -52,7 +52,8 @@ Port of the Windows app `MHX Dex.exe` (v1.1 Build 7, 2017-01-06) to a native **m
   - `DB_Amr` (3,181 pieces, rarity `1–8`), part/class/gender/rarity/slot/skill-tree A&B filters, same-set piece totals, and `AmrImgM`/`AmrImgF` (0 missing).
 - **Phase 6: Skills & Decorations** ✅ done 2026-12-24
   - `DB_Skl` (269 skills across 148 active trees) with Decoration/Armor cross-links, and `DB_Jew` (252 decoration recipes, 33 dual-recipe) with slot filter and material links.
-- **Phase 7: Quests (list, filters, detail)** — `DB_Qst` (726 quests) and reward lines.
+- **Phase 7: Quests (list, filters, detail)** ✅ done 2026-12-24
+  - `DB_Qst` (726 quests across 9 MHX `ID_Qst_Lv` groups `1–9`, `lastSmallMonsterID = 34`, locations `1–21` with day/night `22–29`) and 19,093 reward rows across lines A–D.
 
 ### M3: Secondary Modules
 
