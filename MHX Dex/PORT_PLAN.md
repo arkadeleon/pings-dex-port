@@ -46,7 +46,8 @@ Port of the Windows app `MHX Dex.exe` (v1.1 Build 7, 2017-01-06) to a native **m
   - `DB_Itm` (1,856 listed items `Itm_ID <= 1856` + 41 internal bowgun ammo `1857–1897`, rarity `1–7`), 16 cross-link detail sections with `Mon_S_%03d` and `Itm_%04d` icons.
 - **Phase 3: Monsters (hitzones, ailments, traps & drops)** ✅ done 2026-12-24
   - `ID_Mon_Name` (105 listed monsters `1…105`, `Mon_S_%03d`/`Mon_B_%03d`/`MonPart_%03d`), MHX trap item IDs (`70/83/82/71`), `DB_Mon_Weak` (695), `DB_Mon_Ail` (840), `DB_Mon_Trap` (525), and `DB_ItmtoMon` drops across Low/High/Deviant ranks (`1–2, 4–9`).
-- **Phase 4: Weapons (tree, list, filters, detail)** — `DB_Wpn` (6,156 weapons, rarity `1–8`), `WeaponTree.json`, Handicraft `+0/+1/+2` sharpness, gunner/bow tables, Horn melodies, and `WpnImg` (1,240 pictures).
+- **Phase 4: Weapons (tree, list, filters, detail)** ✅ done 2026-12-24
+  - `DB_Wpn` (6,156 weapons, rarity `1–8`), `WeaponTree.json` (4,910 parents / 5,586 links), Handicraft `+0/+1/+2` sharpness via `MHXSettings`, bowgun ammo filter (`Itm_ID 98–129`), gunner/bow tables, Horn melodies, and `WpnImg` (1,240 pictures).
 - **Phase 5: Armor (list, filters, detail)** — `DB_Amr` (3,181 pieces, rarity `1–8`), skill filters A/B, same-set piece totals, and `AmrImgM`/`AmrImgF`.
 - **Phase 6: Skills & Decorations** — `DB_Skl` (269 skills across 149 trees), `DB_CompSkl` (37 rows), and `DB_Jew` (252 decorations).
 - **Phase 7: Quests (list, filters, detail)** — `DB_Qst` (726 quests) and reward lines.
