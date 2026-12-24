@@ -51,11 +51,13 @@ Port of the Windows app `MHR Dex.exe` (Monster Hunter Rise) to a native **macOS*
   - `DB_Amr` (668 valid pieces, rarity `1–7`, Low/High derived from rarity), tiered slots, `ResistanceShade`, `Series`-grouped set totals.
 - **Phase 6: Skills, Decorations & Rampage Skills** ✅ done 2026-12-24
   - `DB_Skl` (362 skill levels), `DB_Dco` (101 valid decorations, Lv1–3), and `DB_RampSkl` (246 valid Rampage skills).
-- **Phase 7: Quests (list, filters, detail)** — `DB_Qst` (246 quests), category/rank/location/monster filters, monster icons, and `DB_ItmtoQst` rewards.
+- **Phase 7: Quests (list, filters, detail)** ✅ done 2026-12-24
+  - `DB_Qst` (246 quests), category/rank/location/monster filters, monster icons, and `DB_ItmtoQst` rewards.
 
 ### M3: Secondary Modules
 
-- **Phase 8: Locations & Horn Melodies** — `ID_Loc_Name` (9 locations, Low/High gathering, inline `⌥⌘F` item filter) and `DB_HHSong` (26 melodies).
+- **Phase 8: Locations & Horn Melodies** ✅ done 2026-12-24
+  - `ID_Loc_Name` (9 locations, Low/High gathering, inline `⌥⌘F` item filter) and `DB_HHSong` (26 melodies).
 - **Phase 9: Buddy Gear & Meowcenaries** — `DB_PaliWpn` (226), `DB_PaliAmr` (452), and `DB_ItmtoPaliTeam` (935, Low/High).
 - **Phase 10: Combinations & Awards (single-pane)** — `DB_ItmtoCbo` (99 recipes with `bindLinks`) and `ID_Awd_Name`/`ID_Awd_Des` (50 awards, `Amr_ID` key, full-width single-pane table).
 
