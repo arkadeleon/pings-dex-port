@@ -66,4 +66,5 @@ Port of the Windows app `MHX Dex.exe` (v1.1 Build 7, 2017-01-06) to a native **m
 
 ### M4: Polish
 
-- **Phase 11: 9-language localization, accessibility & App Icon** — complete 9-language `Localizable.xcstrings`, accessibility audit, 10-size macOS `AppIcon.appiconset` from `MHX Dex.exe`, and final Swift 6 `-warnings-as-errors` audit.
+- **Phase 11: 9-language localization, accessibility & App Icon** ✅ done 2026-12-24
+  - Completed 9-language `Localizable.xcstrings` (168 keys × 9 languages, 0 incomplete), audited accessibility labels across all controls and icon-only columns (0 missing), extracted the 256×256 PE icon from `Windows/MHX Dex.exe` into the 10-size macOS `AppIcon.appiconset`, and passed Swift 6 `-warnings-as-errors` typecheck.
