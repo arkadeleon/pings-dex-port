@@ -55,7 +55,8 @@ Port of the Windows app `MH4 Dex.exe` (v1.0 Build 4, 2016-10-07) to a native **m
 
 ### M3: Secondary Modules
 
-- **Phase 8: Locations & Arena Quests** — `ID_Loc_Name` (19 locations `1…19`, `Loc_01…16` maps, Low/High `Rank_ID` 1–2, `DB_ItmtoLoc` 2,408 rows) and `DB_Ara` (20 arena quests).
+- **Phase 8: Locations & Arena Quests** ✅ done 2026-12-23
+  - `ID_Loc_Name` (15 hunting/quest locations `1…15`, `Loc_01…15` maps, Low/High `Rank_ID` 1–2, `DB_ItmtoLoc` 2,408 rows, `⌥⌘F` inline gathering filter) and `DB_Ara` (20 arena quests, `DB_Ara_Wpn` 100 / `DB_Ara_Amr` 500 / `DB_Ara_Itm` 126 / `DB_Ara_ItmBox` 1,192, `Mon_S_%02d` icons, 5 fixed gear sets A–E).
 - **Phase 9: Horn Melodies, Palico Gear & Meownster Hunters** — `DB_HHSong` (75 melodies), `DB_FelyWpn` (77), `DB_FelyAmr` (143), `DB_FelyTeam` (30 routes, `Rank_ID` 1).
 - **Phase 10: Hunters for Hire, Wyporium Trade, Veggie Elder, Combinations & Awards** — `DB_Hfh` (78 quests, `Lv_ID` 21–27), `DB_ItmtoWwt` (63), `DB_ItmtoVet` (237), `DB_ItmtoCbo` (152), `ID_Awd_Name` (120 awards).
 
