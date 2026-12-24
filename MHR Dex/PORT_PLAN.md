@@ -36,7 +36,8 @@ Port of the Windows app `MHR Dex.exe` (Monster Hunter Rise) to a native **macOS*
 
 ### M1: Foundation
 
-- **Phase 1: Scaffold `MHR Dex.xcodeproj` & App shell** — `Xcode/MHR Dex.xcodeproj`, `Info.plist` (`.mhrset`), `MHRDexApp.swift`, `Module.swift` (17 modules), `Assets.xcassets`, initial `Localizable.xcstrings`.
+- **Phase 1: Scaffold `MHR Dex.xcodeproj` & App shell** ✅ done 2026-12-24
+  - `Xcode/MHR Dex.xcodeproj` (`project.xcproj` + shared scheme), `Info.plist` (`.mhrset`), `MHRDexApp.swift` (`MHRSettings` Handicraft 0–5), `Module.swift` (17 modules), `Assets.xcassets`, and initial `Localizable.xcstrings`.
 
 ### M2: Core Modules
 
