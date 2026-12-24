@@ -102,6 +102,8 @@ final class MHRDexConfiguration: NSObject, DexAppConfiguration {
             return DecorationModuleController(context: context)
         case .rampageSkill:
             return RampageSkillModuleController(context: context)
+        case .quest:
+            return QuestModuleController(context: context)
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)
