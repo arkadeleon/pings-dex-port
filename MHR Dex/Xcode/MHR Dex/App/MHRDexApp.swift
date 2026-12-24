@@ -114,6 +114,10 @@ final class MHRDexConfiguration: NSObject, DexAppConfiguration {
             return PalicoArmorModuleController(context: context)
         case .meowcenaries:
             return MeowcenariesModuleController(context: context)
+        case .combination:
+            return CombinationModuleController(context: context)
+        case .award:
+            return AwardModuleController(context: context)
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)
