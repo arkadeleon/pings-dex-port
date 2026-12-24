@@ -1,0 +1,15 @@
+{
+  "images": [
+    {
+      "filename": "Flag_itIT.png",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "preserves-vector-representation": false
+  }
+}
