@@ -103,12 +103,12 @@ final class MH3GDexConfiguration: NSObject, DexAppConfiguration {
             skillRules: MHSkillRules(torsoUpTreeID: 1),
             excludeZeroPriceJewels: false
         ))
-        _ = ArmorSetDocumentController()
+        _ = MHArmorSetDocumentController()
     }
 
     /// Window ▸ My Talisman.
     @objc func showTalismansWindow(_ sender: Any?) {
-        TalismanWindowController.shared.showWindow(sender)
+        MHTalismanWindowController.shared.showWindow(sender)
     }
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
@@ -152,9 +152,9 @@ final class MH3GDexConfiguration: NSObject, DexAppConfiguration {
         case .randomTable:
             return RandomTableModuleController(context: context)
         case .armorSetBuilder:
-            return ArmorSetBuilderModuleController()
+            return MHArmorSetBuilderModuleController()
         case .armorSetFinder:
-            return ArmorSetFinderModuleController(context: context)
+            return MHArmorSetFinderModuleController(context: context)
         case nil:
             return PlaceholderModuleController(title: moduleID.rawValue)
         }

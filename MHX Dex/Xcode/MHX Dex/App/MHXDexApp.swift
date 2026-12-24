@@ -129,12 +129,12 @@ final class MHXDexConfiguration: NSObject, DexAppConfiguration {
             skillRules: MHSkillRules(torsoUpTreeID: 1),
             excludeZeroPriceJewels: false
         ))
-        _ = ArmorSetDocumentController()
+        _ = MHArmorSetDocumentController()
     }
 
     /// Window ▸ My Talisman.
     @objc func showTalismansWindow(_ sender: Any?) {
-        TalismanWindowController.shared.showWindow(sender)
+        MHTalismanWindowController.shared.showWindow(sender)
     }
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
@@ -151,8 +151,8 @@ final class MHXDexConfiguration: NSObject, DexAppConfiguration {
         case .hornMelody: HornMelodyModuleController(context: context)
         case .kinsect: KinsectModuleController(context: context)
         case .bowgunAmmo: BowgunAmmoModuleController(context: context)
-        case .armorSetBuilder: ArmorSetBuilderModuleController()
-        case .armorSetFinder: ArmorSetFinderModuleController(context: context)
+        case .armorSetBuilder: MHArmorSetBuilderModuleController()
+        case .armorSetFinder: MHArmorSetFinderModuleController(context: context)
         case .palicoWeapon: PalicoWeaponModuleController(context: context)
         case .palicoArmor: PalicoArmorModuleController(context: context)
         case .meownsterHunters: MeownsterModuleController(context: context)

@@ -93,7 +93,7 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
     }
 
     func setupBeforeLaunch() {
-        RiseSetToolsConfiguration.configure(RiseSetToolsConfiguration(
+        MHRSetToolsConfiguration.configure(MHRSetToolsConfiguration(
             documentFileType: "com.github.arkadeleon.mhrs-dex.armorset",
             documentExtension: "mhrsset",
             gameShortName: "MHRS",
@@ -105,12 +105,12 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
             supportsMasterRank: true,
             supportsRampageDecorations: true
         ))
-        _ = RiseArmorSetDocumentController()
+        _ = MHRArmorSetDocumentController()
     }
 
     /// Window ▸ My Talisman.
     @objc func showTalismansWindow(_ sender: Any?) {
-        RiseTalismanWindowController.shared.showWindow(sender)
+        MHRTalismanWindowController.shared.showWindow(sender)
     }
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
@@ -148,9 +148,9 @@ final class MHRSDexConfiguration: NSObject, DexAppConfiguration {
         case .award:
             return AwardModuleController(context: context)
         case .armorSetBuilder:
-            return RiseArmorSetBuilderModuleController()
+            return MHRArmorSetBuilderModuleController()
         case .armorSetFinder:
-            return RiseArmorSetFinderModuleController(context: context)
+            return MHRArmorSetFinderModuleController(context: context)
         case nil:
             return PlaceholderModuleController(title: moduleID.rawValue)
         }
