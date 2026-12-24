@@ -58,7 +58,8 @@ Port of the Windows app `MHR Dex.exe` (Monster Hunter Rise) to a native **macOS*
 
 - **Phase 8: Locations & Horn Melodies** ✅ done 2026-12-24
   - `ID_Loc_Name` (9 locations, Low/High gathering, inline `⌥⌘F` item filter) and `DB_HHSong` (26 melodies).
-- **Phase 9: Buddy Gear & Meowcenaries** — `DB_PaliWpn` (226), `DB_PaliAmr` (452), and `DB_ItmtoPaliTeam` (935, Low/High).
+- **Phase 9: Buddy Gear & Meowcenaries** ✅ done 2026-12-24
+  - `DB_PaliWpn` (196 valid), `DB_PaliAmr` (380 valid), and `DB_ItmtoPaliTeam` (935, Low/High).
 - **Phase 10: Combinations & Awards (single-pane)** — `DB_ItmtoCbo` (99 recipes with `bindLinks`) and `ID_Awd_Name`/`ID_Awd_Des` (50 awards, `Amr_ID` key, full-width single-pane table).
 
 ### M4: Set Tools
