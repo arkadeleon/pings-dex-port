@@ -65,7 +65,7 @@ final class TargetSpeedViewController: NSViewController {
 
     private let table: ListTable<SpeedComparisonRow>
     private var allPokemon: [SpeedPokemon] = []
-    private var typeNames: [PokeType: String] = [:]
+    private var typeNames: [PokeType : String] = [:]
     private struct RestorableState: Codable, Sendable {
         let selectedPokemonID: Int
         let baseSpeed: Int
@@ -126,7 +126,7 @@ final class TargetSpeedViewController: NSViewController {
             action: nil
         )
 
-        var namesRef: (@MainActor () -> [PokeType: String])!
+        var namesRef: (@MainActor () -> [PokeType : String])!
         self.table = ListTable<SpeedComparisonRow>(
             autosaveName: "TargetSpeedResults",
             columns: Self.makeColumns(typeNamesProvider: { namesRef() }),
@@ -719,7 +719,7 @@ final class TargetSpeedViewController: NSViewController {
     // MARK: - Table Columns
 
     private static func makeColumns(
-        typeNamesProvider: @escaping @MainActor () -> [PokeType: String]
+        typeNamesProvider: @escaping @MainActor () -> [PokeType : String]
     ) -> [TableColumnSpec<SpeedComparisonRow>] {
         [
             .identifier("dex", width: 48, \.pokemon.dexNumber),

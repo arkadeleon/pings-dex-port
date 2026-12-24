@@ -115,19 +115,19 @@ enum PokeBallKind: Int, CaseIterable, Hashable, Codable, Sendable {
     static func localizedNames(
         in database: Database,
         language: GameLanguage
-    ) async throws(DatabaseError) -> [PokeBallKind: String] {
+    ) async throws(DatabaseError) -> [PokeBallKind : String] {
         let lang = language.rawValue
         let ids = allCases.map { String($0.itemID) }.joined(separator: ",")
         let sql = "SELECT IT_ID, IT_Name_\(lang) AS Name, IT_Name_0 AS Fallback FROM ID_IT_Name WHERE IT_ID IN (\(ids))"
         let rows = try await database.rows(sql)
-        var byItemID: [Int: String] = [:]
+        var byItemID: [Int : String] = [:]
         for row in rows {
             let itemID = try row.int("IT_ID")
             let primary = try row.optionalString("Name")?.trimmingCharacters(in: .whitespacesAndNewlines)
             let fallback = try row.optionalString("Fallback")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             byItemID[itemID] = (primary?.isEmpty == false) ? primary! : fallback
         }
-        var result: [PokeBallKind: String] = [:]
+        var result: [PokeBallKind : String] = [:]
         for ball in allCases {
             result[ball] = byItemID[ball.itemID] ?? ball.englishName
         }
@@ -356,7 +356,7 @@ enum CatchRateEngine {
     static func evaluateAll(
         pokemon: CatchRatePokemon,
         conditions: CatchRateConditions,
-        ballNames: [PokeBallKind: String]
+        ballNames: [PokeBallKind : String]
     ) -> [CatchRateBallResult] {
         PokeBallKind.allCases.map { ball in
             evaluate(

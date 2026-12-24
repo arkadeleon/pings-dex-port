@@ -101,8 +101,8 @@ struct ArenaGear: Sendable {
     ]
 
     /// Every set's gear, from the hunter or Palico variant of form `h`'s per-set queries.
-    static func all(for quest: ArenaQuest, in database: Database, language: GameLanguage) async throws(DatabaseError) -> [ArenaGearSet: ArenaGear] {
-        var gear: [ArenaGearSet: ArenaGear] = [:]
+    static func all(for quest: ArenaQuest, in database: Database, language: GameLanguage) async throws(DatabaseError) -> [ArenaGearSet : ArenaGear] {
+        var gear: [ArenaGearSet : ArenaGear] = [:]
         for set in ArenaGearSet.allCases {
             gear[set] = ArenaGear(
                 weapons: try await equipment(.weapon, set, quest, in: database, language: language),
@@ -174,7 +174,7 @@ enum ArenaQuestDetail {
     static func monsterRows(_ quest: ArenaQuest, in database: Database, language: GameLanguage) async throws(DatabaseError) -> [DetailRow] {
         let ids = quest.monsterIDs.filter { $0 > 0 }
         guard !ids.isEmpty else { return [] }
-        var names: [Int: String] = [:]
+        var names: [Int : String] = [:]
         for row in try await database.rows(
             "SELECT Mon_ID, \(language.column("Mon_Name_")) AS Mon_Name FROM ID_Mon_Name WHERE Mon_ID IN (\(Set(ids).sorted().map(String.init).joined(separator: ", ")))"
         ) {

@@ -61,9 +61,9 @@ final class BaseStatBarsView: NSView {
     private static let maxSingleStat: CGFloat = 255
 
     private let grid = NSGridView()
-    private var nameLabels: [PokeStat: NSTextField] = [:]
-    private var valueLabels: [PokeStat: NSTextField] = [:]
-    private var barViews: [PokeStat: StatBarView] = [:]
+    private var nameLabels: [PokeStat : NSTextField] = [:]
+    private var valueLabels: [PokeStat : NSTextField] = [:]
+    private var barViews: [PokeStat : StatBarView] = [:]
     private let totalTitleLabel = NSTextField(labelWithString: "")
     private let totalValueLabel = NSTextField(labelWithString: "")
 

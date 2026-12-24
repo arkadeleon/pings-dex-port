@@ -344,7 +344,7 @@ final class PokemonDetailViewController: NSViewController {
         speciesField.stringValue = detail.species
         speciesField.isHidden = detail.species.isEmpty
 
-        var headerTypeNames: [PokeType: String] = [detail.type1: detail.type1Name]
+        var headerTypeNames: [PokeType : String] = [detail.type1: detail.type1Name]
         if let t2 = detail.type2, let t2Name = detail.type2Name {
             headerTypeNames[t2] = t2Name
         }
@@ -401,7 +401,7 @@ final class PokemonDetailViewController: NSViewController {
 
         // Evolution Chain
         let evoRows: [DetailRow] = detail.evolutions.enumerated().map { index, step in
-            var links: [Int: DexDestination] = [
+            var links: [Int : DexDestination] = [
                 0: DexDestination(module: .pokemon, entryID: step.fromID),
                 3: DexDestination(module: .pokemon, entryID: step.toID),
             ]

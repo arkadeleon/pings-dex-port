@@ -26,11 +26,11 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
     private let detailSplitItem: NSSplitViewItem
 
     /// Each visited module's screens, kept so their state survives switching modules.
-    private var moduleControllers: [DexModuleID: any DexModuleController] = [:]
+    private var moduleControllers: [DexModuleID : any DexModuleController] = [:]
     /// Search text decoded by state restoration, applied when each module is first visited.
-    private var restoredSearchTexts: [DexModuleID: String] = [:]
+    private var restoredSearchTexts: [DexModuleID : String] = [:]
     /// Module-specific state decoded by state restoration, applied when each module is first visited.
-    private var restoredModuleStates: [DexModuleID: Data] = [:]
+    private var restoredModuleStates: [DexModuleID : Data] = [:]
     /// Optional toolbar control shared across multiple modules in this window.
     private let windowToolbarAccessory: WindowToolbarAccessory?
     private var currentController: (any DexModuleController)? {
@@ -42,7 +42,7 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
     private weak var searchItem: NSSearchToolbarItem?
     private weak var filterItem: NSToolbarItem?
     private weak var accessoryItem: NSToolbarItem?
-    private var lastHandledLinkNavigations: [DexModuleID: Int] = [:]
+    private var lastHandledLinkNavigations: [DexModuleID : Int] = [:]
     private var observationTasks: [Task<Void, Never>] = []
 
     public init(
@@ -155,7 +155,7 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
     private static let restorableStateKey = "dexWindowState"
 
     public func window(_ window: NSWindow, willEncodeRestorableState state: NSCoder) {
-        var searchTexts: [String: String] = [:]
+        var searchTexts: [String : String] = [:]
         for (moduleID, text) in restoredSearchTexts where !text.isEmpty {
             searchTexts[moduleID.rawValue] = text
         }
@@ -166,7 +166,7 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
                 searchTexts.removeValue(forKey: moduleID.rawValue)
             }
         }
-        var moduleStates: [String: Data] = [:]
+        var moduleStates: [String : Data] = [:]
         for (moduleID, data) in restoredModuleStates {
             moduleStates[moduleID.rawValue] = data
         }
@@ -203,7 +203,7 @@ public final class DexMainWindowController: NSWindowController, NSWindowDelegate
         restoredModuleStates = Dictionary(uniqueKeysWithValues: snapshot.moduleStates.map { key, value in
             (DexModuleID(rawValue: key), value)
         })
-        let lastEntryIDs: [DexModuleID: Int] = Dictionary(uniqueKeysWithValues: snapshot.lastEntryIDs.map { key, value in
+        let lastEntryIDs: [DexModuleID : Int] = Dictionary(uniqueKeysWithValues: snapshot.lastEntryIDs.map { key, value in
             (DexModuleID(rawValue: key), value)
         })
         navigator.restore(
@@ -550,17 +550,17 @@ private struct RestorableWindowState: Codable, Sendable {
     let destination: DexDestination
     let backHistory: [DexDestination]
     let forwardHistory: [DexDestination]
-    let lastEntryIDs: [String: Int]
-    let searchTexts: [String: String]
-    let moduleStates: [String: Data]
+    let lastEntryIDs: [String : Int]
+    let searchTexts: [String : String]
+    let moduleStates: [String : Data]
 
     init(
         destination: DexDestination,
         backHistory: [DexDestination],
         forwardHistory: [DexDestination],
-        lastEntryIDs: [String: Int],
-        searchTexts: [String: String],
-        moduleStates: [String: Data]
+        lastEntryIDs: [String : Int],
+        searchTexts: [String : String],
+        moduleStates: [String : Data]
     ) {
         self.destination = destination
         self.backHistory = backHistory
@@ -575,9 +575,9 @@ private struct RestorableWindowState: Codable, Sendable {
         destination = try container.decode(DexDestination.self, forKey: .destination)
         backHistory = try container.decode([DexDestination].self, forKey: .backHistory)
         forwardHistory = try container.decode([DexDestination].self, forKey: .forwardHistory)
-        lastEntryIDs = try container.decode([String: Int].self, forKey: .lastEntryIDs)
-        searchTexts = try container.decode([String: String].self, forKey: .searchTexts)
-        moduleStates = try container.decodeIfPresent([String: Data].self, forKey: .moduleStates) ?? [:]
+        lastEntryIDs = try container.decode([String : Int].self, forKey: .lastEntryIDs)
+        searchTexts = try container.decode([String : String].self, forKey: .searchTexts)
+        moduleStates = try container.decodeIfPresent([String : Data].self, forKey: .moduleStates) ?? [:]
     }
 }
 

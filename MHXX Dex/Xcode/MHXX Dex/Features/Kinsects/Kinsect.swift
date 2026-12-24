@@ -119,7 +119,7 @@ struct Kinsect: RowDecodable, Hashable, Sendable {
 /// (`{"<ISKinsect_ID>": [<upgrade ISKinsect_ID>, …]}`), children in the exe's order. The form adds
 /// the roots 1, 128, 255, 256 and 257, the kinsects nothing upgrades into, in ID order.
 enum KinsectTree {
-    static let upgrades: [Int: [Int]] = {
+    static let upgrades: [Int : [Int]] = {
         guard let url = Bundle.main.url(forResource: "KinsectTree", withExtension: "json") else { return [:] }
         return (try? WeaponTree.decode(Data(contentsOf: url))) ?? [:]
     }()

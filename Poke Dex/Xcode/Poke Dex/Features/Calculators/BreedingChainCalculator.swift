@@ -238,7 +238,7 @@ enum BreedingChainData {
         version: GameVersion,
         in database: Database,
         language: GameLanguage
-    ) async throws(DatabaseError) -> [Int: [BreedingMoveLearner]] {
+    ) async throws(DatabaseError) -> [Int : [BreedingMoveLearner]] {
         let uniqueIDs = Array(Set(moveIDs)).sorted()
         guard !uniqueIDs.isEmpty else { return [:] }
         let lang = language.rawValue
@@ -255,7 +255,7 @@ enum BreedingChainData {
             ORDER BY mv.MV_ID, mv.PM_ID, mv.LV_ID
             """
         let rows = try await database.rows(sql)
-        var grouped: [Int: [BreedingMoveLearner]] = [:]
+        var grouped: [Int : [BreedingMoveLearner]] = [:]
         for row in rows {
             let moveID = try row.int("MV_ID")
             let pokemonID = try row.int("PM_ID")
@@ -294,7 +294,7 @@ enum BreedingChainEngine {
         target: BreedingPokemon,
         selectedMoves: [BreedingMoveOption],
         allPokemon: [BreedingPokemon],
-        learnersByMove: [Int: [BreedingMoveLearner]],
+        learnersByMove: [Int : [BreedingMoveLearner]],
         maxDepth: Int = 3,
         maxChainsPerMove: Int = 50
     ) -> [BreedingChain] {
@@ -304,7 +304,7 @@ enum BreedingChainEngine {
         let eggLabel = String(localized: "Egg")
 
         // Build Egg Group -> breedable fathers adjacency map for fast BFS.
-        var fathersByEggGroup: [Int: [BreedingPokemon]] = [:]
+        var fathersByEggGroup: [Int : [BreedingPokemon]] = [:]
         for mon in allPokemon where mon.canBeFather {
             for group in mon.breedableEggGroups {
                 fathersByEggGroup[group, default: []].append(mon)
@@ -316,9 +316,9 @@ enum BreedingChainEngine {
 
         // 1. If 2+ moves are selected, find direct non-Egg fathers that can pass ALL selected moves simultaneously.
         if selectedMoves.count > 1 {
-            var directLearnersPerMove: [Int: [Int: String]] = [:]
+            var directLearnersPerMove: [Int : [Int: String]] = [:]
             for move in selectedMoves {
-                var map: [Int: String] = [:]
+                var map: [Int : String] = [:]
                 for learner in learnersByMove[move.moveID] ?? [] where !learner.isEggMove {
                     guard let mon = pokemonByID[learner.pokemonID],
                           mon.canBeFather,
@@ -368,7 +368,7 @@ enum BreedingChainEngine {
         // 2. Per-move shortest-path BFS (Direct -> 2-step -> 3-step).
         for move in selectedMoves {
             let learners = learnersByMove[move.moveID] ?? []
-            var nonEggMethodByPM: [Int: String] = [:]
+            var nonEggMethodByPM: [Int : String] = [:]
             var eggLearnerIDs = Set<Int>()
 
             for learner in learners {

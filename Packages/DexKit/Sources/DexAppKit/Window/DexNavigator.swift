@@ -24,13 +24,13 @@ public final class DexNavigator {
 
     /// Per-module count incremented on explicit cross-link navigation (`go(to:)`), not sidebar
     /// switches or back/forward, so the target module clears its search and filters.
-    public private(set) var linkNavigations: [DexModuleID: Int] = [:]
+    public private(set) var linkNavigations: [DexModuleID : Int] = [:]
 
     public var canGoBack: Bool { !backHistory.isEmpty }
     public var canGoForward: Bool { !forwardHistory.isEmpty }
 
     /// Each module's last selection, restored when the user returns to the module.
-    @ObservationIgnored private var lastEntryIDs: [DexModuleID: Int] = [:]
+    @ObservationIgnored private var lastEntryIDs: [DexModuleID : Int] = [:]
 
     private static let historyLimit = 100
 
@@ -40,7 +40,7 @@ public final class DexNavigator {
     }
 
     /// Each module's last selected entry ID, for window state restoration.
-    public var savedLastEntryIDs: [DexModuleID: Int] {
+    public var savedLastEntryIDs: [DexModuleID : Int] {
         lastEntryIDs
     }
 
@@ -50,7 +50,7 @@ public final class DexNavigator {
         destination: DexDestination,
         backHistory: [DexDestination],
         forwardHistory: [DexDestination],
-        lastEntryIDs: [DexModuleID: Int]
+        lastEntryIDs: [DexModuleID : Int]
     ) {
         self.lastEntryIDs = lastEntryIDs
         self.backHistory = Array(backHistory.suffix(Self.historyLimit))

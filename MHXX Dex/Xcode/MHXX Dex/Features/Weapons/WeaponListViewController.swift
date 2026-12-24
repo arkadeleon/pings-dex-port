@@ -28,13 +28,13 @@ final class WeaponListViewController: NSViewController {
 
     private var weaponType = WeaponType.greatSword
     /// One outline per class, made on the first visit, each with its own column layout.
-    private var tables: [WeaponType: OutlineTable<WeaponDetail>] = [:]
+    private var tables: [WeaponType : OutlineTable<WeaponDetail>] = [:]
     private let tableContainer = NSView()
     private let emptyState = EmptyStateView()
 
     /// The loaded weapons by class, each weapon's class, and the bowguns' ammo for the filter.
-    private var weaponsByType: [WeaponType: [WeaponDetail]] = [:]
-    private var typeByID: [Int: WeaponType] = [:]
+    private var weaponsByType: [WeaponType : [WeaponDetail]] = [:]
+    private var typeByID: [Int : WeaponType] = [:]
     private var ammoIndex: WeaponAmmoIndex = [:]
 
     private var observationTasks: [Task<Void, Never>] = []

@@ -205,7 +205,7 @@ final class MonsterDetailViewController: NSViewController {
                 let monster = try await Monster.find(monsterID, in: database, language: request.language)
                 var content: MonsterDetailContent?
                 if let monster {
-                    var rows: [MonsterDetailSection: [DetailRow]] = [:]
+                    var rows: [MonsterDetailSection : [DetailRow]] = [:]
                     for section in sections {
                         rows[section] = try await section.rows(monsterID: monsterID, in: database, language: request.language)
                     }
@@ -268,7 +268,7 @@ final class MonsterDetailViewController: NSViewController {
 /// A loaded monster's tables.
 private struct MonsterDetailContent: Sendable {
     let monster: Monster
-    let rows: [MonsterDetailSection: [DetailRow]]
+    let rows: [MonsterDetailSection : [DetailRow]]
     let dropRanks: [MonsterDropRank]
 }
 

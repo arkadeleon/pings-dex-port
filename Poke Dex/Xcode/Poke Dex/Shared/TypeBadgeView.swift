@@ -108,7 +108,7 @@ final class TypeBadgePairView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func configure(primary: PokeType?, secondary: PokeType? = nil, names: [PokeType: String] = [:]) {
+    func configure(primary: PokeType?, secondary: PokeType? = nil, names: [PokeType : String] = [:]) {
         if let primary {
             primaryBadge.isHidden = false
             primaryBadge.configure(type: primary, name: names[primary])

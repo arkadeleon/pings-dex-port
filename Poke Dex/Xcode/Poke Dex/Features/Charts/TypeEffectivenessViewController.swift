@@ -35,7 +35,7 @@ final class TypeEffectivenessViewController: NSViewController {
 
     private var normalChart: TypeEffectiveness?
     private var inverseChart: TypeEffectiveness?
-    private var typeNames: [PokeType: String] = [:]
+    private var typeNames: [PokeType : String] = [:]
     private var isInverseRule = false
     private var selectedPrimaryType: PokeType = .fire
     private var selectedSecondaryType: PokeType?
@@ -503,7 +503,7 @@ private final class TypeMatrixGridView: NSView {
     var onHighlightChange: ((PokeType?, PokeType?, Double?) -> Void)?
 
     private var chart: TypeEffectiveness?
-    private var typeNames: [PokeType: String] = [:]
+    private var typeNames: [PokeType : String] = [:]
 
     private var lockedRow: Int?
     private var lockedCol: Int?
@@ -528,7 +528,7 @@ private final class TypeMatrixGridView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func configure(chart: TypeEffectiveness, typeNames: [PokeType: String]) {
+    func configure(chart: TypeEffectiveness, typeNames: [PokeType : String]) {
         self.chart = chart
         self.typeNames = typeNames
         frame.size = intrinsicContentSize
@@ -659,7 +659,7 @@ private final class TypeMatrixGridView: NSView {
         let cornerRect = NSRect(x: 0, y: 0, width: Self.rowHeaderWidth, height: Self.colHeaderHeight)
         let cornerStyle = NSMutableParagraphStyle()
         cornerStyle.alignment = .center
-        let cornerAttrs: [NSAttributedString.Key: Any] = [
+        let cornerAttrs: [NSAttributedString.Key : Any] = [
             .font: NSFont.systemFont(ofSize: 9.5, weight: .medium),
             .foregroundColor: NSColor.secondaryLabelColor,
             .paragraphStyle: cornerStyle,
@@ -773,7 +773,7 @@ private final class TypeMatrixGridView: NSView {
         let style = NSMutableParagraphStyle()
         style.alignment = .center
         style.lineBreakMode = .byTruncatingTail
-        let attrs: [NSAttributedString.Key: Any] = [
+        let attrs: [NSAttributedString.Key : Any] = [
             .font: NSFont.systemFont(ofSize: fontSize, weight: .semibold),
             .foregroundColor: type.foregroundColor,
             .paragraphStyle: style,
@@ -817,7 +817,7 @@ private final class TypeMatrixGridView: NSView {
             badgeColor.setFill()
             path.fill()
 
-            let attrs: [NSAttributedString.Key: Any] = [
+            let attrs: [NSAttributedString.Key : Any] = [
                 .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .bold),
                 .foregroundColor: NSColor.white,
                 .paragraphStyle: style,
@@ -834,7 +834,7 @@ private final class TypeMatrixGridView: NSView {
                 withAttributes: attrs
             )
         } else {
-            let attrs: [NSAttributedString.Key: Any] = [
+            let attrs: [NSAttributedString.Key : Any] = [
                 .font: NSFont.systemFont(ofSize: 11, weight: .regular),
                 .foregroundColor: NSColor.quaternaryLabelColor,
                 .paragraphStyle: style,

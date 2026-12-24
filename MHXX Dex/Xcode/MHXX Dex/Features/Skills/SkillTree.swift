@@ -44,8 +44,8 @@ struct SkillTree: Hashable, Sendable {
     }
 
     private static func trees(_ rows: [Row]) throws(DatabaseError) -> [SkillTree] {
-        var skills: [Int: [Skill]] = [:]
-        var names: [Int: String] = [:]
+        var skills: [Int : [Skill]] = [:]
+        var names: [Int : String] = [:]
         for row in rows {
             let treeID = try row.int("SklTree_ID")
             names[treeID] = try row.string("SklTree_Name")

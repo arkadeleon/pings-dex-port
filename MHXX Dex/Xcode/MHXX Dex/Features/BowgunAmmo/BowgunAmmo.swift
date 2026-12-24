@@ -104,7 +104,7 @@ struct BowgunAmmo: RowDecodable, Hashable, Sendable {
     let type: Int
     let rarity: Int
     /// By column ID, such as `A01_1`.
-    let loads: [String: Load]
+    let loads: [String : Load]
 
     var iconName: String {
         String(format: "Wpn_%02d%02d", type, rarity)
@@ -115,7 +115,7 @@ struct BowgunAmmo: RowDecodable, Hashable, Sendable {
         name = try row.string("Wpn_Name")
         type = try row.int("Wpn_Type_ID")
         rarity = try row.int("Rare")
-        var loads: [String: Load] = [:]
+        var loads: [String : Load] = [:]
         for ammo in Ammo.all {
             for level in ammo.levels {
                 let column = ammo.columnID(level: level)

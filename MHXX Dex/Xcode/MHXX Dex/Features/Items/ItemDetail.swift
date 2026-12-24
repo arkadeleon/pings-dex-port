@@ -396,7 +396,7 @@ enum ItemDetailSection: String, CaseIterable, Sendable {
     }
 
     /// Where the row's cells lead, by column index, in the linked module's own IDs.
-    private func links(_ row: Row, itemName: String) throws(DatabaseError) -> [Int: Destination] {
+    private func links(_ row: Row, itemName: String) throws(DatabaseError) -> [Int : Destination] {
         func item(_ column: String) throws(DatabaseError) -> Destination {
             Destination(module: .item, entryID: try row.int(column))
         }

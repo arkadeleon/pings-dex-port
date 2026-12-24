@@ -64,7 +64,7 @@ final class PokemonModuleController: DexModuleController {
                                             created.identifier = Self.typeCellIdentifier
                                             return created
                                         }()
-                                    var names: [PokeType: String] = [pokemon.type1: pokemon.type1Name]
+                                    var names: [PokeType : String] = [pokemon.type1: pokemon.type1Name]
                                     if let t2 = pokemon.type2, let t2Name = pokemon.type2Name {
                                         names[t2] = t2Name
                                     }

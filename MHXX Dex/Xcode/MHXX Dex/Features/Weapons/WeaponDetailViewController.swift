@@ -176,7 +176,7 @@ final class WeaponDetailViewController: NSViewController {
                 let database = try databaseResult.get()
                 var content: WeaponDetailContent?
                 if let detail = try await WeaponDetail.find(weaponID, in: database, language: request.language) {
-                    var rows: [WeaponDetailSection: [DetailRow]] = [:]
+                    var rows: [WeaponDetailSection : [DetailRow]] = [:]
                     for section in sections where section.applies(to: detail.weapon.type) {
                         rows[section] = try await section.rows(weaponID: weaponID, in: database, language: request.language)
                     }
@@ -297,7 +297,7 @@ final class WeaponDetailViewController: NSViewController {
 /// A loaded weapon and its tables.
 private struct WeaponDetailContent: Sendable {
     let detail: WeaponDetail
-    let rows: [WeaponDetailSection: [DetailRow]]
+    let rows: [WeaponDetailSection : [DetailRow]]
 }
 
 /// What the weapon detail shows, compared to skip reloading when nothing changed.

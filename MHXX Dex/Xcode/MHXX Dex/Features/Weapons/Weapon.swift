@@ -150,13 +150,13 @@ struct Weapon: RowDecodable, Hashable {
 /// simply the weapons nothing upgrades into.
 enum WeaponTree {
     /// Upgrades by weapon ID.
-    static let upgrades: [Int: [Int]] = {
+    static let upgrades: [Int : [Int]] = {
         guard let url = Bundle.main.url(forResource: "WeaponTree", withExtension: "json") else { return [:] }
         return (try? decode(Data(contentsOf: url))) ?? [:]
     }()
 
-    static func decode(_ data: Data) throws -> [Int: [Int]] {
-        let json = try JSONDecoder().decode([String: [Int]].self, from: data)
+    static func decode(_ data: Data) throws -> [Int : [Int]] {
+        let json = try JSONDecoder().decode([String : [Int]].self, from: data)
         return Dictionary(uniqueKeysWithValues: json.compactMap { key, value in Int(key).map { ($0, value) } })
     }
 }

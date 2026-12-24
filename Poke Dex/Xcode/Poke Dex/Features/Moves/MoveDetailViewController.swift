@@ -366,7 +366,7 @@ final class MoveDetailViewController: NSViewController {
             : currentLearners.filter { $0.methodCategory == selectedCategory }
 
         let rows: [DetailRow] = filtered.enumerated().map { index, learner in
-            var styles: [Int: TableCellStyle] = [
+            var styles: [Int : TableCellStyle] = [
                 2: TableCellStyle(background: learner.type1.dexColor, textColor: learner.type1.dexForegroundColor, isBold: true),
             ]
             if let type2 = learner.type2 {

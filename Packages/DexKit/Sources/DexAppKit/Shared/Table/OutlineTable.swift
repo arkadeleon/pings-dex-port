@@ -38,7 +38,7 @@ public final class OutlineTable<Row>: NSObject, NSOutlineViewDataSource, NSOutli
     private let columns: TableColumnSet<Row>
     /// Every row's node, in source order.
     private var sourceNodes: [Node] = []
-    private var nodesByID: [Int: Node] = [:]
+    private var nodesByID: [Int : Node] = [:]
     /// The rows at the top: the tree's roots, or every included row while flat.
     private var topLevel: [Node] = []
     private var isFlat = false

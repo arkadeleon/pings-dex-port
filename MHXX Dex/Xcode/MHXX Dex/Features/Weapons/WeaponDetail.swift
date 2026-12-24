@@ -280,7 +280,7 @@ enum WeaponDetailSection: CaseIterable, Sendable {
         }
     }
 
-    private func rows(sql: String, _ weaponID: Int, in database: Database, makeRow: (Row) throws(DatabaseError) -> ([DetailValue], [Int: Destination])) async throws(DatabaseError) -> [DetailRow] {
+    private func rows(sql: String, _ weaponID: Int, in database: Database, makeRow: (Row) throws(DatabaseError) -> ([DetailValue], [Int : Destination])) async throws(DatabaseError) -> [DetailRow] {
         try await database.rows(sql, [SQLValue(weaponID)]).enumerated().map { index, row throws(DatabaseError) in
             let (values, links) = try makeRow(row)
             return DetailRow(index: index, values: values, links: links)
@@ -294,8 +294,8 @@ extension WeaponTree {
         parents[id]
     }
 
-    private static let parents: [Int: Int] = {
-        var parents: [Int: Int] = [:]
+    private static let parents: [Int : Int] = {
+        var parents: [Int : Int] = [:]
         for (parent, children) in upgrades {
             for child in children {
                 parents[child] = parent

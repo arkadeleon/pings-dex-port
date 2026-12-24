@@ -15,26 +15,26 @@ public struct EntryDetail: Sendable {
     public var badges: [String]
     public var stats: [(label: String, value: String)]
     /// Where a stat's value leads, by its index in `stats`, such as a quest's location.
-    public var statLinks: [Int: DexDestination]
+    public var statLinks: [Int : DexDestination]
     /// Stats drawn as more than text, by index in `stats`; their text names them for VoiceOver.
-    public var statViews: [Int: DetailStatView]
+    public var statViews: [Int : DetailStatView]
     /// Captioned images after the stats, such as equipment screenshots or Pokémon artwork.
     public var pictures: [(imageName: String, caption: String?)]
     /// A paragraph after the stats, such as an award's description.
     public var text: String?
     /// Each section's rows, by section ID. A section without rows is empty.
-    public var rows: [String: [DetailRow]]
+    public var rows: [String : [DetailRow]]
 
     public init(
         iconName: String? = nil,
         title: String,
         badges: [String] = [],
         stats: [(label: String, value: String)] = [],
-        statLinks: [Int: DexDestination] = [:],
-        statViews: [Int: DetailStatView] = [:],
+        statLinks: [Int : DexDestination] = [:],
+        statViews: [Int : DetailStatView] = [:],
         pictures: [(imageName: String, caption: String?)] = [],
         text: String? = nil,
-        rows: [String: [DetailRow]] = [:]
+        rows: [String : [DetailRow]] = [:]
     ) {
         self.iconName = iconName
         self.title = title
@@ -97,7 +97,7 @@ public final class EntryDetailViewController: NSViewController {
     private let textField = NSTextField(wrappingLabelWithString: "")
     private var sections: [(spec: DetailSectionSpec, view: DetailSectionView, table: DetailTable)] = []
     private let selectionGroup = DetailSelectionGroup()
-    private var statLinks: [Int: DexDestination] = [:]
+    private var statLinks: [Int : DexDestination] = [:]
 
     private var observationTasks: [Task<Void, Never>] = []
     private var loadTask: Task<Void, Never>?

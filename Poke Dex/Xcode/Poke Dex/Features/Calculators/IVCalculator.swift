@@ -80,10 +80,10 @@ struct IVPokemon: Identifiable, Hashable, Sendable {
 /// One level observation (observed stats + EVs at a given Level) used to narrow possible IVs.
 struct IVObservation: Equatable, Hashable, Sendable {
     var level: Int
-    var stats: [PokeStat: Int]
-    var evs: [PokeStat: Int]
+    var stats: [PokeStat : Int]
+    var evs: [PokeStat : Int]
 
-    init(level: Int, stats: [PokeStat: Int], evs: [PokeStat: Int] = [:]) {
+    init(level: Int, stats: [PokeStat : Int], evs: [PokeStat : Int] = [:]) {
         self.level = level
         self.stats = stats
         self.evs = evs
@@ -110,7 +110,7 @@ struct IVStatResult: Equatable, Hashable, Sendable {
 
 /// Complete IV calculation result across all 6 stats plus possible Hidden Power types.
 struct IVCalculationResult: Equatable, Sendable {
-    let statResults: [PokeStat: IVStatResult]
+    let statResults: [PokeStat : IVStatResult]
     let hiddenPowerTypes: [PokeType]
 
     var isCompletelyValid: Bool {
@@ -158,7 +158,7 @@ enum IVCalculatorEngine {
         nature: Nature?,
         observations: [IVObservation]
     ) -> IVCalculationResult {
-        var results: [PokeStat: IVStatResult] = [:]
+        var results: [PokeStat : IVStatResult] = [:]
 
         for stat in PokeStat.allCases {
             let base = baseStats[stat]
@@ -200,7 +200,7 @@ enum IVCalculatorEngine {
     }
 
     /// Derives all possible Hidden Power types from narrowed IV parity sets (`O(2^6) = 64` max).
-    private static func possibleHiddenPowerTypes(from results: [PokeStat: IVStatResult]) -> [PokeType] {
+    private static func possibleHiddenPowerTypes(from results: [PokeStat : IVStatResult]) -> [PokeType] {
         func parities(for stat: PokeStat) -> [Int] {
             guard let ivs = results[stat]?.possibleIVs, !ivs.isEmpty else { return [] }
             let hasEven = ivs.contains { $0 % 2 == 0 }

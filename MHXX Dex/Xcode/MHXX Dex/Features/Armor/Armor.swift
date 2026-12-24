@@ -93,7 +93,7 @@ struct Armor: RowDecodable, Hashable {
     /// skill trees each has points in.
     static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [Armor] {
         var armor = try await database.fetch(Armor.self, select(language) + " WHERE A.Amr_ID > 0 ORDER BY A.Amr_ID")
-        var trees: [Int: Set<Int>] = [:]
+        var trees: [Int : Set<Int>] = [:]
         for row in try await database.rows("SELECT Amr_ID, SklTree_ID FROM DB_SklTreetoAmr WHERE Amr_ID > 0") {
             trees[try row.int("Amr_ID"), default: []].insert(try row.int("SklTree_ID"))
         }

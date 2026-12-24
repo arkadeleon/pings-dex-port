@@ -62,7 +62,7 @@ final class ArenaGearSetsView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func setGear(_ gear: [ArenaGearSet: ArenaGear], keepsSelection: Bool) {
+    func setGear(_ gear: [ArenaGearSet : ArenaGear], keepsSelection: Bool) {
         for view in setViews {
             view.setGear(gear[view.set] ?? ArenaGear(), keepsSelection: keepsSelection)
         }

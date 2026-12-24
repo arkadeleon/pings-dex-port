@@ -69,7 +69,7 @@ final class CatchRateViewController: NSViewController {
     }
 
     private var allPokemon: [CatchRatePokemon] = []
-    private var ballNames: [PokeBallKind: String] = [:]
+    private var ballNames: [PokeBallKind : String] = [:]
     private var selectedPokemonID: Int = 150 // Mewtwo (classic catch-rate benchmark; falls back to first if missing)
     private var pendingRestoredState: RestorableState?
 

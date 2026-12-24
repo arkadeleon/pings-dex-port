@@ -76,8 +76,8 @@ final class MoveFilters {
 
     /// Refreshes localized option labels from the loaded moves while preserving selections.
     func updateOptions(from moves: [Move]) {
-        var typeNames: [Int: String] = [:]
-        var categoryNames: [Int: String] = [:]
+        var typeNames: [Int : String] = [:]
+        var categoryNames: [Int : String] = [:]
         for move in moves {
             typeNames[move.type.rawValue] = move.typeName
             categoryNames[move.category.rawValue] = move.categoryName

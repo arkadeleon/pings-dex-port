@@ -92,7 +92,7 @@ struct Decoration: RowDecodable, Hashable {
 
     private static func numbered(_ decorations: [Decoration]) -> [Decoration] {
         let counts = Dictionary(grouping: decorations, by: \.itemID).mapValues(\.count)
-        var seen: [Int: Int] = [:]
+        var seen: [Int : Int] = [:]
         return decorations.map { decoration in
             var decoration = decoration
             if counts[decoration.itemID, default: 0] > 1 {

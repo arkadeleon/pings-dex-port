@@ -55,7 +55,7 @@ struct HunterForHireQuest: RowDecodable, Hashable, Sendable {
     /// in memory.
     static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [HunterForHireQuest] {
         var quests = try await database.fetch(HunterForHireQuest.self, select(language) + " WHERE A.Hfh_ID > 0 ORDER BY A.Hfh_ID")
-        var names: [Int: String] = [:]
+        var names: [Int : String] = [:]
         for row in try await database.rows("SELECT Mon_ID, \(language.column("Mon_Name_")) AS Mon_Name FROM ID_Mon_Name") {
             names[try row.int("Mon_ID")] = try row.string("Mon_Name")
         }
@@ -118,7 +118,7 @@ struct HunterForHireQuest: RowDecodable, Hashable, Sendable {
         }
 
         let ids = quest.monsterIDs.filter { $0 >= 0 }
-        var names: [Int: String] = [:]
+        var names: [Int : String] = [:]
         if !ids.isEmpty {
             for row in try await database.rows(
                 "SELECT Mon_ID, \(language.column("Mon_Name_")) AS Mon_Name FROM ID_Mon_Name WHERE Mon_ID IN (\(Set(ids).sorted().map(String.init).joined(separator: ", ")))"
@@ -166,7 +166,7 @@ final class HunterForHireFilters {
         [level, location, monster]
     }
 
-    nonisolated static let levelRanges: [Int: ClosedRange<Int>] = [5: 23...25, 6: 26...29, 7: 30...33]
+    nonisolated static let levelRanges: [Int : ClosedRange<Int>] = [5: 23...25, 6: 26...29, 7: 30...33]
 
     func matches(_ quest: HunterForHireQuest) -> Bool {
         level.selection.allSatisfy { Self.levelRanges[$0]?.contains(quest.levelID) ?? false }

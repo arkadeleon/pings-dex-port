@@ -150,16 +150,16 @@ enum MonsterDetailSection: CaseIterable, Sendable {
     }
 
     /// Where the row's cells lead, by column index. A trap row leads to its item.
-    private func links(_ row: Row) throws(DatabaseError) -> [Int: Destination] {
+    private func links(_ row: Row) throws(DatabaseError) -> [Int : Destination] {
         guard self == .trap, let itemID = try row.optionalInt("Trap_Itm_ID") else { return [:] }
         return [0: Destination(module: .item, entryID: itemID)]
     }
 
     /// How cells stand out, by column index: form `w`'s `CellFormatting` handler bolds
     /// physical hitzones of 45 and up and shades element hitzones by strength.
-    private func styles(_ row: Row) throws(DatabaseError) -> [Int: TableCellStyle] {
+    private func styles(_ row: Row) throws(DatabaseError) -> [Int : TableCellStyle] {
         guard self == .hitzone else { return [:] }
-        var styles: [Int: TableCellStyle] = [:]
+        var styles: [Int : TableCellStyle] = [:]
         for (index, column) in Self.hitzoneValueColumns.enumerated() {
             let value = try row.int(column)
             if let element = HitzoneElement.allCases.first(where: { $0.columnID == column }) {

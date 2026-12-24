@@ -94,7 +94,7 @@ struct HornMelody: RowDecodable, Hashable, Sendable {
     static func detail(_ id: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> EntryDetail? {
         guard let melody = try await find(id, in: database, language: language) else { return nil }
         var detail = EntryDetail(title: melody.effect)
-        var categories: [Int: String] = [:]
+        var categories: [Int : String] = [:]
         for row in try await database.rows("SELECT Wpn_HHSongCategory_ID AS ID, \(language.column("Wpn_HHSongCategory_")) AS Name FROM ID_Wpn_HHSongCategory") {
             categories[try row.int("ID")] = try row.string("Name")
         }

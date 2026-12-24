@@ -16,10 +16,10 @@ final class PokemonTypeMatchupsView: NSView {
     private let abilityPopUp: NSPopUpButton
     private let rowsStack = NSStackView()
 
-    private var normalMatchups: [PokeType: Double] = [:]
-    private var inverseMatchups: [PokeType: Double] = [:]
+    private var normalMatchups: [PokeType : Double] = [:]
+    private var inverseMatchups: [PokeType : Double] = [:]
     private var abilityMatchups: [PokemonDetail.AbilityMatchup] = []
-    private var typeNames: [PokeType: String] = [:]
+    private var typeNames: [PokeType : String] = [:]
 
     override init(frame frameRect: NSRect) {
         ruleControl = NSSegmentedControl(
@@ -75,10 +75,10 @@ final class PokemonTypeMatchupsView: NSView {
     }
 
     func configure(
-        normal: [PokeType: Double],
-        inverse: [PokeType: Double],
+        normal: [PokeType : Double],
+        inverse: [PokeType : Double],
         abilityMatchups: [PokemonDetail.AbilityMatchup],
-        typeNames: [PokeType: String]
+        typeNames: [PokeType : String]
     ) {
         self.normalMatchups = normal
         self.inverseMatchups = inverse
@@ -106,7 +106,7 @@ final class PokemonTypeMatchupsView: NSView {
         let isInverse = ruleControl.selectedSegment == 1
         abilityPopUp.isHidden = isInverse || abilityMatchups.isEmpty
 
-        let activeMatchups: [PokeType: Double]
+        let activeMatchups: [PokeType : Double]
         if isInverse {
             activeMatchups = inverseMatchups
         } else if let tag = abilityPopUp.selectedItem?.tag, tag >= 0, abilityMatchups.indices.contains(tag) {

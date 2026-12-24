@@ -65,12 +65,12 @@ enum GameVersion: Int, CaseIterable, Codable, Sendable {
     static func databaseNames(
         in database: Database,
         language: GameLanguage
-    ) async throws(DatabaseError) -> [Int: String] {
+    ) async throws(DatabaseError) -> [Int : String] {
         let col = "ID_Game_\(language.rawValue)"
         let rows = try await database.rows(
             "SELECT ID_Game_ID, \(col), ID_Game_0 FROM ID_ID_Game WHERE ID_Game_ID > 0 ORDER BY ID_Game_ID"
         )
-        var result: [Int: String] = [:]
+        var result: [Int : String] = [:]
         for row in rows {
             let id = try row.int("ID_Game_ID")
             let localized = try row.optionalString(col)?.trimmingCharacters(in: .whitespacesAndNewlines)

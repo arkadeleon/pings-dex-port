@@ -79,11 +79,11 @@ final class PokemonFilters {
 
     /// Refreshes localized filter option labels from the loaded Pokémon rows while preserving selections.
     func updateOptions(from pokemonList: [Pokemon]) {
-        var typeNames: [Int: String] = [:]
-        var eggGroups: [Int: String] = [:]
-        var colors: [Int: String] = [:]
-        var genders: [Int: String] = [:]
-        var evoStages: [Int: String] = [:]
+        var typeNames: [Int : String] = [:]
+        var eggGroups: [Int : String] = [:]
+        var colors: [Int : String] = [:]
+        var genders: [Int : String] = [:]
+        var evoStages: [Int : String] = [:]
 
         for pm in pokemonList {
             typeNames[pm.type1.rawValue] = pm.type1Name

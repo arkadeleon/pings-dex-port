@@ -99,7 +99,7 @@ struct Quest: RowDecodable, Hashable, Sendable {
     /// Every quest, as form `c`'s query without its filter clauses (`QuestFilters` applies them).
     static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [Quest] {
         var quests = try await database.fetch(Quest.self, select(language) + " WHERE A.Qst_ID > 0 ORDER BY A.Qst_ID")
-        var names: [Int: String] = [:]
+        var names: [Int : String] = [:]
         for row in try await database.rows("SELECT Mon_ID, \(language.column("Mon_Name_")) AS Mon_Name FROM ID_Mon_Name") {
             names[try row.int("Mon_ID")] = try row.string("Mon_Name")
         }

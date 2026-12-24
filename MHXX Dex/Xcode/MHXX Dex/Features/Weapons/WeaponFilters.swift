@@ -160,7 +160,7 @@ final class BowgunAmmoFilter {
     }
 
     /// Whether a bowgun with `ammo` (item ID → whether it has special fire) passes.
-    func matches(_ ammo: [Int: Bool]) -> Bool {
+    func matches(_ ammo: [Int : Bool]) -> Bool {
         guard let firstID = first.selection.first else { return true }
         guard let hasSpecialFire = ammo[firstID], hasSpecialFire || specialFire.selection.isEmpty else { return false }
         guard let secondID = second.selection.first, secondID != firstID else { return true }
@@ -170,7 +170,7 @@ final class BowgunAmmoFilter {
 
 /// The ammo each bowgun loads: item ID → whether some row loading it has special fire.
 /// Built from `DB_Wpn_Gun` rows with `LoadQty > 0`, as the exe's ammo filter reads them.
-typealias WeaponAmmoIndex = [Int: [Int: Bool]]
+typealias WeaponAmmoIndex = [Int : [Int: Bool]]
 
 /// The class filters' options, named in one game data language.
 struct WeaponFilterOptionNames: Sendable {

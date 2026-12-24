@@ -164,7 +164,7 @@ final class ItemModuleController: DexModuleController {
                 ],
                 pictures: [(item.artworkName, nil)],
                 text: item.description.isEmpty ? nil : item.description,
-                rows: [SectionID.evolutions: evoRows]
+                rows: [SectionID.evolutions : evoRows]
             )
         }
     }

@@ -109,12 +109,12 @@ enum PokeType: Int, CaseIterable, Hashable, Codable, Sendable {
     static func localizedNames(
         in database: Database,
         language: GameLanguage
-    ) async throws(DatabaseError) -> [PokeType: String] {
+    ) async throws(DatabaseError) -> [PokeType : String] {
         let col = "ID_Type_\(language.rawValue)"
         let rows = try await database.rows(
             "SELECT ID_Type_ID, \(col), ID_Type_0 FROM ID_ID_Type WHERE ID_Type_ID > 0 ORDER BY ID_Type_ID"
         )
-        var result: [PokeType: String] = [:]
+        var result: [PokeType : String] = [:]
         result.reserveCapacity(18)
         for row in rows {
             let id = try row.int("ID_Type_ID")

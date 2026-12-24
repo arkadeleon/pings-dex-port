@@ -25,10 +25,10 @@ final class IVCalculatorViewController: NSViewController {
     private let hiddenPowerBadgesStack = NSStackView()
     private let statusWarningLabel = NSTextField(labelWithString: "")
 
-    private var statBaseLabels: [PokeStat: NSTextField] = [:]
-    private var statNatureLabels: [PokeStat: NSTextField] = [:]
-    private var statRangeLabels: [PokeStat: NSTextField] = [:]
-    private var statDetailLabels: [PokeStat: NSTextField] = [:]
+    private var statBaseLabels: [PokeStat : NSTextField] = [:]
+    private var statNatureLabels: [PokeStat : NSTextField] = [:]
+    private var statRangeLabels: [PokeStat : NSTextField] = [:]
+    private var statDetailLabels: [PokeStat : NSTextField] = [:]
 
     private struct RestorableObservation: Codable, Sendable {
         let level: Int
@@ -46,7 +46,7 @@ final class IVCalculatorViewController: NSViewController {
     private var pendingRestoredObservations: [RestorableObservation]?
     private var allPokemon: [IVPokemon] = []
     private var allNatures: [Nature] = []
-    private var typeNames: [PokeType: String] = [:]
+    private var typeNames: [PokeType : String] = [:]
     private var selectedPokemonID: Int = 1
     private var selectedNatureID: Int = 1
 
@@ -402,7 +402,7 @@ final class IVCalculatorViewController: NSViewController {
         let row = IVObservationRowView(level: level)
         if prefillWithPerfectIVs, let mon = selectedPokemon {
             let nature = selectedNature
-            var stats: [PokeStat: Int] = [:]
+            var stats: [PokeStat : Int] = [:]
             for stat in PokeStat.allCases {
                 stats[stat] = IVCalculatorEngine.statValue(
                     stat: stat,
@@ -565,8 +565,8 @@ final class IVCalculatorViewController: NSViewController {
         observationRows.removeAll()
         for item in restored.prefix(6) {
             let row = IVObservationRowView(level: item.level)
-            var stats: [PokeStat: Int] = [:]
-            var evs: [PokeStat: Int] = [:]
+            var stats: [PokeStat : Int] = [:]
+            var evs: [PokeStat : Int] = [:]
             for (index, stat) in PokeStat.allCases.enumerated() {
                 if item.stats.indices.contains(index) {
                     stats[stat] = max(1, item.stats[index])
@@ -644,8 +644,8 @@ private final class IVObservationRowView: NSView {
     }
 
     private let levelField = NSTextField(string: "50")
-    private var statFields: [PokeStat: NSTextField] = [:]
-    private var evFields: [PokeStat: NSTextField] = [:]
+    private var statFields: [PokeStat : NSTextField] = [:]
+    private var evFields: [PokeStat : NSTextField] = [:]
     private let removeButton = NSButton(title: "−", target: nil, action: nil)
 
     init(level: Int) {
@@ -706,7 +706,7 @@ private final class IVObservationRowView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func setStats(_ stats: [PokeStat: Int], evs: [PokeStat: Int]) {
+    func setStats(_ stats: [PokeStat : Int], evs: [PokeStat : Int]) {
         for stat in PokeStat.allCases {
             statFields[stat]?.integerValue = stats[stat] ?? 0
             evFields[stat]?.integerValue = evs[stat] ?? 0
@@ -714,8 +714,8 @@ private final class IVObservationRowView: NSView {
     }
 
     func observation() -> IVObservation {
-        var stats: [PokeStat: Int] = [:]
-        var evs: [PokeStat: Int] = [:]
+        var stats: [PokeStat : Int] = [:]
+        var evs: [PokeStat : Int] = [:]
         for stat in PokeStat.allCases {
             stats[stat] = max(1, statFields[stat]?.integerValue ?? 1)
             evs[stat] = max(0, min(evFields[stat]?.integerValue ?? 0, 252))

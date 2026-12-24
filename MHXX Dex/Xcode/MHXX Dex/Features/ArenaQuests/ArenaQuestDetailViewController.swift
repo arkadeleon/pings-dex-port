@@ -206,7 +206,7 @@ final class ArenaQuestDetailViewController: NSViewController {
 private struct ArenaQuestDetailContent: Sendable {
     let quest: ArenaQuest
     let monsters: [DetailRow]
-    let gear: [ArenaGearSet: ArenaGear]
+    let gear: [ArenaGearSet : ArenaGear]
     let rewards: [DetailRow]
 }
 

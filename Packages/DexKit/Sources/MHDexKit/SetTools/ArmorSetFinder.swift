@@ -383,7 +383,7 @@ nonisolated private final class SearchContext {
                 return true
             }
 
-            var buckets: [GroupKey: [ArmorSetFinderDataset.ArmorRecord]] = [:]
+            var buckets: [GroupKey : [ArmorSetFinderDataset.ArmorRecord]] = [:]
             for piece in rawPieces {
                 var pts = Array(repeating: 0, count: targetTreeIDs.count)
                 for (treeID, pt) in piece.skills {
@@ -844,7 +844,7 @@ nonisolated private final class SearchContext {
             (.legs, chosenGroups[4]?.slots ?? 0, 1),
         ]
 
-        let jewelAssignment: [EquipmentSlot: [ArmorSetFinderDataset.JewelRecord]]
+        let jewelAssignment: [EquipmentSlot : [ArmorSetFinderDataset.JewelRecord]]
         if needsJewels {
             guard let solved = jewelSolver.solve(deficits: deficits, slotBuckets: slotCapacities) else {
                 return
@@ -884,7 +884,7 @@ nonisolated private final class SearchContext {
     }
 
     private func expandConcreteSets(
-        jewelAssignment: [EquipmentSlot: [ArmorSetFinderDataset.JewelRecord]],
+        jewelAssignment: [EquipmentSlot : [ArmorSetFinderDataset.JewelRecord]],
         torsoUpCount: Int,
         hasSecretArts: Bool,
         hasTalismanBoost: Bool
@@ -983,7 +983,7 @@ nonisolated private final class SearchContext {
 
     private func triggersNegativeSkill(
         chosenPieces: [ArmorSetFinderDataset.ArmorRecord?],
-        jewelAssignment: [EquipmentSlot: [ArmorSetFinderDataset.JewelRecord]],
+        jewelAssignment: [EquipmentSlot : [ArmorSetFinderDataset.JewelRecord]],
         torsoUpCount: Int,
         hasSecretArts: Bool,
         hasTalismanBoost: Bool
@@ -1258,7 +1258,7 @@ nonisolated private struct JewelSolver {
     func solve(
         deficits: [Int],
         slotBuckets: [(slot: EquipmentSlot, capacity: Int, multiplier: Int)]
-    ) -> [EquipmentSlot: [ArmorSetFinderDataset.JewelRecord]]? {
+    ) -> [EquipmentSlot : [ArmorSetFinderDataset.JewelRecord]]? {
         var remDeficits = deficits
         var remCaps = slotBuckets.map(\.capacity)
         let mults = slotBuckets.map(\.multiplier)
@@ -1343,7 +1343,7 @@ nonisolated private struct JewelSolver {
 
         guard backtrack() else { return nil }
 
-        var result: [EquipmentSlot: [ArmorSetFinderDataset.JewelRecord]] = [:]
+        var result: [EquipmentSlot : [ArmorSetFinderDataset.JewelRecord]] = [:]
         for (idx, bucket) in slotBuckets.enumerated() where !placed[idx].isEmpty {
             result[bucket.slot] = placed[idx]
         }

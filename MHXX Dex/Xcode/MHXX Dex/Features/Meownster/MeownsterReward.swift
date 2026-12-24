@@ -64,7 +64,7 @@ struct MeownsterReward: RowDecodable, Hashable, Sendable {
     /// those in memory.
     static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [MeownsterReward] {
         var rewards = try await database.fetch(MeownsterReward.self, select(language) + " WHERE A.PeliTeam_ID > 0 ORDER BY A.PeliTeam_ID")
-        var names: [Int: String] = [:]
+        var names: [Int : String] = [:]
         for row in try await database.rows("SELECT Mon_ID, \(language.column("Mon_Name_")) AS Mon_Name FROM ID_Mon_Name") {
             names[try row.int("Mon_ID")] = try row.string("Mon_Name")
         }

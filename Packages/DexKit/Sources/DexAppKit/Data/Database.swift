@@ -213,7 +213,7 @@ extension Database {
 /// `@unchecked Sendable` is sound because only the owning `Database` actor touches it.
 private final class Connection: @unchecked Sendable {
     let handle: OpaquePointer
-    var statements: [String: OpaquePointer] = [:]
+    var statements: [String : OpaquePointer] = [:]
 
     init(handle: OpaquePointer) {
         self.handle = handle

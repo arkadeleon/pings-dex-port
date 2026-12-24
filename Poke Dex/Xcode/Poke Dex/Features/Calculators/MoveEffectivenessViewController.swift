@@ -45,7 +45,7 @@ final class MoveEffectivenessViewController: NSViewController {
     private let summaryLabel = NSTextField(labelWithString: "")
 
     private let table: ListTable<MoveCoverageEntry>
-    private var typeNames: [PokeType: String] = [:]
+    private var typeNames: [PokeType : String] = [:]
     private var normalChart: TypeEffectiveness?
     private var inverseChart: TypeEffectiveness?
     private var allTargets: [MoveCoverageTarget] = []
@@ -104,7 +104,7 @@ final class MoveEffectivenessViewController: NSViewController {
             action: nil
         )
 
-        var namesRef: (@MainActor () -> [PokeType: String])!
+        var namesRef: (@MainActor () -> [PokeType : String])!
         self.table = ListTable<MoveCoverageEntry>(
             autosaveName: "MoveEffectivenessResults",
             columns: Self.makeColumns(typeNamesProvider: { namesRef() }),
@@ -465,7 +465,7 @@ final class MoveEffectivenessViewController: NSViewController {
     // MARK: - Table Columns
 
     private static func makeColumns(
-        typeNamesProvider: @escaping @MainActor () -> [PokeType: String]
+        typeNamesProvider: @escaping @MainActor () -> [PokeType : String]
     ) -> [TableColumnSpec<MoveCoverageEntry>] {
         [
             .identifier("dex", width: 48, \.target.dexNumber),

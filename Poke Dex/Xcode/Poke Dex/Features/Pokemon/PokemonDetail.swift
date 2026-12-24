@@ -41,7 +41,7 @@ struct PokemonDetail: Sendable {
     struct AbilityMatchup: Hashable, Sendable {
         let abilityID: Int
         let abilityName: String
-        let multipliers: [PokeType: Double]
+        let multipliers: [PokeType : Double]
     }
 
     struct EvolutionStep: Hashable, Sendable {
@@ -109,10 +109,10 @@ struct PokemonDetail: Sendable {
     let evYield: EVYield
     let evoFamilyID: Int
     let evoStage: String
-    let normalMatchups: [PokeType: Double]
-    let inverseMatchups: [PokeType: Double]
+    let normalMatchups: [PokeType : Double]
+    let inverseMatchups: [PokeType : Double]
     let abilityMatchups: [AbilityMatchup]
-    let typeNames: [PokeType: String]
+    let typeNames: [PokeType : String]
     let evolutions: [EvolutionStep]
     let descriptions: [PokedexDescription]
 
@@ -264,13 +264,13 @@ struct PokemonDetail: Sendable {
         if eg1ID > 0 { eggGroups.append(try row.string("EggGroup1_Name")) }
         if eg2ID > 0 && eg2ID != eg1ID { eggGroups.append(try row.string("EggGroup2_Name")) }
 
-        var normalMatchups: [PokeType: Double] = [:]
+        var normalMatchups: [PokeType : Double] = [:]
         for attacking in PokeType.allCases {
             normalMatchups[attacking] = try row.double("PM_VSType\(attacking.rawValue)")
         }
 
         let inverseChart = try await TypeEffectiveness.load(rule: .inverse, in: database)
-        var inverseMatchups: [PokeType: Double] = [:]
+        var inverseMatchups: [PokeType : Double] = [:]
         for attacking in PokeType.allCases {
             inverseMatchups[attacking] = inverseChart.multiplier(attacking: attacking, defending: type1, secondary: type2)
         }
@@ -296,7 +296,7 @@ struct PokemonDetail: Sendable {
         for advRow in advRows {
             let abID = try advRow.int("Ability_ID")
             let abName = try advRow.string("Ability_Name")
-            var map: [PokeType: Double] = [:]
+            var map: [PokeType : Double] = [:]
             var differs = false
             for attacking in PokeType.allCases {
                 let value = try advRow.double("PM_AdvVSType\(attacking.rawValue)")

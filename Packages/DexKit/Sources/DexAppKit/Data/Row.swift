@@ -104,7 +104,7 @@ extension Row {
     /// The column names of one result set, shared by all of its rows.
     public final class Columns: Sendable {
         public let names: [String]
-        private let indices: [String: Int]
+        private let indices: [String : Int]
 
         public init(names: [String]) {
             self.names = names

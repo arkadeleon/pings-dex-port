@@ -89,7 +89,7 @@ enum QuestDetail {
     private static func monsterRows(_ quest: Quest, in database: Database, language: GameLanguage) async throws(DatabaseError) -> [DetailRow] {
         let ids = Set(quest.monsterIDs.filter { $0 >= 0 })
         guard !ids.isEmpty else { return [] }
-        var names: [Int: String] = [:]
+        var names: [Int : String] = [:]
         for row in try await database.rows(
             "SELECT Mon_ID, \(language.column("Mon_Name_")) AS Mon_Name FROM ID_Mon_Name WHERE Mon_ID IN (\(ids.sorted().map(String.init).joined(separator: ", ")))"
         ) {

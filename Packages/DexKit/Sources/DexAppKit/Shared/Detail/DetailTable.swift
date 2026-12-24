@@ -64,15 +64,15 @@ public struct DetailRow: Hashable, Sendable {
     public let index: Int
     public let values: [DetailValue]
     /// Where each linked cell leads, by column index.
-    public var links: [Int: DexDestination]
+    public var links: [Int : DexDestination]
     /// How cells stand out, by column index, such as shaded hitzones or type effectiveness.
-    public var styles: [Int: TableCellStyle]
+    public var styles: [Int : TableCellStyle]
 
     public init(
         index: Int,
         values: [DetailValue],
-        links: [Int: DexDestination] = [:],
-        styles: [Int: TableCellStyle] = [:]
+        links: [Int : DexDestination] = [:],
+        styles: [Int : TableCellStyle] = [:]
     ) {
         self.index = index
         self.values = values

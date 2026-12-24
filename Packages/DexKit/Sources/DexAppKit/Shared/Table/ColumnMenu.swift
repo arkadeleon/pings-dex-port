@@ -16,9 +16,9 @@ public final class ColumnMenu: NSObject, NSMenuDelegate {
     /// Columns that must stay visible, such as the name column.
     private let fixedColumns: Set<NSUserInterfaceItemIdentifier>
     /// The columns' names, for headers that show an icon instead.
-    private let titles: [NSUserInterfaceItemIdentifier: String]
+    private let titles: [NSUserInterfaceItemIdentifier : String]
 
-    public init(tableView: NSTableView, fixedColumns: Set<NSUserInterfaceItemIdentifier>, titles: [NSUserInterfaceItemIdentifier: String] = [:]) {
+    public init(tableView: NSTableView, fixedColumns: Set<NSUserInterfaceItemIdentifier>, titles: [NSUserInterfaceItemIdentifier : String] = [:]) {
         self.tableView = tableView
         self.fixedColumns = fixedColumns
         self.titles = titles

@@ -146,7 +146,7 @@ final class ArmorDetailViewController: NSViewController {
                 var content: ArmorDetailContent?
                 if let armor = try await Armor.find(armorID, in: database, language: request.language) {
                     let set = try await Armor.set(of: armor, in: database, language: request.language)
-                    var rows: [ArmorDetailSection: [DetailRow]] = [:]
+                    var rows: [ArmorDetailSection : [DetailRow]] = [:]
                     for section in sections {
                         rows[section] = try await section.rows(for: armor, set: set, in: database, language: request.language)
                     }
@@ -225,7 +225,7 @@ final class ArmorDetailViewController: NSViewController {
 private struct ArmorDetailContent: Sendable {
     let armor: Armor
     let set: [Armor]
-    let rows: [ArmorDetailSection: [DetailRow]]
+    let rows: [ArmorDetailSection : [DetailRow]]
 }
 
 /// What the armor detail shows, compared to skip reloading when nothing changed.

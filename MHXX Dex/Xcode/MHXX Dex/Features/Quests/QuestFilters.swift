@@ -57,14 +57,14 @@ final class QuestFilters {
     nonisolated static let lastSmallMonsterID = 36
 
     /// Level group → the `Qst_Lv_ID` range it covers, from the exe's `BETWEEN` clauses.
-    nonisolated static let levelRanges: [Int: ClosedRange<Int>] = [
+    nonisolated static let levelRanges: [Int : ClosedRange<Int>] = [
         1: 13...22, 2: 13...18, 3: 19...22,
         4: 23...34, 5: 23...25, 6: 26...29, 7: 30...33, 8: 34...34,
         9: 35...45, 10: 35...37, 11: 38...41, 12: 42...45,
     ]
 
     /// Locations 1–4 → their day and night variants.
-    nonisolated static let locationRanges: [Int: ClosedRange<Int>] = [
+    nonisolated static let locationRanges: [Int : ClosedRange<Int>] = [
         1: 28...29, 2: 30...31, 3: 32...33, 4: 34...35,
     ]
 

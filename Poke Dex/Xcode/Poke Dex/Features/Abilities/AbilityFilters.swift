@@ -50,9 +50,9 @@ final class AbilityFilters {
 
     /// Rebuilds localized filter option titles after loading abilities in the current `GameLanguage`.
     func updateOptions(from abilities: [Ability]) {
-        var triggers: [Int: String] = [:]
-        var targets: [Int: String] = [:]
-        var effectOns: [Int: String] = [:]
+        var triggers: [Int : String] = [:]
+        var targets: [Int : String] = [:]
+        var effectOns: [Int : String] = [:]
 
         for ability in abilities {
             if ability.triggerID > 0, triggers[ability.triggerID] == nil {
