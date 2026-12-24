@@ -142,6 +142,7 @@ final class MHXDexConfiguration: NSObject, DexAppConfiguration {
         case .item: ItemModuleController(context: context)
         case .monster: MonsterModuleController(context: context)
         case .weapon: WeaponModuleController(context: context)
+        case .armor: ArmorModuleController(context: context)
         case .armorSetBuilder: ArmorSetBuilderModuleController()
         case .armorSetFinder: ArmorSetFinderModuleController(context: context)
         case let module?: PlaceholderModuleController(title: module.title)
