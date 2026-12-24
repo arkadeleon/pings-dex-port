@@ -25,25 +25,21 @@ struct Award: RowDecodable, Hashable, Sendable {
         description = try row.string("Awd_Des")
     }
 
+    func matches(_ search: (String) -> Bool) -> Bool {
+        search(name) || search(description)
+    }
+}
+
+enum AwardQueries {
     static func all(in database: Database, language: GameLanguage) async throws(DatabaseError) -> [Award] {
-        try await database.fetch(Award.self, select(language) + " WHERE A.Awd_ID > 0 ORDER BY A.Awd_ID")
-    }
-
-    static func find(_ id: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> Award? {
-        try await database.fetchFirst(Award.self, select(language) + " WHERE A.Awd_ID = ?", [SQLValue(id)])
-    }
-
-    private static func select(_ language: GameLanguage) -> String {
-        """
-        SELECT A.Awd_ID, A.\(language.column("Awd_Name_")) AS Awd_Name, B.\(language.column("Awd_Des_")) AS Awd_Des
-        FROM ID_Awd_Name AS A JOIN ID_Awd_Des AS B ON A.Awd_ID = B.Awd_ID
-        """
-    }
-
-    static func detail(_ id: Int, in database: Database, language: GameLanguage) async throws(DatabaseError) -> EntryDetail? {
-        guard let award = try await find(id, in: database, language: language) else { return nil }
-        var detail = EntryDetail(iconName: award.iconName, title: award.name)
-        detail.text = award.description
-        return detail
+        try await database.fetch(
+            Award.self,
+            """
+            SELECT A.Awd_ID, A.\(language.column("Awd_Name_")) AS Awd_Name, B.\(language.column("Awd_Des_")) AS Awd_Des
+            FROM ID_Awd_Name AS A JOIN ID_Awd_Des AS B ON A.Awd_ID = B.Awd_ID
+            WHERE A.Awd_ID > 0
+            ORDER BY A.Awd_ID
+            """
+        )
     }
 }

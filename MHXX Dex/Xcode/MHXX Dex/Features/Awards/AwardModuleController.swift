@@ -8,39 +8,41 @@
 import AppKit
 import DexAppKit
 
-/// The Awards module in one window.
+/// The Awards module in one window, shown as a single full-width table.
 final class AwardModuleController: ModuleController {
-    /// Form `m` picks an award from its icons; the list adds a name search.
     let listState: ListState? = ListState()
     private let context: DexWindowContext
 
     private(set) lazy var listViewController: NSViewController = EntryListViewController(
         .init(
             module: .award,
-            table: ListTable<Award>(
-                autosaveName: "AwardList",
-                columns: [
-                    .identifier("Number", \.id),
-                    .text("Name", title: String(localized: "Award", table: "Dex"), width: 220, isHideable: false, icon: \.iconName, \.name),
-                ],
-                id: \.id
-            ),
-            load: { database, language throws(DatabaseError) in try await Award.all(in: database, language: language) },
-            matches: { award, state in state.matchesSearch(award.name) || state.matchesSearch(award.description) },
+            table: ListTable<Award>(autosaveName: "AwardList", columns: AwardColumns.columns, id: \.id),
+            load: { database, language throws(DatabaseError) in
+                try await AwardQueries.all(in: database, language: language)
+            },
+            matches: { award, state in award.matches { state.matchesSearch($0) } },
             loadErrorTitle: String(localized: "Can’t Load Awards"),
             noMatchesTitle: String(localized: "No Matching Awards")
         ),
         context: context,
         state: listState!
     )
-    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
-    private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .award, sections: [], context: context, errorTitle: String(localized: "Can’t Load Award")
-    ) { database, language, id throws(DatabaseError) in
-        try await Award.detail(id, in: database, language: language)
+
+    var layout: DexModuleLayout {
+        .singlePane(content: listViewController, extendsUnderTitlebar: true)
     }
 
     init(context: DexWindowContext) {
         self.context = context
+    }
+}
+
+private enum AwardColumns {
+    static var columns: [TableColumnSpec<Award>] {
+        [
+            .identifier("Number", \.id),
+            .text("Name", title: String(localized: "Award", table: "Dex"), width: 240, isHideable: false, icon: \.iconName, \.name),
+            .text("Description", title: String(localized: "Description", table: "Dex"), width: 480, \.description),
+        ]
     }
 }

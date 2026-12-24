@@ -8,44 +8,75 @@
 import AppKit
 import DexAppKit
 
-/// The Veggie Elder module in one window.
+/// The Veggie Elder module in one window, shown as a single full-width table with item and location links.
 final class VeggieElderModuleController: ModuleController {
-    /// Form `l` has a search over both items and no filters.
-    let listState: ListState? = ListState()
+    let listState: ListState?
+    private let location = FilterGroup(title: String(localized: "Location", table: "Dex"), kind: .popUp, options: [], sortsByName: true)
     private let context: DexWindowContext
 
-    /// Form `l`'s grid: number, the item the elder gives and the one he takes, with their
-    /// icons, the probability and the location.
-    private(set) lazy var listViewController: NSViewController = EntryListViewController(
-        .init(
-            module: .veggieElder,
-            table: ListTable<VeggieElderTrade>(
-                autosaveName: "VeggieElderList",
-                columns: [
-                    .identifier("Number", \.id),
-                    .text("Name", title: String(localized: "ItemOut", table: "Dex"), width: 150, isHideable: false, icon: { String(format: "Itm_%04d", $0.itemOutID) }, \.itemOut),
-                    .text("ItemIn", title: String(localized: "ItemIn", table: "Dex"), width: 150, icon: { $0.itemInID > 0 ? String(format: "Itm_%04d", $0.itemInID) : "" }, \.itemInText),
-                    .formattedNumber("Pct", title: String(localized: "Probability", table: "Dex"), width: 50, value: \.chance, text: { NumberText.percentOrDash($0.chance) }),
-                    .text("Location", title: String(localized: "Location", table: "Dex"), width: 110, \.locationText),
-                ],
-                id: \.id
+    private(set) lazy var listViewController: NSViewController = {
+        let table = ListTable<VeggieElderTrade>(autosaveName: "VeggieElderList", columns: VeggieElderColumns.columns, id: \.id)
+        table.bindLinks(to: context.navigator) { trade, columnID in
+            switch columnID {
+            case "Name":
+                Destination(module: .item, entryID: trade.itemOutID)
+            case "ItemIn" where trade.itemInID > 0:
+                Destination(module: .item, entryID: trade.itemInID)
+            case "Location":
+                Location.listedID(for: trade.locationID).map { Destination(module: .location, entryID: $0) }
+            default:
+                nil
+            }
+        }
+        return EntryListViewController(
+            .init(
+                module: .veggieElder,
+                table: table,
+                load: { [location] database, language throws(DatabaseError) in
+                    location.options = try await VeggieElderQueries.locationOptions(in: database, language: language)
+                    return try await VeggieElderQueries.all(in: database, language: language)
+                },
+                matches: { [location] trade, state in location.matches(trade.locationID) && trade.matches { state.matchesSearch($0) } },
+                loadErrorTitle: String(localized: "Can’t Load Veggie Elder Trades"),
+                noMatchesTitle: String(localized: "No Matching Trades")
             ),
-            load: { database, language throws(DatabaseError) in try await VeggieElderTrade.all(in: database, language: language) },
-            matches: { trade, state in trade.matches { state.matchesSearch($0) } },
-            loadErrorTitle: String(localized: "Can’t Load Veggie Elder Trades"),
-            noMatchesTitle: String(localized: "No Matching Trades")
-        ),
-        context: context,
-        state: listState!
-    )
-    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
-    private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
-        module: .veggieElder, sections: [], context: context, errorTitle: String(localized: "Can’t Load Trade")
-    ) { database, language, id throws(DatabaseError) in
-        try await VeggieElderTrade.detail(id, in: database, language: language)
+            context: context,
+            state: listState!
+        )
+    }()
+
+    var layout: DexModuleLayout {
+        .singlePane(content: listViewController, extendsUnderTitlebar: true)
     }
 
     init(context: DexWindowContext) {
         self.context = context
+        listState = ListState(filterGroups: [location])
+    }
+}
+
+private enum VeggieElderColumns {
+    static var columns: [TableColumnSpec<VeggieElderTrade>] {
+        [
+            .identifier("Number", \.id),
+            .text("Name", title: String(localized: "ItemOut", table: "Dex"), width: 180, isHideable: false, icon: \.itemOutIconName, \.itemOut),
+            TableColumnSpec(
+                id: "ItemIn",
+                title: String(localized: "ItemIn", table: "Dex"),
+                width: 180,
+                cell: { trade in
+                    trade.itemInIconName.map { .icon($0, text: trade.itemIn) } ?? .text("–")
+                },
+                areInIncreasingOrder: { $0.itemInText.localizedStandardCompare($1.itemInText) == .orderedAscending }
+            ),
+            .formattedNumber(
+                "Pct",
+                title: String(localized: "Probability", table: "Dex"),
+                width: 60,
+                value: \.chance,
+                text: { NumberText.percentOrDash($0.chance) }
+            ),
+            .text("Location", title: String(localized: "Location", table: "Dex"), width: 140, \.locationText),
+        ]
     }
 }
