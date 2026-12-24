@@ -90,6 +90,8 @@ final class MHRDexConfiguration: NSObject, DexAppConfiguration {
         switch Module(moduleID: moduleID) {
         case .item:
             return ItemModuleController(context: context)
+        case .monster:
+            return MonsterModuleController(context: context)
         default:
             let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
             return PlaceholderModuleController(title: title)
