@@ -48,7 +48,8 @@ Port of the Windows app `MH4 Dex.exe` (v1.0 Build 4, 2016-10-07) to a native **m
   - `DB_Wpn` (1,202 weapons, rarity `1–7`, 14 weapon types), `DB_Wpn_Gun` (5,942 rows), `DB_ItmtoWpn` (4,666 rows), `DB_HHSongtoWpn` (444 rows), `WeaponTree.json` (813 parents, 985 links), Sharpness + Handicraft `+0/+1`, and `WpnImg` (617 pictures).
 - **Phase 5: Armor (list, filters, detail)** ✅ done 2026-12-23
   - `DB_Amr` (1,799 pieces, rarity `1–7`, parts `1–5`), `DB_SklTreetoAmr` (6,267 rows), `DB_ItmtoAmr` (6,709 rows), `AmrImgM` (363) / `AmrImgF` (365), skill tree filters A/B, and same-set piece totals.
-- **Phase 6: Skills & Decorations** — `DB_Skl` (259 skills), `DB_CompSkl` (35 compound relations), `DB_Jew` (266 decorations, 48 relic-only `Price <= 0`).
+- **Phase 6: Skills & Decorations** ✅ done 2026-12-23
+  - `DB_Skl` (259 skills across 129 skill trees), `DB_CompSkl` (35 compound skill relations), `DB_Jew` (266 decoration recipes, 34 duplicate-recipe items, 48 relic-only `Price <= 0`), `DB_SklTreetoJew` (433 rows), and `DB_ItmtoJew` (575 rows).
 - **Phase 7: Quests (list, filters, detail)** — `DB_Qst` (312 quests, `Mon1_ID…Mon7_ID`, `Qst_Lv_ID` 12–17 / 21–27 / 29–35), `DB_ItmtoQst` (6,925 rows, no `Region` column).
 
 ### M3: Secondary Modules

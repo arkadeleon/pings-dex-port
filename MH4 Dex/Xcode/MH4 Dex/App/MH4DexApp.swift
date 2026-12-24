@@ -119,6 +119,10 @@ final class MH4DexConfiguration: NSObject, DexAppConfiguration {
             return WeaponModuleController(context: context)
         case .armor:
             return ArmorModuleController(context: context)
+        case .skill:
+            return SkillModuleController(context: context)
+        case .decoration:
+            return DecorationModuleController(context: context)
         case .item:
             return ItemModuleController(context: context)
         case .armorSetBuilder:
