@@ -139,6 +139,8 @@ final class MHXDexConfiguration: NSObject, DexAppConfiguration {
 
     func makeModuleController(for moduleID: DexModuleID, context: DexWindowContext) -> any DexModuleController {
         switch Module(moduleID: moduleID) {
+        case .item: ItemModuleController(context: context)
+        case .monster: MonsterModuleController(context: context)
         case .armorSetBuilder: ArmorSetBuilderModuleController()
         case .armorSetFinder: ArmorSetFinderModuleController(context: context)
         case let module?: PlaceholderModuleController(title: module.title)
