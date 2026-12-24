@@ -131,6 +131,14 @@ final class MH4DexConfiguration: NSObject, DexAppConfiguration {
             return LocationModuleController(context: context)
         case .arenaQuest:
             return ArenaQuestModuleController(context: context)
+        case .hornMelody:
+            return HornMelodyModuleController(context: context)
+        case .palicoWeapon:
+            return PalicoWeaponModuleController(context: context)
+        case .palicoArmor:
+            return PalicoArmorModuleController(context: context)
+        case .meownsterHunters:
+            return MeownsterModuleController(context: context)
         case .armorSetBuilder:
             return ArmorSetBuilderModuleController()
         case .armorSetFinder:
