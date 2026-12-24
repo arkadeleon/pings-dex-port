@@ -153,7 +153,13 @@ final class MHXDexConfiguration: NSObject, DexAppConfiguration {
         case .bowgunAmmo: BowgunAmmoModuleController(context: context)
         case .armorSetBuilder: ArmorSetBuilderModuleController()
         case .armorSetFinder: ArmorSetFinderModuleController(context: context)
-        case let module?: PlaceholderModuleController(title: module.title)
+        case .palicoWeapon: PalicoWeaponModuleController(context: context)
+        case .palicoArmor: PalicoArmorModuleController(context: context)
+        case .meownsterHunters: MeownsterModuleController(context: context)
+        case .huntersForHire: HuntersForHireModuleController(context: context)
+        case .veggieElder: VeggieElderModuleController(context: context)
+        case .combination: CombinationModuleController(context: context)
+        case .award: AwardModuleController(context: context)
         case nil: PlaceholderModuleController(title: moduleID.rawValue)
         }
     }
