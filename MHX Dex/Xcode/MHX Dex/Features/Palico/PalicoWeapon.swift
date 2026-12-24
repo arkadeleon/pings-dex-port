@@ -72,7 +72,7 @@ struct PalicoWeapon: RowDecodable, Hashable, Sendable {
         specialAttackName = try row.string("SpAtk_Name")
         melee = Attack(attack: try row.int("AtkD"), affinity: try row.double("AtkD_Affinity"), specialAttackPoints: try row.int("AtkD_SpAtkPt"))
         ranged = Attack(attack: try row.int("AtkI"), affinity: try row.double("AtkI_Affinity"), specialAttackPoints: try row.int("AtkI_SpAtkPt"))
-        defense = try row.int("Def")
+        defense = try row.optionalInt("Def") ?? 0
         price = try row.int("Price")
         imageName = try row.string("ImgFile")
     }
