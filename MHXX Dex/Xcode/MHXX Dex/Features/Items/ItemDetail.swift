@@ -7,13 +7,14 @@
 
 import DexAppKit
 import Foundation
+import MHDexKit
 
 /// The tables of an item's detail: how to get the item, then what it's used for.
 ///
 /// The exe's form `d` has one grid for each but `kinsect`. Each query matches the exe's
 /// per-item SELECT in `Tools/sql/u1704.sql`, written as JOINs, with names added for the IDs
 /// the exe shows only as icons.
-enum ItemDetailSection: CaseIterable, Sendable {
+enum ItemDetailSection: String, CaseIterable, Sendable {
     case combination
     case gathering
     case monster
@@ -54,7 +55,42 @@ enum ItemDetailSection: CaseIterable, Sendable {
 
     /// Names the section's autosaved column layout.
     var autosaveName: String {
-        "ItemDetail.\(self)"
+        "ItemDetail.\(rawValue)"
+    }
+
+    var spec: DetailSectionSpec {
+        DetailSectionSpec(id: rawValue, title: title, columns: columns, autosaveName: autosaveName)
+    }
+
+    static func loadDetail(
+        for itemID: Int,
+        in database: Database,
+        language: GameLanguage
+    ) async throws(DatabaseError) -> EntryDetail? {
+        guard let item = try await Item.find(itemID, in: database, language: language) else {
+            return nil
+        }
+        var rowsBySection: [String : [DetailRow]] = [:]
+        for section in ItemDetailSection.allCases {
+            rowsBySection[section.rawValue] = try await section.rows(
+                itemID: itemID,
+                itemName: item.name,
+                in: database,
+                language: language
+            )
+        }
+        let stats: [(label: String, value: String)] = [
+            (String(localized: "Carry"), NumberText.dashForZero(item.carryLimit)),
+            (String(localized: "SellPx", table: "Dex"), NumberText.dashForZero(item.sellPrice)),
+            (String(localized: "BuyPx", table: "Dex"), NumberText.dashForZero(item.buyPrice)),
+        ]
+        return EntryDetail(
+            iconName: item.iconName,
+            title: item.name,
+            badges: [BadgeView.rarity(item.rarity)],
+            stats: stats,
+            rows: rowsBySection
+        )
     }
 
     var columns: [DetailColumn] {

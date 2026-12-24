@@ -42,7 +42,14 @@ final class ItemModuleController: ModuleController {
         state: listState!
     )
 
-    private(set) lazy var detailViewController: NSViewController = ItemDetailViewController(context: context)
+    private(set) lazy var detailViewController: NSViewController = EntryDetailViewController(
+        module: .item,
+        sections: ItemDetailSection.allCases.map(\.spec),
+        context: context,
+        errorTitle: String(localized: "Can’t Load Item")
+    ) { database, language, id throws(DatabaseError) in
+        try await ItemDetailSection.loadDetail(for: id, in: database, language: language)
+    }
 
     var layout: DexModuleLayout {
         .masterDetail(list: listViewController, detail: detailViewController)
