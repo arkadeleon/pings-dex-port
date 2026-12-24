@@ -59,7 +59,8 @@ Port of the Windows app `MH4 Dex.exe` (v1.0 Build 4, 2016-10-07) to a native **m
   - `ID_Loc_Name` (15 hunting/quest locations `1…15`, `Loc_01…15` maps, Low/High `Rank_ID` 1–2, `DB_ItmtoLoc` 2,408 rows, `⌥⌘F` inline gathering filter) and `DB_Ara` (20 arena quests, `DB_Ara_Wpn` 100 / `DB_Ara_Amr` 500 / `DB_Ara_Itm` 126 / `DB_Ara_ItmBox` 1,192, `Mon_S_%02d` icons, 5 fixed gear sets A–E).
 - **Phase 9: Horn Melodies, Palico Gear & Meownster Hunters** ✅ done 2026-12-23
   - `DB_HHSong` (75 melodies, note & category filters, weapon cross-links), `DB_FelyWpn` (77 weapons, `FelyWpnImg`), `DB_FelyAmr` (143 pieces, `FelyAmrImg`), and `DB_FelyTeam` (30 routes, `Rank_ID` 1, `Mon_S_%02d` icons, 82 reward rows).
-- **Phase 10: Hunters for Hire, Wyporium Trade, Veggie Elder, Combinations & Awards** — `DB_Hfh` (78 quests, `Lv_ID` 21–27), `DB_ItmtoWwt` (63), `DB_ItmtoVet` (237), `DB_ItmtoCbo` (152), `ID_Awd_Name` (120 awards).
+- **Phase 10: Hunters for Hire, Wyporium Trade, Veggie Elder, Combinations & Awards** ✅ done 2026-12-23
+  - `DB_Hfh` (78 quests, `Lv_ID` 21–27, `Mon_S_%02d`, 1,440 rewards), `DB_ItmtoWwt` (63 trades), `DB_ItmtoVet` (237 trades), `DB_ItmtoCbo` (152 combinations), and `ID_Awd_Name` (120 awards, `Awd_001…120`). All 20 MH4 modules are now wired in `MH4DexApp.swift`.
 
 ### M4: Polish
 

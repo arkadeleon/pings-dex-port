@@ -139,13 +139,22 @@ final class MH4DexConfiguration: NSObject, DexAppConfiguration {
             return PalicoArmorModuleController(context: context)
         case .meownsterHunters:
             return MeownsterModuleController(context: context)
+        case .huntersForHire:
+            return HuntersForHireModuleController(context: context)
+        case .wyporium:
+            return WyporiumModuleController(context: context)
+        case .veggieElder:
+            return VeggieElderModuleController(context: context)
+        case .combination:
+            return CombinationModuleController(context: context)
+        case .award:
+            return AwardModuleController(context: context)
         case .armorSetBuilder:
             return ArmorSetBuilderModuleController()
         case .armorSetFinder:
             return ArmorSetFinderModuleController(context: context)
-        default:
-            let title = Module(moduleID: moduleID)?.title ?? moduleID.rawValue
-            return PlaceholderModuleController(title: title)
+        case nil:
+            return PlaceholderModuleController(title: moduleID.rawValue)
         }
     }
 }
