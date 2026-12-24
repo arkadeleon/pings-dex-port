@@ -1,0 +1,81 @@
+//
+//  BowgunAmmoModuleController.swift
+//  MHX Dex
+//
+//  Created by Leon Li on 2026/12/24.
+//
+
+import AppKit
+import DexAppKit
+
+/// The Bowgun Ammo module in one window.
+final class BowgunAmmoModuleController: ModuleController {
+    let listState: ListState?
+    private let filters = BowgunAmmoFilters()
+    private let context: DexWindowContext
+    private lazy var table = ListTable<BowgunAmmo>(autosaveName: "BowgunAmmoList", columns: makeColumns(), id: \.id)
+
+    private(set) lazy var listViewController: NSViewController = EntryListViewController(
+        .init(
+            module: .bowgunAmmo,
+            table: table,
+            load: { database, language throws(DatabaseError) in try await BowgunAmmoQueries.all(in: database, language: language) },
+            matches: { [filters] bowgun, state in filters.matches(bowgun) && state.matchesSearch(bowgun.name) },
+            loadErrorTitle: String(localized: "Can’t Load Bowguns"),
+            noMatchesTitle: String(localized: "No Matching Bowguns")
+        ),
+        context: context,
+        state: listState!
+    )
+    var layout: DexModuleLayout { .masterDetail(list: listViewController, detail: detailViewController) }
+    private(set) lazy var detailViewController: NSViewController = WeaponDetailViewController(context: context, module: .bowgunAmmo)
+
+    init(context: DexWindowContext) {
+        self.context = context
+        listState = ListState(filterGroups: filters.groups)
+    }
+
+    func makeFilterViewController() -> NSViewController? {
+        BowgunAmmoFilterViewController(filters: filters, isShown: { [table] ammo in
+            ammo.levels.contains { level in
+                table.tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(ammo.columnID(level: level)))?.isHidden == false
+            }
+        }, setShown: { [table] ammo, isShown in
+            for level in ammo.levels {
+                table.tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(ammo.columnID(level: level)))?.isHidden = !isShown
+            }
+        })
+    }
+
+    private func makeColumns() -> [TableColumnSpec<BowgunAmmo>] {
+        var columns: [TableColumnSpec<BowgunAmmo>] = [
+            .identifier("Number", width: 50, \.id),
+            .text("Name", title: String(localized: "Weapon", table: "Dex"), width: 180, isHideable: false, icon: \.iconName, \.name),
+        ]
+        for ammo in Ammo.all {
+            for (index, level) in ammo.levels.enumerated() {
+                let id = ammo.columnID(level: level)
+                columns.append(TableColumnSpec(
+                    id: id, title: ammo.title(level: level), width: 28, minWidth: 24, alignment: .center, isMonospacedDigits: true,
+                    headerIcon: String(format: "Itm_%04d", ammo.itemIDs[index]), isHiddenByDefault: !ammo.isShownByDefault,
+                    cell: { bowgun in
+                        let quantity = bowgun.loads[id]?.quantity ?? 0
+                        return .text(quantity > 0 ? String(quantity) : "–")
+                    },
+                    areInIncreasingOrder: { ($0.loads[id]?.quantity ?? 0) < ($1.loads[id]?.quantity ?? 0) },
+                    style: { bowgun in
+                        guard let load = bowgun.loads[id], load.quantity > 0 else { return nil }
+                        let isGrey = load.isDefault == false
+                        guard isGrey || load.specialQuantity > 0 else { return nil }
+                        return TableCellStyle(
+                            background: isGrey ? RGBColor(191, 191, 191) : nil,
+                            textColor: isGrey ? .black : nil,
+                            isBold: load.specialQuantity > 0
+                        )
+                    }
+                ))
+            }
+        }
+        return columns
+    }
+}

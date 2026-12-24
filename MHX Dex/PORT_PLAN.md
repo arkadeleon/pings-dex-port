@@ -59,7 +59,8 @@ Port of the Windows app `MHX Dex.exe` (v1.1 Build 7, 2017-01-06) to a native **m
 
 - **Phase 8: Locations & Arena Quests** ✅ done 2026-12-24
   - `ID_Loc_Name` (21 listed locations `1–21` with `Loc_01–21` maps, Low/High gathering ranks `1–2`, 4,545 gathering rows, inline `⌥⌘F` item filter) and `DB_Ara` (30 arena quests, 5 fixed gear sets A–E for hunter/Palico).
-- **Phase 9: Horn Melodies, Kinsects & Bowgun Ammo** — `DB_HHSong` (75 melodies), `DB_ISKinsect` (97 kinsects + `KinsectTree.json` + `KinsectImg`), and `DB_BGAmmo` (762 rows).
+- **Phase 9: Horn Melodies, Kinsects & Bowgun Ammo** ✅ done 2026-12-24
+  - `DB_HHSong` (75 melodies with note & category filters), `DB_ISKinsect` (97 kinsects + `KinsectTree.json` + 25/25 `KinsectImg`), and `DB_BGAmmo` (762 bowguns with MHX ammo item IDs `98–129` & `1857–1897`).
 - **Phase 10: Palico Gear, Meownster Hunters, Hunters for Hire, Veggie Elder, Combinations & Awards** — `DB_PeliWpn` (284), `DB_PeliAmr` (557), Meownster Hunters, `DB_Hfh` (132), `DB_ItmtoVet` (359), `DB_ItmtoCbo` (161), and `ID_Awd_Name` (101).
 
 ### M4: Polish
