@@ -72,4 +72,5 @@ Port of the Windows app `MHR Dex.exe` (Monster Hunter Rise) to a native **macOS*
 
 ### M5: Polish
 
-- **Phase 13: 9-language localization, accessibility & App Icon** — complete 9-language `Localizable.xcstrings`, accessibility audit, 10-size macOS `AppIcon.appiconset` from `MHR Dex.exe`, and final Swift 6 `-warnings-as-errors` audit.
+- **Phase 13: 9-language localization, accessibility & App Icon** ✅ done 2026-12-24
+  - Complete 9-language `Localizable.xcstrings` (246 keys × 9 languages, 0 missing), fixed 3 `Rank` localization table lookups, 10-size macOS `AppIcon.appiconset` extracted from `MHR Dex.exe`, and final Swift 6 `-warnings-as-errors` audit (`EXIT=0`).

@@ -49,7 +49,7 @@ final class ArmorModuleController: ModuleController {
                 cell: { .icon(ArmorGender.iconName($0.genderRestriction), text: "", accessibilityLabel: ArmorGender.title($0.genderRestriction)) },
                 areInIncreasingOrder: { $0.genderRestriction < $1.genderRestriction }
             ),
-            .text("Rank", title: String(localized: "Rank", table: "Dex"), width: 64, \.rankName),
+            .text("Rank", title: String(localized: "Rank"), width: 64, \.rankName),
             .number("Rare", title: String(localized: "Rare", table: "Dex"), width: 44, \.rarity),
             TableColumnSpec(
                 id: "Slot", title: String(localized: "Slot", table: "Dex"), width: 64,

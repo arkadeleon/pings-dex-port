@@ -135,7 +135,7 @@ enum MeowcenariesQuery {
 @MainActor
 final class MeowcenariesFilters {
     let rank = FilterGroup(
-        title: String(localized: "Rank", table: "Dex"),
+        title: String(localized: "Rank"),
         kind: .checkboxes,
         options: [
             FilterGroup.Option(value: 1, title: String(localized: "LowRank", table: "Dex")),
