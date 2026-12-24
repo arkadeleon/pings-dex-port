@@ -1,0 +1,48 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A Mac port of Ping’s Dex for MHX" : {
+
+    },
+    "Clear Menu" : {
+
+    },
+    "Close" : {
+
+    },
+    "Duplicate" : {
+
+    },
+    "Equipment" : {
+
+    },
+    "Hunting" : {
+
+    },
+    "Items" : {
+
+    },
+    "New Armor Set" : {
+
+    },
+    "Open Recent" : {
+
+    },
+    "Open…" : {
+
+    },
+    "Palico" : {
+
+    },
+    "Revert to Saved" : {
+
+    },
+    "Save…" : {
+
+    },
+    "Set Tools" : {
+
+    }
+  },
+  "version" : "1.0"
+}
