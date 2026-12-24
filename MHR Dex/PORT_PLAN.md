@@ -41,7 +41,8 @@ Port of the Windows app `MHR Dex.exe` (Monster Hunter Rise) to a native **macOS*
 
 ### M2: Core Modules
 
-- **Phase 2: Items (list & detail)** — `DB_Itm` (985 valid items, rarity `1–7`, no `Type` column) and 12 cross-link detail sections (excluding Rampage decorations).
+- **Phase 2: Items (list & detail)** ✅ done 2026-12-24
+  - `DB_Itm` (985 valid items, rarity `1–7`, no `Type` column) and 12 cross-link detail sections (excluding Rampage decorations).
 - **Phase 3: Monsters (hitzones & drops)** — `ID_Mon_Name` (72 monsters), `DB_Mon_Weak`, Low/High `DB_ItmtoMon` drops, and `DB_Qst` appearances.
 - **Phase 4: Weapons (tree, list, filters, detail)** — `DB_Wpn` (1,860 weapons, rarity `1–7`, tiered `Slot1..3`, no `SlotR`), `WeaponTree.json`, Handicraft `+0…+5`, Rampage skills, Horn melodies, bowgun ammo, bow coatings.
 - **Phase 5: Armor (list, filters, detail)** — `DB_Amr` (668 valid pieces, rarity `1–7`, Low/High derived from rarity), tiered slots, `ResistanceShade`, `Series`-grouped set totals.
